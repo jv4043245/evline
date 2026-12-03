@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/admin/admin.css?v=20261122-navigation">
   <link rel="stylesheet" href="/admin/subpage-nav.css?v=20261122">
-  <link rel="stylesheet" href="/admin/lanheng/catalog.css?v=20261203">
-  <script type="module" src="/admin/lanheng/page.js?v=20261203"></script>
+  <link rel="stylesheet" href="/admin/lanheng/catalog.css?v=20261203-photos">
+  <script type="module" src="/admin/lanheng/page.js?v=20261203-photos"></script>
 </head>
 <body class="admin-shell">
   <header class="admin-header crm-subpage-header">
@@ -39,24 +39,38 @@
       <button class="admin-btn admin-btn--primary" type="submit" data-search>Підібрати картку</button>
     </form>
     <form data-review hidden>
-      <h2>Перед публікацією</h2>
+      <h2 data-review-title>Перед публікацією</h2>
       <p class="lh-summary" data-summary></p>
-      <div class="lh-fields">
+      <div class="lh-fields" data-listing-details>
         <label>Назва англійською<input name="nameEn" lang="en" maxlength="105" required></label>
         <label>Назва китайською<input name="nameZh" lang="zh-Hans" maxlength="105" required></label>
         <label>Категорія<select name="category" required><option value="">Оберіть категорію</option></select></label>
         <label>Джерело<select name="source"><option value="">Без посилання</option></select></label>
       </div>
-      <div class="lh-media">
-        <figure><img alt="" data-photo hidden><figcaption data-photo-caption></figcaption></figure>
-        <div>
-          <label data-media-choice hidden><input name="useMedia" type="checkbox"> Використати фото з Wikimedia Commons</label>
-          <p data-reference-note><a data-reference target="_blank" rel="noopener noreferrer">Переглянути джерело</a></p>
-          <p lang="en" data-description></p>
-          <p lang="zh-Hans" data-description-cn></p>
-        </div>
+      <div class="lh-description" data-review-description>
+        <p data-reference-note><a data-reference target="_blank" rel="noopener noreferrer">Переглянути джерело</a></p>
+        <p lang="en" data-description></p>
+        <p lang="zh-Hans" data-description-cn></p>
       </div>
-      <button class="admin-btn admin-btn--primary" type="submit">Опублікувати в Lanheng</button>
+      <fieldset class="lh-photos">
+        <legend>Фото запчастини</legend>
+        <div class="lh-find-photo lh-fields">
+          <label>Уточнення для пошуку<input name="keywords" maxlength="70" placeholder="Наприклад, передній або артикул"></label>
+          <button class="admin-btn" type="button" data-more-photos>Пошукати ще</button>
+        </div>
+        <p class="lh-photo-note" data-photo-note role="status" hidden></p>
+        <div class="lh-photo-grid" data-photo-results></div>
+        <div class="lh-photo-actions">
+          <label>Завантажити своє фото<input type="file" name="photoFile" accept="image/jpeg,image/png,image/webp"></label>
+          <button class="admin-btn admin-btn--small" type="button" data-without-photo>Без фото</button>
+        </div>
+        <div class="lh-chosen-photo" data-photo-selection hidden><img alt="" data-selected-image hidden><span data-photo-caption></span></div>
+        <label class="lh-photo-approval" data-photo-approve hidden><input type="checkbox" name="approve"> Фото відповідає деталі, і ми маємо право його використовувати</label>
+      </fieldset>
+      <div class="lh-controls">
+        <button class="admin-btn admin-btn--primary" type="submit" data-publish>Опублікувати в Lanheng</button>
+        <button class="admin-btn" type="button" data-photo-cancel hidden>Скасувати</button>
+      </div>
     </form>
     <section data-history hidden>
       <h2>Останні публікації</h2>
