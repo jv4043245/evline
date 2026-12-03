@@ -168,7 +168,9 @@ async function changeExistingPhoto(part) {
 async function searchPhotos(first=false) {
   if(active||!draft) return;
   const keywords=review.elements.keywords.value.trim();
-  if(keywords!==lastKeywords) { round=0; lastKeywords=keywords; }
+  if(keywords!==lastKeywords) {
+    round=0; lastKeywords=keywords; seen=new Set(); photos.replaceChildren();
+  }
   else if(!first) round=Math.min(3,round+1);
   busy(true); photoNote('Шукаємо фото…');
   try { const found=await api('suggest',{...draft,round,keywords}); renderPhotos(found.photos); }
