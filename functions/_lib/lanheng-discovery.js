@@ -58,10 +58,10 @@ async function commonsPhoto(input,preset) {
     prop:'imageinfo', iiprop:'url|extmetadata', iiurlwidth:'640', iiextmetadatafilter:'Artist|LicenseShortName',
     format:'json', formatversion:'2',
   });
-  const res = await fetch(api,{ redirect:'error', signal:AbortSignal.timeout(5500), headers:{
+  const res = await fetch(api,{ redirect:'manual', signal:AbortSignal.timeout(5500), headers:{
     'User-Agent':'EVLineCatalogEditor/1.0 (https://evline.com.ua/)',
   }});
-  if (!res.ok) return null;
+  if (!res.ok) { await res.body?.cancel(); return null; }
   const { query } = await res.json();
   const brandModel = compact(input.brand + input.model[0]);
   for (const page of query?.pages ?? []) {
