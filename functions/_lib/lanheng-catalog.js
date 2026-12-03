@@ -76,7 +76,7 @@ export function describePart(input) {
   ] };
 }
 
-const platforms = new Set(['imerimotors.ge','mahina.in.ua','ncars.com.ua','evparts.kiev.ua','kitaec.ua','evparto.com','lanhengautoparts.cn']);
+const platforms = new Set(['imerimotors.ge','mahina.in.ua','ncars.com.ua','evparts.kiev.ua','kitaec.ua','evparto.com','lanhengautoparts.cn','www.carbody.com']);
 export function referenceUrl(value) {
   if (!value) return '';
   try {
