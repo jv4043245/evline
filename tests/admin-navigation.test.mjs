@@ -8,12 +8,13 @@ const html = async path => parse(await readFile(new URL(path, admin), 'utf8'));
 
 test('invoice register and supplier generator are links in the main menu', async () => {
   const tabs = (await html('index.html')).querySelectorAll('.admin-tabs > .admin-tab');
-  assert.deepEqual(tabs.slice(-3).map(tab => [
+  assert.deepEqual(tabs.slice(-4).map(tab => [
     tab.textContent.trim(), tab.tagName, tab.getAttribute('href') ?? null
   ]), [
     ['Рахунки', 'A', '/admin/invoices/'],
     ['Надходження', 'BUTTON', null],
     ['Генератор інвойсів', 'A', '/admin/supplier-invoice/'],
+    ['Каталог Lanheng', 'A', '/admin/lanheng/'],
   ]);
 });
 

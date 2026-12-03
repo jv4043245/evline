@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>Каталог Lanheng | EVLine CRM</title>
+  <link rel="icon" href="/assets/images/favicon.png">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <link rel="stylesheet" href="/admin/admin.css?v=20261122-navigation">
+  <link rel="stylesheet" href="/admin/subpage-nav.css?v=20261122">
+  <link rel="stylesheet" href="/admin/lanheng/catalog.css?v=20261203">
+  <script type="module" src="/admin/lanheng/page.js?v=20261203"></script>
+</head>
+<body class="admin-shell">
+  <header class="admin-header crm-subpage-header">
+    <a class="admin-header__brand" href="/admin/" aria-label="EVLine CRM"><img src="/assets/images/logo.png" width="116" alt="EVLine"></a>
+    <nav class="crm-subpage-nav" aria-label="Навігація CRM">
+      <a class="crm-back" href="/admin/?tab=orders"><span aria-hidden="true">←</span> До замовлень</a>
+    </nav>
+  </header>
+  <main class="admin-main lh-workspace">
+    <div class="lh-heading">
+      <h1>Каталог Lanheng</h1>
+      <a href="https://lanhengautoparts.cn/catalog/" target="_blank" rel="noopener noreferrer">Відкрити каталог</a>
+    </div>
+    <p data-result role="status" hidden></p>
+    <form data-part-form hidden>
+      <h2>Нова запчастина</h2>
+      <div class="lh-fields">
+        <label>Марка<select name="brand" required><option value="">Оберіть марку</option></select></label>
+        <label>Модель<input name="model" list="lh-models" required maxlength="48" autocomplete="off"></label>
+        <datalist id="lh-models"></datalist>
+        <label class="lh-wide">Запчастина<input name="part" required maxlength="100" placeholder="Наприклад, передній бампер"></label>
+        <label>Рік випуску<input name="year" type="number" required min="1980" max="2028" inputmode="numeric"></label>
+        <label>Ціна, USD<input name="price" inputmode="decimal" required maxlength="10" placeholder="220.00"></label>
+      </div>
+      <button class="admin-btn admin-btn--primary" type="submit" data-search>Підібрати картку</button>
+    </form>
+    <form data-review hidden>
+      <h2>Перед публікацією</h2>
+      <p class="lh-summary" data-summary></p>
+      <div class="lh-fields">
+        <label>Назва англійською<input name="nameEn" lang="en" maxlength="105" required></label>
+        <label>Назва китайською<input name="nameZh" lang="zh-Hans" maxlength="105" required></label>
+        <label>Категорія<select name="category" required><option value="">Оберіть категорію</option></select></label>
+        <label>Джерело<select name="source"><option value="">Без посилання</option></select></label>
+      </div>
+      <div class="lh-media">
+        <figure><img alt="" data-photo hidden><figcaption data-photo-caption></figcaption></figure>
+        <div>
+          <label data-media-choice hidden><input name="useMedia" type="checkbox"> Використати фото з Wikimedia Commons</label>
+          <p data-reference-note><a data-reference target="_blank" rel="noopener noreferrer">Переглянути джерело</a></p>
+          <p lang="en" data-description></p>
+          <p lang="zh-Hans" data-description-cn></p>
+        </div>
+      </div>
+      <button class="admin-btn admin-btn--primary" type="submit">Опублікувати в Lanheng</button>
+    </form>
+    <section data-history hidden>
+      <h2>Останні публікації</h2>
+      <div data-items></div>
+    </section>
+  </main>
+</body>
+</html>
