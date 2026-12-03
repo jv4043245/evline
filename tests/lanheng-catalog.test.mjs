@@ -5,6 +5,8 @@ import { catalogInput, describePart, checkedPhoto } from '../functions/_lib/lanh
 import { discoverPart } from '../functions/_lib/lanheng-discovery.js';
 import { onRequest as admin } from '../functions/api/admin/lanheng.js';
 import { onRequest as live } from '../functions/api/lanheng-catalog.js';
+import { onRequest as photo } from '../functions/api/lanheng-photo.js';
+import { prepareListingPhoto, supplierPhoto } from '../functions/_lib/lanheng-photos.js';
 
 const bumper={brand:'AVATR',model:'Avatr 11',part:'передний бампер Avatr 11',year:2024,price:'220,10'};
 const example={...bumper,nameEn:'Front bumper',nameZh:'前保险杠',category:'body',requestId:'00000000-0000-4000-abcd-000000000001'};
@@ -27,6 +29,7 @@ test('discovery picks a bumper rather than its bracket and keeps drafts unpublis
   t.mock.method(globalThis,'fetch',async (input,options)=>{
     const url=new URL(input);
     if(url.hostname==='imerimotors.ge') {
+      if(url.pathname.startsWith('/en/part/')) return new Response('<meta property="og:image" content="https://imerimotors.ge/uploads/parts/5678/1.jpg">');
       assert.equal(url.searchParams.get('model'),'11');
       return new Response('<a href="/en/part/1234/av-front-bumper-bracket-2024-avatr-11">Bracket</a>'+
         '<a href="/en/part/5678/av-front-bumper-2024-avatr-11">AVATR 11 front bumper</a>');
@@ -40,16 +43,29 @@ test('discovery picks a bumper rather than its bracket and keeps drafts unpublis
   const draft=await discoverPart({},catalogInput(bumper));
   assert.equal(draft.refs.length,1);
   assert.match(draft.refs[0].source,/5678/);
-  assert.equal(draft.media,null);
+  assert.equal(draft.photos.length,1);
+  assert.equal(draft.photos[0].image,'https://imerimotors.ge/uploads/parts/5678/1.jpg');
+});
+
+const samplePhoto='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAIAAAUAAen63NgAAAAASUVORK5CYII=';
+test('photo import rejects unapproved inputs, redirects and arbitrary hosts',async()=>{
+  assert.equal(supplierPhoto({provider:'imeri',source:'https://imerimotors.ge/en/part/5/example',image:'https://imerimotors.ge/uploads/parts/6/1.jpg'}),null);
+  await assert.rejects(prepareListingPhoto({kind:'upload',data:samplePhoto},example.requestId),/Підтвердьте/);
+  await assert.rejects(prepareListingPhoto({kind:'supplier',provider:'imeri',approved:true,source:'https://imerimotors.ge/en/part/5/example',
+    image:'https://imerimotors.ge/uploads/parts/5/1.jpg'},example.requestId,async(_url,options)=>{
+      assert.equal(options.redirect,'manual');
+      return Response.redirect('https://example.test/blocked.jpg');
+    }),/не віддало фото/);
 });
 
 test('manager can publish in order without duplicates and hide; the public feed contains only listing data',async t=>{
   const db=new DatabaseSync(':memory:');
   t.after(()=>db.close());
-  const DB={ prepare(sql) {
+  const DB={batch:async statements=>Promise.all(statements.map(s=>s.run())), prepare(sql) {
     const statement=db.prepare(sql);
     function binding(params=[]) {
-      return {bind:(...args)=>binding(args),run:async()=>statement.run(...params),first:async()=>statement.get(...params),
+      return {bind:(...args)=>binding(args.map(x=>x instanceof ArrayBuffer?new Uint8Array(x):x)),
+        run:async()=>({meta:statement.run(...params)}),first:async()=>statement.get(...params),
         all:async()=>({results:statement.all(...params)})};
     }
     return binding();
@@ -64,12 +80,22 @@ test('manager can publish in order without duplicates and hide; the public feed 
   assert.equal((await api('publish',example,'other-isolated')).status,403);
   for(let i=0;i<2;i++) assert.equal((await api('publish',example)).status,201);
   assert.equal((await api('publish',{...example,price:'1'})).status,409);
-  assert.equal((await api('publish',{...example,part:'бампер',requestId:example.requestId.replace(/1$/,'2')})).status,201);
+  const photoChoice={kind:'upload',approved:true,data:samplePhoto};
+  assert.equal((await api('publish',{...example,part:'бампер',photoChoice,requestId:example.requestId.replace(/1$/,'2')})).status,201);
   const rows=await feed();
   assert.equal(rows.length,2);
   assert.equal(rows[0].year,2024);
   assert.equal(rows[0].price,220.1);
+  const readPhoto=id=>photo({env,request:new Request(origin+'/api/lanheng-photo?id='+id)});
+  assert.equal((await readPhoto(rows[1].media.asset)).headers.get('content-type'),'image/png');
+  const changed=await api('photo',{id:rows[0].id,requestId:example.requestId.replace(/1$/,'3'),photoChoice});
+  assert.equal(changed.status,200);
+  const updated=(await changed.json()).part;
+  assert.equal(updated.price,rows[0].price);
+  assert.equal(updated.name[0],rows[0].name[0]);
+  assert.equal((await readPhoto(updated.media.asset)).status,200);
   assert.ok(!JSON.stringify(rows).includes('andrii-isolated') && !Object.hasOwn(rows[0],'actor'));
   assert.equal((await api('hide',{id:rows[0].id})).status,200);
+  assert.equal((await readPhoto(updated.media.asset)).status,404);
   assert.equal((await feed())[0].id,rows[1].id);
 });

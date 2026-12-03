@@ -76,7 +76,7 @@ export function describePart(input) {
   ] };
 }
 
-const platforms = new Set(['imerimotors.ge','mahina.in.ua','ncars.com.ua','evparts.kiev.ua','kitaec.ua']);
+const platforms = new Set(['imerimotors.ge','mahina.in.ua','ncars.com.ua','evparts.kiev.ua','kitaec.ua','evparto.com','lanhengautoparts.cn']);
 export function referenceUrl(value) {
   if (!value) return '';
   try {
@@ -105,9 +105,8 @@ export function checkedPhoto(photo) {
   return { url: image.href, source: origin.href, author: field(author,'Автор фото',120), license, licenseUrl: photoLicense(license) };
 }
 
-export function publication(input, id) {
+export function publication(input, id, media = null) {
   const item = catalogInput(input);
-  const preset = describePart(item);
   const category = input.category;
   if (!Object.hasOwn(categories, category)) throw fail('Оберіть категорію запчастини.');
   const en = field(input.nameEn,'Назва англійською',105);
@@ -117,8 +116,7 @@ export function publication(input, id) {
   const vehicleEn = `${item.brand} ${item.model[0]}`;
   return {
     id, sku: 'LH-'+id.slice(-12).toUpperCase(), dynamic: true, brand:item.brand, model:item.model, year:item.year, price:item.price,
-    category, name:[en,zh], source:referenceUrl(input.source), photo: preset.category === category ? preset.photo : '',
-    media: checkedPhoto(input.media),
+    category, name:[en,zh], source:referenceUrl(input.source), media,
     description:[
       `${en} for ${vehicleEn}, listed for model year ${item.year}. Exact fitment and configuration are confirmed with the quotation.`,
       `${zh}，适用于 ${vehicleEn} ${item.year} 年款。具体适配和配置以报价确认为准。`,
