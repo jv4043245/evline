@@ -1,0 +1,72 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { catalogInput, describePart, checkedPhoto } from '../functions/_lib/lanheng-catalog.js';
+import { discoverPart } from '../functions/_lib/lanheng-discovery.js';
+import { onRequest as admin } from '../functions/api/admin/lanheng.js';
+import { onRequest as live } from '../functions/api/lanheng-catalog.js';
+
+const bumper={brand:'AVATR',model:'Avatr 11',part:'передний бампер Avatr 11',year:2024,price:'220,10'};
+const example={...bumper,nameEn:'Front bumper',nameZh:'前保险杠',category:'body',requestId:'00000000-0000-4000-abcd-000000000001'};
+const origin='https://evline.test';
+
+test('catalog input normalizes a typed model and preserves the exact USD price and year',()=>{
+  const input=catalogInput(bumper);
+  assert.deepEqual(input.model,['11','11']);
+  assert.equal(input.price,220.1);
+  assert.equal(input.year,2024);
+  assert.deepEqual(describePart(input),{photo:'bumper-cover',category:'body',names:['Front bumper','前保险杠']});
+  for(const price of [0,-123,'33.333','1000000','1e3','1,000.56']) assert.throws(()=>catalogInput({...bumper,price}));
+  assert.throws(()=>catalogInput({...bumper,brand:'toString'}));
+  assert.throws(()=>catalogInput({...bumper,year:1900}));
+  assert.throws(()=>catalogInput({...bumper,part:'<img src=x>'}));
+  assert.throws(()=>checkedPhoto({url:'https://example.test/bumper.jpg',source:'https://commons.wikimedia.org/wiki/File:Bumper.jpg',author:'Author',license:'CC BY 4.0'}));
+});
+
+test('discovery picks a bumper rather than its bracket and keeps drafts unpublished',async t=>{
+  t.mock.method(globalThis,'fetch',async input=>{
+    const url=new URL(input);
+    if(url.hostname==='imerimotors.ge') {
+      assert.equal(url.searchParams.get('model'),'11');
+      return new Response('<a href="/en/part/1234/av-front-bumper-bracket-2024-avatr-11">Bracket</a>'+
+        '<a href="/en/part/5678/av-front-bumper-2024-avatr-11">AVATR 11 front bumper</a>');
+    }
+    if(url.hostname==='commons.wikimedia.org') return Response.json({query:{pages:[]}});
+    return new Response('No results');
+  });
+  const draft=await discoverPart({},catalogInput(bumper));
+  assert.equal(draft.refs.length,1);
+  assert.match(draft.refs[0].source,/5678/);
+  assert.equal(draft.media,null);
+});
+
+test('manager can publish in order without duplicates and hide; the public feed contains only listing data',async t=>{
+  const db=new DatabaseSync(':memory:');
+  t.after(()=>db.close());
+  const DB={ prepare(sql) {
+    const statement=db.prepare(sql);
+    function binding(params=[]) {
+      return {bind:(...args)=>binding(args),run:async()=>statement.run(...params),first:async()=>statement.get(...params),
+        all:async()=>({results:statement.all(...params)})};
+    }
+    return binding();
+  }};
+  const env={DB,ADMIN_TOKEN:'andrii-isolated',ADMIN_USERS_JSON:JSON.stringify([{id:'other',name:'Other',token:'other-isolated'}])};
+  const api=(action,payload,token='andrii-isolated')=>admin({env,request:new Request(origin+'/api/admin/lanheng?action='+action,{
+    method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(payload),
+  })});
+  const feed=async()=>(await (await live({env,request:new Request(origin+'/api/lanheng-catalog')})).json()).parts;
+  assert.deepEqual(await feed(),[]);
+  assert.equal((await api('publish',example,'')).status,401);
+  assert.equal((await api('publish',example,'other-isolated')).status,403);
+  for(let i=0;i<2;i++) assert.equal((await api('publish',example)).status,201);
+  assert.equal((await api('publish',{...example,price:'1'})).status,409);
+  assert.equal((await api('publish',{...example,part:'бампер',requestId:example.requestId.replace(/1$/,'2')})).status,201);
+  const rows=await feed();
+  assert.equal(rows.length,2);
+  assert.equal(rows[0].year,2024);
+  assert.equal(rows[0].price,220.1);
+  assert.ok(!JSON.stringify(rows).includes('andrii-isolated') && !Object.hasOwn(rows[0],'actor'));
+  assert.equal((await api('hide',{id:rows[0].id})).status,200);
+  assert.equal((await feed())[0].id,rows[1].id);
+});
