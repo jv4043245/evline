@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { catalogInput, describePart, checkedPhoto } from '../functions/_lib/lanheng-catalog.js';
 import { discoverPart } from '../functions/_lib/lanheng-discovery.js';
+import { parseCarbodyPhotos } from '../functions/_lib/lanheng-carbody.js';
 import { onRequest as admin } from '../functions/api/admin/lanheng.js';
 import { onRequest as live } from '../functions/api/lanheng-catalog.js';
 import { onRequest as photo } from '../functions/api/lanheng-photo.js';
@@ -11,6 +12,57 @@ import { prepareListingPhoto, supplierPhoto } from '../functions/_lib/lanheng-ph
 const bumper={brand:'AVATR',model:'Avatr 11',part:'передний бампер Avatr 11',year:2024,price:'220,10'};
 const example={...bumper,nameEn:'Front bumper',nameZh:'前保险杠',category:'body',requestId:'00000000-0000-4000-abcd-000000000001'};
 const origin='https://evline.test';
+const fender={brand:'Zeekr',model:'001',part:'переднє крило',year:2024,price:'120'};
+
+const carbodyCard=(sku,title,options={})=>{
+  const path=options.path || `/product/zeekr-001-2021-parts/${sku.toLowerCase()}.html`;
+  const image=options.image || `/carbody/2025/08/06/${sku.toLowerCase()}.jpg`;
+  return `<li class="product_box"><span class="product_tag">SKU: ${sku}</span>`+
+    `<a class="img-box" href="${path}"><img class="product_img" src="${image}"></a>`+
+    `<span class="product_name"><a href="${path}">${title}</a></span></li>`;
+};
+const carbodyFeed=[
+  carbodyCard('SY-ZK01-05L','REPLACEMENT FRONT FENDER LH, 2021-, FOR ZEEKR 001, (STEEL)'),
+  carbodyCard('SY-ZK01-05R','REPLACEMENT FRONT FENDER RH, 2021-, FOR ZEEKR 001, (STEEL)'),
+  carbodyCard('SY-ZK01-05L-1','REPLACEMENT FRONT FENDER-LH W/O CHARGING HOLE, 2021-, FOR ZEEKR 001, 6608100861C15'),
+  carbodyCard('SY-ZK01-06L','REPLACEMENT REAR FENDER LH, 2021-, FOR ZEEKR 001, (STEEL)'),
+  carbodyCard('SY-ZK01-07L','REPLACEMENT FRONT FENDER BRACKET LH, 2021-, FOR ZEEKR 001'),
+  carbodyCard('SY-ZK02-05L','REPLACEMENT FRONT FENDER LH, 2021-, FOR ZEEKR 001X'),
+  carbodyCard('SY-ZK03-05L','REPLACEMENT FRONT FENDER LH, 2022-2023, FOR ZEEKR 001'),
+  carbodyCard('SY-ZK04-05L','REPLACEMENT FRONT FENDER LH, 2021-, FOR ZEEKR 001',{image:'https://example.net/fender.jpg'}),
+  carbodyCard('SY-ZK05-05L','REPLACEMENT FRONT FENDER LH, 2021-, FOR ZEEKR 001',{image:'/template/en/images/logo.png'}),
+].join('');
+
+test('Carbody parses exact model, part, year and side, without logos or unrelated results',()=>{
+  const input=catalogInput(fender), preset=describePart(input);
+  const skus=keywords=>parseCarbodyPhotos(carbodyFeed,input,preset,keywords).map(p=>p.sku);
+  assert.deepEqual(skus(''),['SY-ZK01-05L','SY-ZK01-05R','SY-ZK01-05L-1']);
+  assert.deepEqual(skus('правое'),['SY-ZK01-05R']);
+  assert.deepEqual(skus('6608100861C15'),['SY-ZK01-05L-1']);
+  assert.deepEqual(parseCarbodyPhotos(carbodyFeed,catalogInput(bumper),describePart(catalogInput(bumper))),[]);
+});
+
+test('Carbody results reach catalog discovery as source-linked suggestions',async t=>{
+  let queries=0;
+  t.mock.method(globalThis,'fetch',async (input,options)=>{
+    const url=new URL(input);
+    if(url.hostname==='www.carbody.com') {
+      assert.equal(url.pathname,'/search/');
+      assert.equal(options.redirect,'manual');
+      assert.equal(url.searchParams.get('search'),'zeekr 001');
+      queries++;
+      return new Response(carbodyFeed);
+    }
+    return new Response('No results');
+  });
+  const draft=await discoverPart({},catalogInput(fender),{keywords:'праве'});
+  assert.equal(queries,1);
+  assert.equal(draft.photos.length,1);
+  assert.equal(draft.photos[0].sku,'SY-ZK01-05R');
+  assert.deepEqual(draft.refs,[{source:draft.photos[0].source,title:draft.photos[0].title}]);
+  assert.equal(draft.photos[0].approved,undefined);
+  await assert.rejects(prepareListingPhoto(draft.photos[0],example.requestId),/Підтвердьте/);
+});
 
 test('catalog input normalizes a typed model and preserves the exact USD price and year',()=>{
   const input=catalogInput(bumper);

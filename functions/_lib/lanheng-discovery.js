@@ -4,6 +4,7 @@ import { fetchMarketPage, researchMarketItems } from './market-fetch.js';
 import { checkedPhoto, describePart, referenceUrl } from './lanheng-catalog.js';
 import { categories } from '../../admin/lanheng/fields.js';
 import { supplierPhoto } from './lanheng-photos.js';
+import { carbodyPhotos } from './lanheng-carbody.js';
 
 const searched = new Set(['mahina', 'ncars', 'evparts', 'kitaec']);
 const slug = value => value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -158,15 +159,16 @@ export async function discoverPart(env,input,options={}) {
   }
   const searchKeywords=keywords.replace(/передн\p{L}*|задн\p{L}*|\bfront\b|\brear\b/giu,' ').trim();
   const directory=findInDirectory(input,preset,round).catch(()=>[]);
-  const [refs, photosImeri, photosShop, photosLibrary, media, translated] = await Promise.all([
+  const [refs, photosImeri, photosShop, photosLibrary, photosCarbody, media, translated] = await Promise.all([
     directory.then(refs=>webReferences(input,preset,refs,round)),
     directory.then(imeriPhotos),
     evpartoPhotos(input,preset,round,searchKeywords).catch(()=>[]),
     libraryPhotos(input,preset,round).catch(()=>[]),
+    carbodyPhotos(input,preset,round,keywords).catch(()=>[]),
     commonsPhoto(input,preset,round).catch(()=>null),
     original.names.every(Boolean) ? null : translate(env,input),
   ]);
-  const photos=[...photosLibrary,...photosShop,...photosImeri];
+  const photos=[...photosCarbody,...photosLibrary,...photosShop,...photosImeri];
   if(media) photos.unshift({...media,kind:'commons',image:media.url,title:'Wikimedia Commons · '+preset.names[0]});
   return { ...(translated || original),
     refs:[...new Map([...refs,...photos.filter(p=>p.kind!=='commons').map(({source,title})=>({source,title}))].map(ref=>[ref.source,ref])).values()].slice(0,10),

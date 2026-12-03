@@ -18,7 +18,7 @@ export function supplierPhoto({image, source, provider}={}) {
   const file=url(image), page=url(source);
   if (!file || !page) return null;
   const name= {
-    evparto:'EVParto', imeri:'Imeri Motors', library:'Lanheng',
+    evparto:'EVParto', imeri:'Imeri Motors', library:'Lanheng', carbody:'Carbody / Juncheng',
   }[provider];
   if(!name) return null;
   const raster=/\.(?:png|webp|jpe?g)$/i;
@@ -28,6 +28,9 @@ export function supplierPhoto({image, source, provider}={}) {
        (file.origin==='https://evparto.com' && file.pathname.startsWith('/cdn/shop/files/')))) ||
     (provider==='imeri' && page.origin==='https://imerimotors.ge' && imeriId && file.origin===page.origin &&
       new RegExp(`^/uploads/parts/${imeriId}/[0-9]+\\.(?:jpg|jpeg|png|webp)$`,'i').test(file.pathname)) ||
+    (provider==='carbody' && page.origin==='https://www.carbody.com' && file.origin===page.origin && !page.search && !file.search &&
+      /^\/product\/[a-z\d-]+\/[a-z\d-]+\.html$/i.test(page.pathname) &&
+      /^\/carbody\/\d{4}\/\d{2}\/\d{2}\/[a-z\d_()-]+\.(?:png|webp|jpe?g)$/i.test(file.pathname)) ||
     (provider==='library' && page.origin===site && (page.pathname==='/part/' || /^\/parts\/[a-z\d-]+\/$/.test(page.pathname)) && file.origin===site &&
       /^\/assets\/catalog-photos\/exact\/[a-z0-9-]+\.webp$/.test(file.pathname));
   if(!valid || !raster.test(file.pathname)) return null;
