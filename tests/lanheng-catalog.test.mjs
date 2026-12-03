@@ -24,14 +24,17 @@ test('catalog input normalizes a typed model and preserves the exact USD price a
 });
 
 test('discovery picks a bumper rather than its bracket and keeps drafts unpublished',async t=>{
-  t.mock.method(globalThis,'fetch',async input=>{
+  t.mock.method(globalThis,'fetch',async (input,options)=>{
     const url=new URL(input);
     if(url.hostname==='imerimotors.ge') {
       assert.equal(url.searchParams.get('model'),'11');
       return new Response('<a href="/en/part/1234/av-front-bumper-bracket-2024-avatr-11">Bracket</a>'+
         '<a href="/en/part/5678/av-front-bumper-2024-avatr-11">AVATR 11 front bumper</a>');
     }
-    if(url.hostname==='commons.wikimedia.org') return Response.json({query:{pages:[]}});
+    if(url.hostname==='commons.wikimedia.org') {
+      assert.equal(options.redirect,'manual');
+      return Response.json({query:{pages:[]}});
+    }
     return new Response('No results');
   });
   const draft=await discoverPart({},catalogInput(bumper));
