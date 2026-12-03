@@ -129,12 +129,35 @@ export const catalogSchema = `CREATE TABLE IF NOT EXISTS lanheng_catalog_entries
   payload TEXT NOT NULL, actor TEXT NOT NULL, hidden INTEGER NOT NULL DEFAULT 0
 )`;
 
-export async function publishedParts(db) {
+async function catalogPayloads(db, dynamic) {
   try {
-    const { results } = await db.prepare('SELECT payload FROM lanheng_catalog_entries WHERE hidden=0 ORDER BY sequence').all();
+    const operator = dynamic ? 'LIKE' : 'NOT LIKE';
+    const { results } = await db.prepare(`SELECT payload FROM lanheng_catalog_entries WHERE hidden=0 AND id ${operator} 'lh-crm-%' ORDER BY sequence`).all();
     return results.map(row => JSON.parse(row.payload));
   } catch (error) {
     if (/no such table: lanheng_catalog_entries/i.test(error.message)) return [];
     throw error;
   }
+}
+
+export const publishedParts = db => catalogPayloads(db,true);
+export const photoOverrides = async db => (await catalogPayloads(db,false)).filter(p=>p.media?.asset);
+
+const catalogKey = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+export function findPublishedParts(parts,query) {
+  const words=query.trim().split(/\s+/).map(catalogKey).filter(Boolean);
+  if (!words.length) return [];
+  return parts.filter(p=>{
+    const fields=[p.sku,p.oe,p.id,p.brand,...p.model,...p.name].map(catalogKey).join(' ');
+    return words.every(word=>fields.includes(word));
+  });
+}
+
+export async function findStaticParts(fields) {
+  const url = 'https://lanhengautoparts.cn/api/static-catalog?' + new URLSearchParams(fields);
+  const response = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(4000)});
+  if (!response.ok) { await response.body?.cancel(); throw Error('Static catalog unavailable'); }
+  const {parts} = await response.json();
+  if (!Array.isArray(parts)) throw Error('Static catalog unavailable');
+  return parts;
 }

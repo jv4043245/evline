@@ -5,10 +5,11 @@ import { adminApiError } from '../../assets/js/admin-api-errors.js';
 const $ = selector => document.querySelector(selector);
 const partsSite = 'https://lanhengautoparts.cn';
 const edit = $('[data-part-form]'), review = $('[data-review]'), history = $('[data-history]');
+const lookup = $('[data-lookup]');
 const result = $('[data-result]'), models = $('#lh-models');
 let draft, suggestion, active = false, editingPhoto = null;
 let requestId;
-let choice, round=0, lastKeywords='', seen=new Set();
+let choice, illustration, activeQuery='', round=-1, lastKeywords='', seen=new Set();
 const photos=$('[data-photo-results]'), publish=$('[data-publish]');
 
 function optionList(select, pairs) {
@@ -19,15 +20,17 @@ optionList(edit.elements.brand,Object.keys(vehicles).map(name=>[name,name]));
 optionList(review.elements.category,Object.entries(categories));
 edit.elements.year.max = new Date().getFullYear()+2;
 $('[data-search]').insertAdjacentHTML('afterbegin',icon('Search'));
+$('[data-lookup-button]').insertAdjacentHTML('afterbegin',icon('Search'));
 
 function notice(message = '', error = false) {
   result.replaceChildren(message);
   result.hidden = !message;
   result.classList.toggle('error',error);
 }
-async function api(action = '', payload) {
+async function api(action = '', payload, q = '') {
   const token = localStorage.getItem('evline_admin_token') || '';
-  const response = await fetch('/api/admin/lanheng'+(action?'?action='+action:''), {
+  const params=new URLSearchParams(action?{action}:q?{q}:{});
+  const response = await fetch('/api/admin/lanheng'+(params.size?'?'+params:''), {
     cache:'no-store', method:payload?'POST':'GET',
     headers:{ ...(token?{authorization:'Bearer '+token}:{}), ...(payload?{'content-type':'application/json'}:{}) },
     body:payload?JSON.stringify(payload):undefined,
@@ -38,7 +41,7 @@ async function api(action = '', payload) {
 
 function busy(value) {
   active=value;
-  for (const element of [...edit.elements,...review.elements]) element.disabled=value;
+  for (const element of [...edit.elements,...review.elements,...lookup.elements]) element.disabled=value;
   for (const button of photos.querySelectorAll('button[data-unavailable]')) button.disabled=true;
   for(const button of history.querySelectorAll('button')) button.disabled=value;
   for(const name of ['nameEn','nameZh','category','source']) review.elements[name].disabled=value||Boolean(editingPhoto);
@@ -53,23 +56,42 @@ function list(parts) {
     const a = document.createElement('a'), meta = document.createElement('small'), hide = document.createElement('button');
     const media=document.createElement('button'), tools=document.createElement('div');
     row.className='lh-item'; a.href=detail(part.id); a.textContent=part.name[0]; a.target='_blank'; a.rel='noopener noreferrer';
-    meta.textContent=`${part.brand} ${part.model[0]} · ${part.year} · USD ${part.price.toFixed(2)}`;
+    meta.textContent=[`${part.brand} ${part.model[0]}`,part.oe || part.sku,part.year,
+      typeof part.price==='number' ? `USD ${part.price.toFixed(2)}` : ''].filter(Boolean).join(' · ');
     label.append(a,meta);
     hide.className='admin-btn admin-btn--small'; hide.textContent='Сховати'; hide.type='button';
     media.className='admin-btn admin-btn--small'; media.textContent='Змінити фото'; media.type='button';
     media.onclick=()=>void changeExistingPhoto(part);
-    tools.className='lh-item-tools'; tools.append(media,hide);
+    tools.className='lh-item-tools'; tools.append(media);
+    if(!part.static) tools.append(hide);
     hide.onclick=async()=> {
       if (active || !confirm('Прибрати цю картку з публічного каталогу?')) return;
       busy(true);
-      try { await api('hide',{id:part.id}); row.remove(); history.hidden=!host.childElementCount; notice('Картку приховано.'); }
+      try { await api('hide',{id:part.id}); row.remove(); notice('Картку приховано.'); }
       catch(error) { notice(error.message,true); }
       finally { busy(false); }
     };
     row.append(label,tools); host.append(row);
   }
-  history.hidden=!parts.length;
+  history.hidden=false;
 }
+
+async function loadHistory(q=activeQuery) {
+  const records=await api('',undefined,q);
+  activeQuery=q;
+  list(records.parts);
+  const status=$('[data-lookup-note]');
+  status.textContent=records.staticUnavailable?'Старий каталог тимчасово недоступний.':
+    records.parts.length?(q?'':'Останні публікації'):(q?'За цим запитом нічого не знайдено.':'Нових публікацій ще немає.');
+  status.hidden=!status.textContent;
+}
+lookup.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(active) return;
+  const q=lookup.elements.q.value.trim();
+  busy(true);
+  try { await loadHistory(q); } catch(error) { notice(error.message,true); } finally { busy(false); }
+});
 
 edit.elements.brand.addEventListener('change',()=>{
   const values=vehicles[edit.elements.brand.value] || [];
@@ -89,8 +111,9 @@ function showDescription() {
   $('[data-description]').textContent = en ? `${en} for ${model}, listed for model year ${draft.year}. Exact fitment and configuration are confirmed with the quotation.` : '';
   $('[data-description-cn]').textContent = zh ? `${zh}，适用于 ${model} ${draft.year} 年款。具体适配和配置以报价确认为准。` : '';
 }
+const needsApproval = item => item && !['none','illustration'].includes(item.kind);
 function syncPublish() {
-  publish.disabled=active||!choice||(choice.kind!=='none'&&!review.elements.approve.checked);
+  publish.disabled=active||!choice||(needsApproval(choice)&&!review.elements.approve.checked);
 }
 function photoNote(message='') {
   const note=$('[data-photo-note]');
@@ -110,7 +133,7 @@ function pickPhoto(next,card) {
   $('[data-photo-selection]').hidden=false;
   $('[data-photo-caption]').textContent=next.kind==='none'?'Вибрано: без фото':`Вибрано: ${next.title}`;
   review.elements.approve.checked=false;
-  $('[data-photo-approve]').hidden=next.kind==='none';
+  $('[data-photo-approve]').hidden=!needsApproval(next);
   if(!editingPhoto&&next.source&&next.kind!=='commons') {
     if(!Array.from(review.elements.source.options).some(o=>o.value===next.source)) review.elements.source.add(new Option(next.title,next.source));
     review.elements.source.value=next.source;
@@ -118,7 +141,26 @@ function pickPhoto(next,card) {
   }
   syncPublish();
 }
-function renderPhotos(matches) {
+function offerIllustration() {
+  if (!illustration || photos.querySelector('[data-illustration]') ||
+    [...photos.querySelectorAll('button')].some(button=>!button.hasAttribute('data-unavailable'))) return false;
+  const item=illustration;
+  const card=document.createElement('article'), img=document.createElement('img'), button=document.createElement('button');
+  card.className='lh-photo'; card.dataset.illustration='';
+  img.src=item.image; img.alt='Ілюстрація запчастини';
+  button.type='button'; button.className='admin-btn admin-btn--small'; button.textContent='Вибрати ілюстрацію';
+  button.setAttribute('aria-pressed','false'); button.onclick=()=>pickPhoto(item,card);
+  img.onerror=()=>{
+    card.remove();
+    if(choice===item) pickPhoto({kind:'none'});
+  };
+  card.append(img,button); photos.append(card);
+  if(!editingPhoto&&!choice) pickPhoto(item,card);
+  photoNote('Точного фото не знайдено. Ілюстрацію буде позначено в каталозі.');
+  return true;
+}
+function renderPhotos(matches,template) {
+  illustration=template ? {...template,title:'Умовна ілюстрація'} : null;
   let additions=0;
   for(const item of matches || []) {
     if(seen.has(item.image)) continue;
@@ -134,13 +176,18 @@ function renderPhotos(matches) {
     button.onclick=()=>pickPhoto(item,card);
     image.onerror=()=>{
       image.hidden=true; button.dataset.unavailable=''; button.disabled=true; button.textContent='Фото недоступне';
+      offerIllustration();
     };
     card.append(image,title,link,button); photos.append(card);
   }
-  photoNote(additions?'Звірте модель, рік і варіант деталі за джерелом.':'Нових фото не знайдено. Уточніть пошук або завантажте свій знімок.');
+  if(additions) {
+    photos.querySelector('[data-illustration]')?.remove();
+    if(choice?.kind==='illustration') { choice=null; $('[data-photo-selection]').hidden=true; syncPublish(); }
+    photoNote('Звірте модель, рік і варіант деталі за джерелом.');
+  } else if(!offerIllustration()) photoNote('Нових фото не знайдено. Уточніть пошук або завантажте свій знімок.');
 }
 function resetPhotos() {
-  choice=null; round=0; lastKeywords=''; seen=new Set(); photos.replaceChildren();
+  choice=null; illustration=null; round=-1; lastKeywords=''; seen=new Set(); photos.replaceChildren();
   review.elements.keywords.value=''; review.elements.photoFile.value=''; review.elements.approve.checked=false;
   $('[data-photo-selection]').hidden=true;
   $('[data-photo-approve]').hidden=true;
@@ -148,32 +195,35 @@ function resetPhotos() {
 }
 function reviewMode(part) {
   editingPhoto=part;
+  for(const name of ['nameEn','nameZh','category','source']) review.elements[name].disabled=Boolean(part);
   edit.hidden=Boolean(part);
   $('[data-listing-details]').hidden=Boolean(part);
   $('[data-review-description]').hidden=Boolean(part);
   $('[data-photo-cancel]').hidden=!part;
+  $('[data-find-photo]').hidden=Boolean(part?.static);
+  $('[data-more-photos]').textContent=part?'Знайти фото':'Пошукати ще';
+  $('[data-without-photo]').hidden=Boolean(part?.static);
   $('[data-review-title]').textContent=part?'Змінити фото':'Перед публікацією';
   publish.textContent=part?'Зберегти фото':'Опублікувати в Lanheng';
   resetPhotos();
 }
-async function changeExistingPhoto(part) {
+function changeExistingPhoto(part) {
   if(active) return;
   reviewMode(part);
   draft={brand:part.brand,model:part.model[0],part:part.name[0],year:part.year,price:String(part.price)};
   requestId=crypto.randomUUID();
-  $('[data-summary]').textContent=`${part.brand} ${part.model[0]} · ${part.name[0]} · ${part.year}`;
+  $('[data-summary]').textContent=[`${part.brand} ${part.model[0]}`,part.name[0],part.oe || part.sku,part.year].filter(Boolean).join(' · ');
   review.hidden=false; review.scrollIntoView({block:'start'});
-  await searchPhotos(true);
 }
-async function searchPhotos(first=false) {
+async function searchPhotos() {
   if(active||!draft) return;
   const keywords=review.elements.keywords.value.trim();
   if(keywords!==lastKeywords) {
     round=0; lastKeywords=keywords; seen=new Set(); photos.replaceChildren();
   }
-  else if(!first) round=Math.min(3,round+1);
+  else round=Math.min(3,round+1);
   busy(true); photoNote('Шукаємо фото…');
-  try { const found=await api('suggest',{...draft,round,keywords}); renderPhotos(found.photos); }
+  try { const found=await api('suggest',{...draft,round,keywords}); renderPhotos(found.photos,found.illustration); }
   catch(error) { photoNote(error.message); }
   finally { busy(false); }
 }
@@ -235,14 +285,14 @@ edit.addEventListener('submit',async event=>{
   notice('Підбираємо назву, фото та джерела…');
   try {
     suggestion=await api('suggest',values);
-    draft=values; requestId=crypto.randomUUID();
+    draft=values; requestId=crypto.randomUUID(); round=0;
     const [en,zh]=suggestion.names;
     review.elements.nameEn.value=en; review.elements.nameZh.value=zh;
     review.elements.category.value=suggestion.category;
     optionList(review.elements.source,suggestion.refs.map(ref=>[ref.source,ref.title]));
     review.elements.source.value=suggestion.refs[0]?.source || '';
     $('[data-summary]').textContent=`${values.brand} ${simpleModel()} · ${values.year} · USD ${values.price.replace(',', '.')}`;
-    showDescription(); showReference(); renderPhotos(suggestion.photos);
+    showDescription(); showReference(); renderPhotos(suggestion.photos,suggestion.illustration);
     review.hidden=false;
     review.scrollIntoView({block:'nearest'});
     notice(suggestion.refs.length ? '' : 'Збігу у відкритих каталогах не знайдено. Перевірте назви.');
@@ -252,7 +302,7 @@ edit.addEventListener('submit',async event=>{
 
 review.addEventListener('submit',async event=>{
   event.preventDefault();
-  if (active || !draft || !choice || (choice.kind!=='none'&&!review.elements.approve.checked)) return;
+  if (active || !draft || !choice || (needsApproval(choice)&&!review.elements.approve.checked)) return;
   const fields=review.elements;
   const replacing=editingPhoto;
   const photoChoice={...choice,approved:fields.approve.checked};
@@ -269,13 +319,12 @@ review.addEventListener('submit',async event=>{
     const link=document.createElement('a');
     link.href=detail(part.id); link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Переглянути на Lanheng';
     result.append(link);
-    const records=await api().catch(()=>null);
-    if(records) list(records.parts);
+    await loadHistory().catch(()=>null);
     result.scrollIntoView({block:'nearest'});
   } catch(error) { notice(error.message,true); }
   finally { busy(false); }
 });
 
-api().then(records=>{ list(records.parts); edit.hidden=false; }).catch(error=>{
+loadHistory().then(()=>{ edit.hidden=false; }).catch(error=>{
   notice(error.status===401?'Увійдіть до CRM, щоб додати запчастину.':error.message,true);
 });

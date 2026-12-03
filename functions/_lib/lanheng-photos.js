@@ -5,6 +5,13 @@ const maxBytes=850000;
 export const photoIdPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}-[a-f0-9]{16}$/;
 const fail=message=>Object.assign(new Error(message),{status:400});
 const site='https://lanhengautoparts.cn';
+const illustratedParts = new Set(['bumper-cover','bumper-trim','bumper-beam','tail-lamp','fog-lamp','headlamp','hood',
+  'fender','grille','door-handle','door-shell','mirror','windshield','shock-absorber','control-arm','ball-joint','brake-pad',
+  'brake-disc','caliper','alloy-wheel','hub','radiator','condenser','camera','oil-filter','air-filter','cabin-filter','wiper']);
+
+export function partIllustration(key) {
+  return illustratedParts.has(key) ? {kind:'illustration',illustration:key,image:`${site}/assets/catalog-photos/${key}.webp`} : null;
+}
 
 function url(value) {
   try {
