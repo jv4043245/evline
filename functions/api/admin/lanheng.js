@@ -1,19 +1,31 @@
 import { adminUser, unauthorized } from '../../_lib/auth.js';
 import { json } from '../../_lib/http.js';
 import { boundedBytes } from '../../_lib/supplier-documents-telegram.js';
-import { catalogInput, catalogSchema, publication, publishedParts } from '../../_lib/lanheng-catalog.js';
+import { catalogInput, catalogSchema, describePart, findPublishedParts, findStaticParts, publication, publishedParts } from '../../_lib/lanheng-catalog.js';
 import { discoverPart } from '../../_lib/lanheng-discovery.js';
-import { photoSchema, prepareListingPhoto, storePhoto } from '../../_lib/lanheng-photos.js';
+import { partIllustration, photoSchema, prepareListingPhoto, storePhoto } from '../../_lib/lanheng-photos.js';
 
 const requestId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const productId = /^lh-crm-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const staticId = /^(?!lh-crm-)[a-z0-9-]{2,100}$/;
+const illustrationMedia = (part,selection) => {
+  const template = partIllustration(describePart({label:part.name[0],brand:part.brand,model:part.model,year:part.year}).photo);
+  return template && template.illustration===selection.illustration ? {type:'illustration',illustration:template.illustration} : null;
+};
 
 export async function onRequest({request,env}) {
   const user = adminUser(request,env);
   if (!user) return unauthorized();
   if (!['andrii','owner'].includes(user.id)) return json({error:'Цей розділ доступний Андрію та власнику.'},{status:403});
-  const { action } = Object.fromEntries(new URL(request.url).searchParams);
-  if (request.method === 'GET') return json({ parts:(await publishedParts(env.DB)).slice(-40).reverse() });
+  const { action,q } = Object.fromEntries(new URL(request.url).searchParams);
+  if (request.method === 'GET') {
+    const parts=(await publishedParts(env.DB)).reverse();
+    const query=q?.trim().slice(0,100);
+    if (!query) return json({parts:parts.slice(0,40)});
+    const legacy=await findStaticParts({q:query}).catch(()=>null);
+    return json({parts:[...findPublishedParts(parts,query).slice(0,40),...(legacy || []).map(p=>({...p,static:true}))],
+      staticUnavailable:legacy===null});
+  }
   if (request.method !== 'POST') return json({error:'Method not allowed'},{status:405,headers:{allow:'GET, POST'}});
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) {
     return json({error:'Очікується JSON.'},{status:415});
@@ -24,12 +36,23 @@ export async function onRequest({request,env}) {
   let payload;
   try { payload = JSON.parse(new TextDecoder().decode(bytes)); } catch { return json({error:'Некоректні дані.'},{status:400}); }
   if (!payload || Array.isArray(payload) || typeof payload !== 'object') return json({error:'Некоректні дані.'},{status:400});
-  if (action === 'suggest') return json(await discoverPart(env,catalogInput(payload),payload));
+  if (action === 'suggest') {
+    const input=catalogInput(payload);
+    const found=await discoverPart(env,input,payload);
+    return json({...found,illustration:partIllustration(found.photo)});
+  }
   if (action === 'publish') {
     if (!requestId.test(payload.requestId || '')) return json({error:'Некоректний номер запиту.'},{status:400});
     const id = 'lh-crm-' + payload.requestId;
     const part = publication(payload,id);
-    const photo=await prepareListingPhoto(payload.photoChoice,payload.requestId);
+    const useIllustration=payload.photoChoice?.kind==='illustration';
+    const photo=useIllustration ? null : await prepareListingPhoto(payload.photoChoice,payload.requestId);
+    if (useIllustration) {
+      // Match the original search term, not arbitrary file paths supplied by the browser.
+      const template=partIllustration(describePart(catalogInput(payload)).photo);
+      if (!template || template.illustration!==payload.photoChoice.illustration) return json({error:'Некоректна ілюстрація.'},{status:400});
+      part.media={type:'illustration',illustration:template.illustration};
+    }
     if(photo) part.media=photo.media;
     await env.DB.prepare(catalogSchema).run();
     const value = JSON.stringify(part);
@@ -44,13 +67,26 @@ export async function onRequest({request,env}) {
   }
   if(action==='photo') {
     const id=payload.id;
-    if (!productId.test(id || '') || !requestId.test(payload.requestId || '')) return json({error:'Некоректний ідентифікатор.'},{status:400});
+    const legacy=typeof id==='string' && staticId.test(id);
+    if ((!legacy && !productId.test(id || '')) || !requestId.test(payload.requestId || '')) return json({error:'Некоректний ідентифікатор.'},{status:400});
+    if (legacy) {
+      if (payload.photoChoice?.kind!=='upload') return json({error:'Завантажте фото для цієї картки.'},{status:400});
+      const matches=await findStaticParts({id}).catch(()=>null);
+      if (!matches) return json({error:'Каталог тимчасово недоступний.'},{status:503});
+      if (!matches.some(p=>p.id===id)) return json({error:'Картку не знайдено.'},{status:404});
+    }
+    const useIllustration=payload.photoChoice?.kind==='illustration';
+    const photo=useIllustration ? null : await prepareListingPhoto(payload.photoChoice,payload.requestId);
     await env.DB.prepare(catalogSchema).run();
+    if (legacy) {
+      await env.DB.prepare('INSERT OR IGNORE INTO lanheng_catalog_entries(id,payload,actor) VALUES(?,?,?)')
+        .bind(id,JSON.stringify({id,media:null}),user.id).run();
+    }
     const stored=await env.DB.prepare('SELECT payload,hidden FROM lanheng_catalog_entries WHERE id=?').bind(id).first();
     if(!stored||stored.hidden) return json({error:'Картку не знайдено.'},{status:404});
     const part=JSON.parse(stored.payload);
-    const photo=await prepareListingPhoto(payload.photoChoice,payload.requestId);
-    part.media=photo?.media || null;
+    part.media=useIllustration ? illustrationMedia(part,payload.photoChoice) : photo?.media || null;
+    if (useIllustration&&!part.media) return json({error:'Некоректна ілюстрація.'},{status:400});
     delete part.photo;
     const value=JSON.stringify(part);
     await env.DB.prepare(photoSchema).run();

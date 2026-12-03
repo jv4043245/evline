@@ -130,7 +130,9 @@ test('manager can publish in order without duplicates and hide; the public feed 
   assert.deepEqual(await feed(),[]);
   assert.equal((await api('publish',example,'')).status,401);
   assert.equal((await api('publish',example,'other-isolated')).status,403);
-  for(let i=0;i<2;i++) assert.equal((await api('publish',example)).status,201);
+  const illustration={kind:'illustration',illustration:'bumper-cover'};
+  assert.equal((await api('publish',{...example,photoChoice:{...illustration,illustration:'hood'}})).status,400);
+  for(let i=0;i<2;i++) assert.equal((await api('publish',{...example,photoChoice:illustration})).status,201);
   assert.equal((await api('publish',{...example,price:'1'})).status,409);
   const photoChoice={kind:'upload',approved:true,data:samplePhoto};
   assert.equal((await api('publish',{...example,part:'бампер',photoChoice,requestId:example.requestId.replace(/1$/,'2')})).status,201);
@@ -138,6 +140,7 @@ test('manager can publish in order without duplicates and hide; the public feed 
   assert.equal(rows.length,2);
   assert.equal(rows[0].year,2024);
   assert.equal(rows[0].price,220.1);
+  assert.deepEqual(rows[0].media,{type:'illustration',illustration:'bumper-cover'});
   const readPhoto=id=>photo({env,request:new Request(origin+'/api/lanheng-photo?id='+id)});
   assert.equal((await readPhoto(rows[1].media.asset)).headers.get('content-type'),'image/png');
   const changed=await api('photo',{id:rows[0].id,requestId:example.requestId.replace(/1$/,'3'),photoChoice});
@@ -145,9 +148,31 @@ test('manager can publish in order without duplicates and hide; the public feed 
   const updated=(await changed.json()).part;
   assert.equal(updated.price,rows[0].price);
   assert.equal(updated.name[0],rows[0].name[0]);
+  assert.equal(updated.media.type,'photo');
   assert.equal((await readPhoto(updated.media.asset)).status,200);
   assert.ok(!JSON.stringify(rows).includes('andrii-isolated') && !Object.hasOwn(rows[0],'actor'));
   assert.equal((await api('hide',{id:rows[0].id})).status,200);
   assert.equal((await readPhoto(updated.media.asset)).status,404);
   assert.equal((await feed())[0].id,rows[1].id);
+
+  const originalStatic={id:'avatr-12-headlamp',sku:'LH-LGT-013',oe:'4121020-EE01',brand:'AVATR',model:['12','12'],name:['Right headlamp','右大灯']};
+  t.mock.method(globalThis,'fetch',async url=>{
+    const req=new URL(url);
+    assert.equal(req.origin+req.pathname,'https://lanhengautoparts.cn/api/static-catalog');
+    return Response.json({parts:[originalStatic.oe,originalStatic.id].some(key=>[req.searchParams.get('q'),req.searchParams.get('id')].includes(key))?[originalStatic]:[]});
+  });
+  const lookup=async q=>(await (await admin({env,request:new Request(origin+'/api/admin/lanheng?'+new URLSearchParams({q}),{
+    headers:{authorization:'Bearer andrii-isolated'},
+  })})).json()).parts;
+  assert.equal((await lookup('LH-000000000002'))[0].id,rows[1].id);
+  assert.deepEqual(await lookup(originalStatic.oe),[{...originalStatic,static:true}]);
+  assert.equal((await api('photo',{id:'not-a-listing',requestId:example.requestId,photoChoice})).status,404);
+  const fixed=await api('photo',{id:originalStatic.id,requestId:example.requestId,photoChoice});
+  assert.equal(fixed.status,200);
+  const override=(await fixed.json()).part;
+  assert.deepEqual(Object.keys(override),['id','media']);
+  assert.equal((await readPhoto(override.media.asset)).status,200);
+  const publicFeed=await (await live({env,request:new Request(origin+'/api/lanheng-catalog')})).json();
+  assert.deepEqual(publicFeed.photoOverrides,[override]);
+  assert.deepEqual(publicFeed.parts.map(p=>p.id),[rows[1].id]);
 });

@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="/assets/css/styles.css">
   <link rel="stylesheet" href="/admin/admin.css?v=20261122-navigation">
   <link rel="stylesheet" href="/admin/subpage-nav.css?v=20261122">
-  <link rel="stylesheet" href="/admin/lanheng/catalog.css?v=20261203-photos">
-  <script type="module" src="/admin/lanheng/page.js?v=20261203-photo-filter"></script>
+  <link rel="stylesheet" href="/admin/lanheng/catalog.css?v=20261203-illustrations">
+  <script type="module" src="/admin/lanheng/page.js?v=20261203-illustrations"></script>
 </head>
 <body class="admin-shell">
   <header class="admin-header crm-subpage-header">
@@ -53,8 +53,8 @@
         <p lang="zh-Hans" data-description-cn></p>
       </div>
       <fieldset class="lh-photos">
-        <legend>Фото запчастини</legend>
-        <div class="lh-find-photo lh-fields">
+        <legend>Зображення запчастини</legend>
+        <div class="lh-find-photo lh-fields" data-find-photo>
           <label>Уточнення для пошуку<input name="keywords" maxlength="70" placeholder="Наприклад, передній або артикул"></label>
           <button class="admin-btn" type="button" data-more-photos>Пошукати ще</button>
         </div>
@@ -73,7 +73,12 @@
       </div>
     </form>
     <section data-history hidden>
-      <h2>Останні публікації</h2>
+      <h2>Опубліковані запчастини</h2>
+      <form class="lh-fields lh-find-photo lh-lookup" data-lookup role="search">
+        <label>Артикул, назва або модель<input name="q" type="search" maxlength="100"></label>
+        <button class="admin-btn" type="submit" data-lookup-button>Знайти</button>
+      </form>
+      <p class="lh-photo-note" data-lookup-note role="status" hidden></p>
       <div data-items></div>
     </section>
   </main>
