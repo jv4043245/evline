@@ -43,7 +43,7 @@ test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimat
   try {
     const { document } = window;
     assert.equal(document.querySelector(".stock-order .stock-badge").textContent, "В наявності в Києві");
-    assert.equal(document.querySelector(".stock-total").textContent, money(149900));
+    assert.equal(document.querySelector(".stock-total").textContent, money(149500));
     assert.deepEqual([...document.querySelectorAll(".stock-badges .stock-badge--attribute")].map(badge => badge.textContent), ["Оригінал", "Нова"]);
     assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
     assert.equal(document.querySelector(".stock-checkout summary").textContent, "Купити");
@@ -51,7 +51,7 @@ test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimat
     assert.match(document.querySelector(".stock-sticky").textContent, /В наявності в Києві/);
     const { "@graph": nodes } = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
     const product = nodes.find(node => node["@type"] === "Product");
-    assert.equal(product.offers.price, "149900.00");
+    assert.equal(product.offers.price, "149500.00");
     assert.equal(product.offers.shippingDetails, undefined);
     assert.ok(product.additionalProperty.some(property => property.name === "Код на етикетці" && property.value === "017.999-00"));
     assert.match(document.querySelector(".stock-terms").textContent, /за тарифами Нової пошти/);
