@@ -35,6 +35,7 @@ export const priorityPartsPages = [
       ['/zapchastyny-zeekr/001/', '/ru/zapchasti-zeekr/001/', 'Запчастини ZEEKR 001', 'Запчасти ZEEKR 001'],
       ['/zapchastyny-zeekr/x/', '/ru/zapchasti-zeekr/x/', 'Запчастини ZEEKR X', 'Запчасти ZEEKR X'],
       ['/zapchastyny-zeekr/7x/', '/ru/zapchasti-zeekr/7x/', 'Запчастини ZEEKR 7X', 'Запчасти ZEEKR 7X'],
+      ['/v-nayavnosti/zeekr/9x/6608238787/', '/v-nayavnosti/zeekr/9x/6608238787/', 'Задній ліхтар Zeekr 9X 6608238787 у Києві', 'Задний фонарь Zeekr 9X 6608238787 в Киеве'],
     ],
   },
   {

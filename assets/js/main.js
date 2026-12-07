@@ -324,6 +324,7 @@ function showLeadFallback(form, message, type) {
 }
 
 function detectLeadType(payload = {}) {
+  if (payload.type === "parts" || payload.type === "byd") return payload.type;
   const joined = [
     payload.type,
     payload.topic,

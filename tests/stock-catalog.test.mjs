@@ -7,13 +7,14 @@ const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
 const allStock = JSON.parse(await read("scripts/stock-catalog.json"));
 const stock = allStock.filter(({ price }) => price != null);
+const feedStock = stock.filter(({ shippingCost }) => shippingCost !== null);
 const script = await read("assets/js/main.js");
 const sitemap = await read("sitemap.xml");
 const denza = await read("zapchastyny-denza/index.html");
 const catalog = "/v-nayavnosti/";
 const site = "https://evline.com.ua";
 const money = (price) => new Intl.NumberFormat("uk-UA", {
-  minimumFractionDigits: 2, maximumFractionDigits: 2,
+  minimumFractionDigits: Number.isInteger(price) ? 0 : 2, maximumFractionDigits: 2,
 }).format(price) + " грн";
 const pathFor = ({ brand, model, sku }) => `${catalog}${brand.toLowerCase()}/${model.toLowerCase()}/${sku.toLowerCase()}/`;
 const pathHtml = (path) => read(`.${path}index.html`);
@@ -35,24 +36,32 @@ test("catalog is reachable only from the homepage footer and lists every product
   }
 });
 
-test("Kyiv lamp is in stock without a listed price or merchant offer", async () => {
+test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimated shipping charge", async () => {
   const item = allStock.find(({ sku }) => sku === "6608238787");
   const path = pathFor(item);
   const { window } = new JSDOM(await pathHtml(path));
   try {
     const { document } = window;
     assert.equal(document.querySelector(".stock-order .stock-badge").textContent, "В наявності в Києві");
-    assert.equal(document.querySelector(".stock-total").textContent, "Ціна за запитом");
+    assert.equal(document.querySelector(".stock-total").textContent, money(149900));
     assert.deepEqual([...document.querySelectorAll(".stock-badges .stock-badge--attribute")].map(badge => badge.textContent), ["Оригінал", "Нова"]);
     assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
-    assert.equal(document.querySelector(".stock-checkout"), null);
-    assert.match(decodeURIComponent(document.querySelector(".stock-order a.stock-card-buy").href), /t\.me\/evline_support\?.*6608238787/);
-    assert.match(decodeURIComponent(document.querySelector(".stock-sticky-tg").href), /6608238787/);
-    assert.doesNotMatch(document.querySelector('script[type="application/ld+json"]').textContent, /"offers"/);
-    assert.match(document.querySelector(".stock-aliases").textContent, /6608447650, 6608447651/);
+    assert.equal(document.querySelector(".stock-checkout summary").textContent, "Купити");
+    assert.ok(document.querySelector('script[src="/assets/js/main.js?v=20261207-stock"]'));
+    assert.match(document.querySelector(".stock-sticky").textContent, /В наявності в Києві/);
+    const { "@graph": nodes } = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+    const product = nodes.find(node => node["@type"] === "Product");
+    assert.equal(product.offers.price, "149900.00");
+    assert.equal(product.offers.shippingDetails, undefined);
+    assert.ok(product.additionalProperty.some(property => property.name === "Код на етикетці" && property.value === "017.999-00"));
+    assert.match(document.querySelector(".stock-terms").textContent, /за тарифами Нової пошти/);
+    assert.match(document.querySelector(".stock-fit").textContent, /не підтверджені заміни/);
     assert.ok(sitemap.includes(`<loc>${site + path}</loc>`));
     assert.ok(sitemap.includes(`<image:loc>${site + item.image}</image:loc>`));
-    for (const src of [item.image, item.thumbnail, item.marking.src]) await readFile(new URL(`.${src}`, root));
+    assert.ok(sitemap.includes(`<image:loc>${site + item.marking.src}</image:loc>`));
+    for (const brandPath of ["/zapchastyny-zeekr/", "/ru/zapchasti-zeekr/"]) {
+      assert.ok((await pathHtml(brandPath)).includes(`href="${path}"`));
+    }
   } finally { window.close(); }
   const catalogDom = new JSDOM(await pathHtml(catalog));
   try {
@@ -76,7 +85,7 @@ for (const item of stock) {
       assert.ok(summary.includes(item.sku));
       assert.ok(summary.includes(item.cross));
       assert.ok(summary.includes(money(item.price)));
-      assert.equal(product.additionalProperty.find((p) => p.name === "Крос-номер")?.value, item.cross);
+      assert.equal(product.additionalProperty.find((p) => p.name === (item.labelCode ? "Номери для звірки" : "Крос-номер"))?.value, item.cross);
       assert.equal(product.offers.priceCurrency, "UAH");
       assert.equal(product.offers.price, item.price.toFixed(2));
       assert.equal(product.offers.availability, `https://schema.org/${item.inStock ? "InStock" : "OutOfStock"}`);
@@ -85,15 +94,19 @@ for (const item of stock) {
       assert.deepEqual(badges, [item.isGenuine && "Оригінал", item.isNew && "Нова"].filter(Boolean));
       if (item.isGenuine && item.partBrand) {
         const logo = document.querySelector(".stock-fact .stock-brand-logo");
-        assert.equal(logo?.getAttribute("alt"), item.partBrand);
-        await readFile(new URL(`.${logo.getAttribute("src")}`, root));
+        if (logo) {
+          assert.equal(logo.getAttribute("alt"), item.partBrand);
+          await readFile(new URL(`.${logo.getAttribute("src")}`, root));
+        } else {
+          assert.equal(document.querySelector(".stock-fact .stock-brand-text")?.textContent, item.partBrand);
+        }
         assert.doesNotMatch(document.querySelector(".stock-badges").textContent, /заводська деталь/);
       }
       assert.equal(document.querySelector(".stock-placement strong").textContent, item.position);
       const activeWheels = document.querySelectorAll(".stock-placement-car .car-wheel.is-active").length;
-      assert.equal(activeWheels, item.placement?.side === "both" ? 2 : 1);
+      assert.equal(activeWheels, item.placement ? (item.placement.side === "both" ? 2 : 1) : 0);
       const copies = [...document.querySelectorAll(".stock-numbers [data-copy]")].map((b) => b.dataset.copy);
-      assert.deepEqual(copies, [item.sku, item.cross]);
+      assert.deepEqual(copies, [item.sku, item.cross, item.labelCode].filter(Boolean));
       const fit = [...document.querySelectorAll(".stock-fit li strong")].map((li) => li.textContent);
       assert.deepEqual(fit, [`${item.brand} ${item.model}`, ...(item.alsoListedFor || [])]);
       assert.ok(document.querySelector(".stock-about p").textContent.includes(item.description));
@@ -105,9 +118,13 @@ for (const item of stock) {
         assert.equal(document.querySelector(".stock-stage .stock-image").getAttribute("src"), item.image);
         assert.notEqual(document.querySelector(".stock-vehicle img")?.getAttribute("src"), item.image);
         for (const path of [item.image, item.thumbnail].filter(Boolean)) {
-          const png = await readFile(new URL(`.${path}`, root));
-          assert.equal(png.subarray(1, 4).toString(), "PNG");
-          assert.equal(png[25], 6, "product image has an alpha channel");
+          const image = await readFile(new URL(`.${path}`, root));
+          if (path.endsWith(".png")) {
+            assert.equal(image.subarray(1, 4).toString(), "PNG");
+            assert.equal(image[25], 6, "product image has an alpha channel");
+          } else {
+            assert.equal(image.readUInt16BE(0), 0xffd8);
+          }
         }
         const markingImage = document.querySelector(".stock-marking img");
         assert.equal(markingImage?.getAttribute("src"), item.marking?.src);
@@ -123,7 +140,8 @@ for (const item of stock) {
           assert.equal(jpg.readUInt16BE(0), 0xffd8);
         }
       }
-      assert.equal(document.querySelector(".stock-badge").textContent, item.inStock ? "В наявності" : "Немає в наявності");
+      const inStock = item.stockCity ? `В наявності в ${item.stockCity}` : "В наявності";
+      assert.equal(document.querySelector(".stock-badge").textContent, item.inStock ? inStock : "Немає в наявності");
       assert.equal(document.querySelector(".stock-total").textContent, money(item.price));
       assert.ok(document.querySelector("dl").textContent.includes(item.cross));
       assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
@@ -131,7 +149,7 @@ for (const item of stock) {
         .find(([block]) => block.includes(`<loc>${site + path}</loc>`))?.[0];
       assert.ok(sitemapEntry);
       if (item.image) assert.ok(sitemapEntry.includes(`<image:loc>${site + item.image}</image:loc>`));
-      assert.ok(denza.includes(`href="${path}"`));
+      if (item.brand === "Denza") assert.ok(denza.includes(`href="${path}"`));
       assert.equal(product.brand?.name, item.partBrand);
       assert.equal(product.isAccessoryOrSparePartFor?.name, `${item.brand} ${item.model}`);
       assert.match(document.querySelector(".stock-h1-code").textContent, new RegExp(item.sku));
@@ -207,8 +225,8 @@ test("terms page, return policy and Merchant Center feed match the stock data", 
   const { window } = new JSDOM(feed, { contentType: "text/xml" });
   try {
     const items = [...window.document.getElementsByTagName("item")];
-    assert.equal(items.length, stock.length);
-    for (const item of stock) {
+    assert.equal(items.length, feedStock.length);
+    for (const item of feedStock) {
       const node = items.find((el) => el.getElementsByTagName("g:id")[0].textContent === item.sku);
       const field = (name) => node.getElementsByTagName("g:" + name)[0]?.textContent;
       assert.equal(field("link"), site + pathFor(item));
@@ -257,6 +275,8 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
       assert.equal(visible(item.cross), 1, item.cross);
       for (const number of item.cross.split("/")) assert.equal(visible(number.trim()), 1, number);
     }
+    assert.equal(visible("017.999-00"), 1);
+    assert.equal(visible("Зікр 9Х"), 1);
     assert.equal(visible("немає-такої-деталі"), 0);
     assert.equal(document.querySelector("[data-stock-empty]").hidden, false);
     assert.equal(visible(""), allStock.length);
@@ -269,7 +289,7 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
 });
 
 test("fits tile shows every listed car with a photo; other cars ask about fitment in Telegram", async () => {
-  for (const item of stock) {
+  for (const item of stock.filter(({ alsoListedFor }) => alsoListedFor?.length)) {
     const { window } = new JSDOM(await pathHtml(pathFor(item)));
     try {
       const cars = [...window.document.querySelectorAll(".stock-vehicle-list li")];

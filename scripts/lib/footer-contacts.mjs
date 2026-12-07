@@ -37,7 +37,10 @@ export function withFooterContacts(html) {
     ? updated.replace(existingStyle.outerHTML, stylesheet)
     : updated.replace(/<\/head>/i, `${stylesheet}\n</head>`);
   // All public pages must load the tracker that recognizes the footer's explicit intent.
-  return updated.replace(/(assets\/js\/(?:main|contact-tracking)\.js)(?:\?[^"']*)?(?=["'])/g, `$1?v=${leadTrackingVersion}`);
+  const scriptVersion = document.querySelector('form.stock-form[data-lead-form]')
+    ? '20261207-stock'
+    : leadTrackingVersion;
+  return updated.replace(/(assets\/js\/(?:main|contact-tracking)\.js)(?:\?[^"']*)?(?=["'])/g, `$1?v=${scriptVersion}`);
 }
 
 export async function syncFooterContacts(root, { check = false } = {}) {
