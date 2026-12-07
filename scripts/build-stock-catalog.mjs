@@ -230,7 +230,7 @@ function page({ path, title, description, schema, content, item }) {
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=${item?.displayImage || path === catalog ? "20261207-card-standard" : "20261119-card-11"}">
+  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=${path === catalog ? "20261207-search-1" : item?.displayImage ? "20261207-card-standard" : "20261119-card-11"}">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:type" content="${item ? "product" : "website"}">
   <meta property="og:title" content="${escape(fullTitle)}">
