@@ -14,9 +14,12 @@ const termsPath = "/v-nayavnosti/umovy/";
 // Shipping estimate 200 UAH: the owner's figure for the current parts (20.11.2026),
 // the same flat rate as in Google Merchant Center. Override per item with
 // `shippingCost` in stock-catalog.json for much smaller or bigger parts;
-// null means the carrier rate is not known, so do not publish a feed price.
+// null means the carrier rate is not known, so never publish a fixed rate.
+// A product can opt into Ukrainian free listings only after confirming that
+// Merchant Center's fixed-cost service is scoped to evline_fixed_ua.
 const terms = { returnDays: 14, handlingDays: [0, 1], transitDays: [1, 3], shippingCost: 200 };
 const hasShippingRate = (item) => item.shippingCost !== null;
+const freeListingWithoutFixedShipping = (item) => item.shippingCost === null && item.merchantFreeListingWithoutFixedShipping === true;
 const days = ([minValue, maxValue]) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
 const shippingDetails = (item) => ({
   "@type": "OfferShippingDetails",
@@ -476,18 +479,21 @@ const feed = `<?xml version="1.0" encoding="UTF-8"?>
     <title>EVLine — запчастини в наявності</title>
     <link>${site}${catalog}</link>
     <description>Запчастини зі складу EVLine з доставкою по Україні</description>
-${stock.filter((item) => item.price != null && hasShippingRate(item)).map((item) => `    <item>
+${stock.filter((item) => item.price != null && (hasShippingRate(item) || freeListingWithoutFixedShipping(item))).map((item) => `    <item>
       <g:id>${xml(item.sku)}</g:id>
       <g:title>${xml(`${item.name} ${modelName(item)} ${item.sku}`)}</g:title>
-      <g:description>${xml(`${item.description} Крос-номер: ${item.cross}. ${item.fitmentCheck || ""}`.trim())}</g:description>
+      <g:description>${xml((freeListingWithoutFixedShipping(item) ? `${item.description} ${item.fitment || ""}` : `${item.description} Крос-номер: ${item.cross}. ${item.fitmentCheck || ""}`).trim())}</g:description>
       <g:link>${site}${productPath(item)}</g:link>
 ${item.image ? `      <g:image_link>${site}${xml(item.image)}</g:image_link>
 ` : ""}${item.marking ? `      <g:additional_image_link>${site}${xml(item.marking.src)}</g:additional_image_link>
 ` : ""}      <g:availability>${item.inStock ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${item.price.toFixed(2)} UAH</g:price>
-      <g:shipping_label>evline_fixed_ua</g:shipping_label>
+${hasShippingRate(item) ? `      <g:shipping_label>evline_fixed_ua</g:shipping_label>
       <g:shipping><g:country>UA</g:country><g:price>${(item.shippingCost ?? terms.shippingCost).toFixed(2)} UAH</g:price></g:shipping>
-      <g:condition>${item.isNew ? "new" : "used"}</g:condition>
+` : `      <g:shipping_label>evline_carrier_quote_ua</g:shipping_label>
+      <g:included_destination>Free_listings</g:included_destination>
+      <g:excluded_destination>Shopping_ads</g:excluded_destination>
+`}      <g:condition>${item.isNew ? "new" : "used"}</g:condition>
 ${item.partBrand ? `      <g:brand>${xml(item.partBrand)}</g:brand>
 ` : ""}      <g:mpn>${xml(item.sku)}</g:mpn>
       <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
