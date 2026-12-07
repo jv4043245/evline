@@ -5,7 +5,8 @@ import { JSDOM } from "jsdom";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
-const stock = JSON.parse(await read("scripts/stock-catalog.json"));
+const allStock = JSON.parse(await read("scripts/stock-catalog.json"));
+const stock = allStock.filter(({ price }) => price != null);
 const script = await read("assets/js/main.js");
 const sitemap = await read("sitemap.xml");
 const denza = await read("zapchastyny-denza/index.html");
@@ -27,11 +28,31 @@ test("catalog is reachable only from the homepage footer and lists every product
     assert.ok(links[0].closest("footer"));
   } finally { window.close(); }
   assert.ok(sitemap.includes(`<loc>${site + catalog}</loc>`));
-  for (const item of stock) {
+  for (const item of allStock) {
     assert.ok(catalogHtml.includes(`href="${pathFor(item)}"`));
-    assert.ok(catalogHtml.includes(money(item.price)));
+    assert.ok(catalogHtml.includes(item.price == null ? "Ціна за запитом" : money(item.price)));
     if (item.thumbnail) assert.ok(catalogHtml.includes(`src="${item.thumbnail}"`));
   }
+});
+
+test("Kyiv lamp is in stock without a listed price or merchant offer", async () => {
+  const item = allStock.find(({ sku }) => sku === "6608238787");
+  const path = pathFor(item);
+  const { window } = new JSDOM(await pathHtml(path));
+  try {
+    const { document } = window;
+    assert.equal(document.querySelector(".stock-order .stock-badge").textContent, "В наявності в Києві");
+    assert.equal(document.querySelector(".stock-total").textContent, "Ціна за запитом");
+    assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
+    assert.equal(document.querySelector(".stock-checkout"), null);
+    assert.match(decodeURIComponent(document.querySelector(".stock-order a.stock-card-buy").href), /t\.me\/evline_support\?.*6608238787/);
+    assert.match(decodeURIComponent(document.querySelector(".stock-sticky-tg").href), /6608238787/);
+    assert.doesNotMatch(document.querySelector('script[type="application/ld+json"]').textContent, /"offers"/);
+    assert.ok(sitemap.includes(`<loc>${site + path}</loc>`));
+    assert.ok(sitemap.includes(`<image:loc>${site + item.image}</image:loc>`));
+    for (const src of [item.image, item.thumbnail, item.marking.src]) await readFile(new URL(`.${src}`, root));
+  } finally { window.close(); }
+  assert.doesNotMatch(await read("merchant-feed.xml"), /6608238787/);
 });
 
 for (const item of stock) {
@@ -216,7 +237,7 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
     // Same mobile bottom bar as the homepage: call + Telegram.
     assert.ok(document.querySelector('.stock-sticky--contact a.stock-sticky-call[href="tel:+380935251024"]'));
     assert.ok(document.querySelector('.stock-sticky--contact a.stock-sticky-tg[href="https://t.me/evline_support"]'));
-    assert.equal(document.querySelectorAll(".stock-card").length, stock.length);
+    assert.equal(document.querySelectorAll(".stock-card").length, allStock.length);
     window.eval(await read("assets/js/stock-card.js"));
     const search = document.querySelector("[data-stock-search]");
     const visible = (query) => {
@@ -224,15 +245,15 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
       search.dispatchEvent(new window.Event("input"));
       return [...document.querySelectorAll(".stock-card")].filter((card) => !card.hidden).length;
     };
-    for (const item of stock) {
+    for (const item of allStock) {
       assert.equal(visible(item.sku.replace("-", " ").toLowerCase()), 1, item.sku);
       assert.equal(visible(item.cross), 1, item.cross);
     }
     assert.equal(visible("немає-такої-деталі"), 0);
     assert.equal(document.querySelector("[data-stock-empty]").hidden, false);
-    assert.equal(visible(""), stock.length);
+    assert.equal(visible(""), allStock.length);
   } finally { window.close(); }
-  for (const item of stock.filter((entry) => entry.image)) {
+  for (const item of allStock.filter((entry) => entry.image)) {
     const html = await pathHtml(pathFor(item));
     assert.match(html, new RegExp(`href="${item.image}"[^>]*data-lightbox`));
     if (item.marking) assert.match(html, new RegExp(`href="${item.marking.src}"[^>]*data-lightbox`));
