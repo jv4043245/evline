@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { withFooterContacts } from "./lib/footer-contacts.mjs";
 import { withSellerIdentity } from "./lib/seller-identity.mjs";
@@ -134,7 +135,18 @@ ${wheels.map((wheel) => `            <rect x="${wheel[2]}" y="${wheel[3]}" width
 function productGallery(item) {
   if (!item.image) return "";
   const marking = item.marking;
-  const srcset = item.thumbnail ? ` srcset="${escape(item.thumbnail)} 440w, ${escape(item.image)} 1440w" sizes="(max-width: 670px) calc(100vw - 54px), min(66vw, 710px)"` : "";
+  // Light WebP copies (<photo>-1080.webp, <photo>.webp) are used when present; the original stays as the
+  // fallback, the lightbox image and the image Google gets in the feed and markup.
+  const webp = (suffix) => {
+    const path = item.image.replace(/\.(png|jpe?g)$/i, `${suffix}.webp`);
+    return path !== item.image && existsSync(new URL(`.${path}`, root)) ? path : "";
+  };
+  const sources = [
+    item.thumbnail && `${escape(item.thumbnail)} 440w`,
+    webp("-1080") && `${escape(webp("-1080"))} 1080w`,
+    `${escape(webp("") || item.image)} 1440w`,
+  ].filter(Boolean);
+  const srcset = sources.length > 1 ? ` srcset="${sources.join(", ")}" sizes="(max-width: 670px) calc(100vw - 54px), min(66vw, 710px)"` : "";
   return `      <div class="stock-gallery">
         <figure class="stock-stage">
           <a href="${escape(item.image)}" aria-label="Збільшити фото деталі" data-lightbox data-caption="${escape(`${item.name} ${modelName(item)} · ${item.sku}`)}">
@@ -418,7 +430,7 @@ ${item.isGenuine ? `          <li class="stock-fact">${icon("genuine", 22)}<span
         <div class="stock-terms">
           <ul>
             <li>${icon("truck")}<span>Доставка по всій Україні${hasShippingRate(item) ? "" : " за тарифами Нової пошти"}</span></li>
-${item.inStock ? `            <li>${icon("clock")}<span>Відправлення завтра</span></li>\n` : ""}            <li>${icon("buyers")}<span>Працюємо з фізичними та юридичними особами</span></li>
+${item.inStock ? `            <li>${icon("clock")}<span>Відправлення наступного робочого дня</span></li>\n` : ""}            <li>${icon("buyers")}<span>Працюємо з фізичними та юридичними особами</span></li>
             <li class="stock-terms-link"><a href="${termsPath}">Умови доставки й повернення</a></li>
           </ul>
           <a class="stock-call" href="tel:${phone}" data-contact-intent="parts" data-contact-id="stock-product-call" aria-label="Зателефонувати: +38 (093) 525-10-24" title="Зателефонувати">${icon("phone")}</a>
