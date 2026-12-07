@@ -231,6 +231,8 @@ test("terms page, return policy and Merchant Center feed match the stock data", 
       const field = (name) => node.getElementsByTagName("g:" + name)[0]?.textContent;
       assert.equal(field("link"), site + pathFor(item));
       assert.equal(field("price"), `${item.price.toFixed(2)} UAH`);
+      assert.equal(field("shipping_label"), "evline_fixed_ua");
+      assert.equal(node.getElementsByTagName("g:shipping")[0].getElementsByTagName("g:price")[0].textContent, `${(item.shippingCost ?? 200).toFixed(2)} UAH`);
       assert.equal(field("availability"), item.inStock ? "in_stock" : "out_of_stock");
       assert.equal(field("mpn"), item.sku);
       if (item.image) assert.equal(field("image_link"), site + item.image);

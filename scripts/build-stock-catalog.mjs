@@ -485,6 +485,7 @@ ${item.image ? `      <g:image_link>${site}${xml(item.image)}</g:image_link>
 ` : ""}${item.marking ? `      <g:additional_image_link>${site}${xml(item.marking.src)}</g:additional_image_link>
 ` : ""}      <g:availability>${item.inStock ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${item.price.toFixed(2)} UAH</g:price>
+      <g:shipping_label>evline_fixed_ua</g:shipping_label>
       <g:shipping><g:country>UA</g:country><g:price>${(item.shippingCost ?? terms.shippingCost).toFixed(2)} UAH</g:price></g:shipping>
       <g:condition>${item.isNew ? "new" : "used"}</g:condition>
 ${item.partBrand ? `      <g:brand>${xml(item.partBrand)}</g:brand>
