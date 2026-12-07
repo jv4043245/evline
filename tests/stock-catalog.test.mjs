@@ -48,6 +48,7 @@ test("Kyiv lamp is in stock without a listed price or merchant offer", async () 
     assert.match(decodeURIComponent(document.querySelector(".stock-order a.stock-card-buy").href), /t\.me\/evline_support\?.*6608238787/);
     assert.match(decodeURIComponent(document.querySelector(".stock-sticky-tg").href), /6608238787/);
     assert.doesNotMatch(document.querySelector('script[type="application/ld+json"]').textContent, /"offers"/);
+    assert.match(document.querySelector(".stock-aliases").textContent, /6608447650, 6608447651/);
     assert.ok(sitemap.includes(`<loc>${site + path}</loc>`));
     assert.ok(sitemap.includes(`<image:loc>${site + item.image}</image:loc>`));
     for (const src of [item.image, item.thumbnail, item.marking.src]) await readFile(new URL(`.${src}`, root));
@@ -248,6 +249,7 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
     for (const item of allStock) {
       assert.equal(visible(item.sku.replace("-", " ").toLowerCase()), 1, item.sku);
       assert.equal(visible(item.cross), 1, item.cross);
+      for (const number of item.cross.split("/")) assert.equal(visible(number.trim()), 1, number);
     }
     assert.equal(visible("немає-такої-деталі"), 0);
     assert.equal(document.querySelector("[data-stock-empty]").hidden, false);

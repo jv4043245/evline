@@ -147,7 +147,7 @@ ${fitCars(item)}        </div>
 // Spellings people type into search: without dashes and with the maker prefix.
 function numberAliases({ sku, cross, partBrand }) {
   const plain = (value) => value.replace(/[^0-9A-Za-z]/g, "");
-  return [...new Set([plain(sku), plain(cross), partBrand ? `${partBrand} ${sku}` : ""].filter(Boolean))];
+  return [...new Set([plain(sku), ...cross.split("/").map(plain), partBrand ? `${partBrand} ${sku}` : ""].filter(Boolean))];
 }
 
 function numberRow(label, value) {
