@@ -296,12 +296,15 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
     assert.ok(document.querySelector('.stock-sticky--contact a.stock-sticky-call[href="tel:+380935251024"]'));
     assert.ok(document.querySelector('.stock-sticky--contact a.stock-sticky-tg[href="https://t.me/evline_support"]'));
     assert.equal(document.querySelectorAll(".stock-card").length, allStock.length);
+    const stylesheet = document.createElement("style");
+    stylesheet.textContent = await read("assets/css/stock-catalog.css");
+    document.head.append(stylesheet);
     window.eval(await read("assets/js/stock-card.js"));
     const search = document.querySelector("[data-stock-search]");
     const visible = (query) => {
       search.value = query;
       search.dispatchEvent(new window.Event("input"));
-      return [...document.querySelectorAll(".stock-card")].filter((card) => !card.hidden).length;
+      return [...document.querySelectorAll(".stock-card")].filter((card) => window.getComputedStyle(card).display !== "none").length;
     };
     for (const item of allStock) {
       assert.equal(visible(item.sku.replace("-", " ").toLowerCase()), 1, item.sku);
