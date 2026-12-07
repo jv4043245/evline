@@ -9,6 +9,7 @@ const expectedDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const expectedStreets = new Set([
   "Оболонська набережна, 1",
   "Оболонская набережная, 1",
+  "1 Obolonska Embankment",
 ]);
 
 async function listHtml(directory) {

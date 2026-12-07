@@ -50,7 +50,7 @@ test("only the Romanian landing becomes indexable and advertises eligible langua
     assert.equal(other.window.document.querySelectorAll('head link[rel="alternate"][hreflang]').length, 4);
     other.window.close();
   }
-  assert.equal(document.querySelectorAll(".language-switch a").length, 3, "Visitor language navigation remains available independently of SEO alternatives");
+  assert.equal(document.querySelectorAll(".language-switch a").length, 4, "Visitor language navigation remains available independently of SEO alternatives");
 });
 
 test("Romanian social previews use this page and the genuine shared hero image", t => {

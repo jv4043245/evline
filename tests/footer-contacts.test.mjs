@@ -25,8 +25,10 @@ test('public footers preserve parts contacts or explicit technical contacts', as
     assert.equal(document.querySelectorAll('footer [data-footer-contacts]').length, 1, file);
     assert.equal(document.querySelectorAll('head [data-footer-contacts-style]').length, 1, file);
     const footer = document.querySelector('[data-footer-contacts]');
-    const ru = document.querySelector('html').getAttribute('lang').startsWith('ru');
-    assert.equal(footer.querySelector('strong').textContent, ru ? 'Менеджер по запчастям' : 'Менеджер із запчастин', file);
+    const lang = document.querySelector('html').getAttribute('lang').split('-')[0];
+    assert.equal(footer.querySelector('strong').textContent, {
+      ru: 'Менеджер по запчастям', uk: 'Менеджер із запчастин', en: 'Parts adviser',
+    }[lang] || 'Менеджер із запчастин', file);
     const links = footer.querySelectorAll('a');
     assert.deepEqual(links.map(a => a.getAttribute('href')), ['https://t.me/evline_support', 'https://wa.me/380935251024', 'viber://chat?number=%2B380935251024'], file);
     for (const link of links) {
@@ -42,7 +44,7 @@ test('public footers preserve parts contacts or explicit technical contacts', as
 });
 
 test('footer sync preserves existing content, forms and business phone links', () => {
-  for (const language of ['uk-UA', 'ru-UA']) {
+  for (const language of ['uk-UA', 'ru-UA', 'en']) {
     const original = `<html lang="${language}"><head></head><body><form action="/api/leads"><input name="phone"></form><footer><a href="tel:+380630630304">Existing phone</a></footer></body></html>`;
     const updated = withFooterContacts(original);
     const withoutAdditions = updated.replace(/<link\b[^>]*data-footer-contacts-style>\n/, '').replace(/\n<section\b[^>]*data-footer-contacts\b[^>]*>[\s\S]*?<\/section>/, '');

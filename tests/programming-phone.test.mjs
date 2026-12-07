@@ -16,7 +16,7 @@ function htmlFiles(directory = root) {
   });
 }
 const pages = htmlFiles().map(file => ({ file: path.relative(root, file), html: readFileSync(file, 'utf8') }));
-const standalone = ['byd.html', 'zeekr.html', 'ru/byd.html', 'ru/zeekr.html'];
+const standalone = ['byd.html', 'zeekr.html', 'ru/byd.html', 'ru/zeekr.html', 'en/byd/index.html'];
 const programming = pages.filter(page => standalone.includes(page.file) || parse(page.html).querySelector('form[data-byd-seo-form], form[data-zeekr-setup-form]'));
 
 test('every programming landing page uses the technical phone in calls, visible text and structured data', () => {
@@ -59,7 +59,7 @@ test('parts pages keep their original phone; the technical phone is confined to 
     }
     if (dom.querySelector('a[href^="tel:"]')) assert.ok(dom.querySelector(`a[href="tel:${partsPhone}"]`), file);
   }
-  assert.equal(crossSell, 4);
+  assert.equal(crossSell, 5);
 });
 
 test('programming templates preserve the separate technical contact on rebuild', () => {

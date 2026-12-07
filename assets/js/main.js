@@ -5,15 +5,16 @@ function ensureCoreNavItems() {
 
     const text = document.documentElement.lang.toLowerCase();
     const isRu = text.startsWith("ru") || window.location.pathname.startsWith("/ru/");
+    const isEn = text.startsWith("en");
     const hasStoItem = links.some((link) => {
       const value = `${link.textContent || ""} ${link.getAttribute("href") || ""}`;
-      return /spivpratsya-sto|sotrudnichestvo-sto|для сто/i.test(value);
+      return /spivpratsya-sto|sotrudnichestvo-sto|для сто|\/en\/workshops\//i.test(value);
     });
 
     if (!hasStoItem) {
       const item = document.createElement("a");
-      item.href = isRu ? "/ru/sotrudnichestvo-sto/" : "/spivpratsya-sto/";
-      item.textContent = "Для СТО";
+      item.href = isEn ? "/en/workshops/" : isRu ? "/ru/sotrudnichestvo-sto/" : "/spivpratsya-sto/";
+      item.textContent = isEn ? "For workshops" : "Для СТО";
       links[1].after(item);
     }
   });
@@ -22,7 +23,7 @@ function ensureCoreNavItems() {
 function ensureMetaTracking() {
   if (window.__EVLINE_META_TRACKING_LOADED__ || document.querySelector('script[data-evline-meta-tracking]')) return;
   const script = document.createElement("script");
-  script.src = "/assets/js/meta-tracking.js?v=20261110-compact-consent-1";
+  script.src = isEnglishPage() ? "/assets/js/meta-tracking.js?v=20261207-en" : "/assets/js/meta-tracking.js?v=20261110-compact-consent-1";
   script.async = false;
   script.dataset.evlineMetaTracking = "";
   document.head.append(script);
@@ -31,7 +32,7 @@ function ensureMetaTracking() {
 function ensureLeadNextSteps() {
   if (window.EVLineLeadNextSteps || document.querySelector('script[data-evline-lead-next-steps]')) return;
   const script = document.createElement("script");
-  script.src = "/assets/js/lead-next-steps.js?v=20261110-next-steps-1";
+  script.src = isEnglishPage() ? "/assets/js/lead-next-steps.js?v=20261207-en" : "/assets/js/lead-next-steps.js?v=20261110-next-steps-1";
   script.defer = true;
   script.dataset.evlineLeadNextSteps = "";
   document.head.append(script);
@@ -270,6 +271,13 @@ async function requestLeadConfirmation(payload) {
 
 function formFeedbackCopy(form) {
   const language = (form.dataset.lang || document.documentElement.lang).toLowerCase();
+  if (language.startsWith("en")) return {
+    pending: "Sending…",
+    saved: "We received your request. An EVLine adviser will contact you.",
+    failed: "We could not confirm your request. Your details are still in the form. Contact us directly:",
+    telegram: "Message us on Telegram",
+    phone: "Call us",
+  };
   if (language.startsWith("ru")) return {
     pending: "Отправляем...",
     saved: "Заявка сохранена. Менеджер EVLine свяжется с вами.",
@@ -374,6 +382,10 @@ function isRussianPage() {
   return document.documentElement.lang.toLowerCase().startsWith("ru");
 }
 
+function isEnglishPage() {
+  return document.documentElement.lang.toLowerCase().startsWith("en");
+}
+
 function prepareMetaLeadPayload(payload) {
   if (window.EVLineMetaTracking) {
     return window.EVLineMetaTracking.prepareLeadPayload(payload);
@@ -433,7 +445,9 @@ document.querySelectorAll("form[data-telegram-parts-form]").forEach((form) => {
   if (language.startsWith("ro")) return;
   const note = document.createElement("p");
   note.dataset.paymentNote = "";
-  note.textContent = language.startsWith("ru")
+  note.textContent = language.startsWith("en")
+    ? "Pay only to the sole proprietor's business account. We confirm the price in your invoice and agreement before payment."
+    : language.startsWith("ru")
     ? "Оплата — только на счет ФОП. Цену фиксируем в счете и договоре до оплаты."
     : "Оплата — лише на рахунок ФОП. Ціну фіксуємо в рахунку та договорі до оплати.";
   note.style.cssText = "margin:4px 0 0;font-size:12.5px;line-height:1.4;opacity:.75;grid-column:1/-1";
@@ -453,7 +467,9 @@ document.querySelectorAll("[data-telegram-parts-form]").forEach((form) => {
     const ru = isRussianPage();
     const type = "parts";
 
-    const lines = ru
+    const lines = isEnglishPage()
+      ? ["Hello! I am looking for a part.", `Vehicle: ${car || "-"}`, `VIN: ${vin || "-"}`, `Part: ${part || "-"}`, `Phone: ${phone || "-"}`, "Please confirm the price and delivery time."]
+      : ru
       ? [
           "Добрый день! Хочу подобрать запчасть.",
           `Модель авто: ${car || "-"}`,
@@ -530,7 +546,9 @@ document.querySelectorAll("[data-byd-seo-form]").forEach((form) => {
     const originalButtonText = button?.textContent || "";
     const copy = formFeedbackCopy(form);
 
-    const lines = ru
+    const lines = isEnglishPage()
+      ? ["Hello! I need help with my BYD.", `Service: ${topic}`, `Vehicle: ${car || "-"}`, `VIN: ${vin || "-"}`, `Issue: ${issue || "-"}`, `Phone: ${contact || "-"}`]
+      : ru
       ? [
           "Добрый день! Нужна консультация по BYD.",
           `Тема: ${topic}`,
@@ -625,8 +643,11 @@ document.querySelectorAll("[data-lead-form], [data-telegram-form]").forEach((for
       form.reset();
       showLeadSaved(form, payload.type);
     } catch (error) {
-      const topic = payload.topic || "Запит EVLine";
-      const lines = ru
+      const en = isEnglishPage();
+      const topic = payload.topic || (en ? "EVLine request" : "Запит EVLine");
+      const lines = en
+        ? [`Request: ${topic}`, `Name: ${payload.name || "-"}`, `Phone: ${payload.phone || "-"}`, `Vehicle: ${payload.car || "-"}`, `VIN: ${payload.vin || "-"}`]
+        : ru
         ? [
             `Запрос: ${topic}`,
             `Имя: ${payload.name || "-"}`,
@@ -641,8 +662,8 @@ document.querySelectorAll("[data-lead-form], [data-telegram-form]").forEach((for
             `Модель авто: ${payload.car || "-"}`,
             `VIN: ${payload.vin || "-"}`,
           ];
-      if (payload.part) lines.push(ru ? `Запчасть: ${payload.part}` : `Запчастина: ${payload.part}`);
-      lines.push(ru ? `Что нужно: ${payload.message || "-"}` : `Що потрібно: ${payload.message || "-"}`);
+      if (payload.part) lines.push(en ? `Part: ${payload.part}` : ru ? `Запчасть: ${payload.part}` : `Запчастина: ${payload.part}`);
+      lines.push(en ? `Details: ${payload.message || "-"}` : ru ? `Что нужно: ${payload.message || "-"}` : `Що потрібно: ${payload.message || "-"}`);
       showLeadFallback(form, lines.join("\n"), payload.type);
       openTelegramMessage(lines.join("\n"), telegramUsernameForType(payload.type), originalButtonText);
     } finally {

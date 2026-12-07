@@ -47,7 +47,7 @@ test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimat
     assert.deepEqual([...document.querySelectorAll(".stock-badges .stock-badge--attribute")].map(badge => badge.textContent), ["Оригінал", "Нова"]);
     assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
     assert.equal(document.querySelector(".stock-checkout summary").textContent, "Купити");
-    assert.ok(document.querySelector('script[src="/assets/js/main.js?v=20261207-stock"]'));
+    assert.ok(document.querySelector('script[src="/assets/js/main.js?v=20261207-en"]'));
     assert.match(document.querySelector(".stock-sticky").textContent, /В наявності в Києві/);
     const { "@graph": nodes } = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
     const product = nodes.find(node => node["@type"] === "Product");

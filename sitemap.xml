@@ -16,6 +16,7 @@
     <loc>https://evline.com.ua/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -25,6 +26,7 @@
     <loc>https://evline.com.ua/ru/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -34,6 +36,7 @@
     <loc>https://evline.com.ua/byd</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -43,6 +46,7 @@
     <loc>https://evline.com.ua/ru/byd</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -52,6 +56,7 @@
     <loc>https://evline.com.ua/spivpratsya-sto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/spivpratsya-sto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/sotrudnichestvo-sto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/workshops/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/spivpratsya-sto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -61,6 +66,7 @@
     <loc>https://evline.com.ua/ru/sotrudnichestvo-sto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/spivpratsya-sto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/sotrudnichestvo-sto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/workshops/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/spivpratsya-sto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -71,6 +77,7 @@
     <loc>https://evline.com.ua/zapchastyny-pislya-dtp/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-posle-dtp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/collision-repair/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp</image:loc>
@@ -84,6 +91,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-posle-dtp/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-posle-dtp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/collision-repair/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp</image:loc>
@@ -98,6 +106,7 @@
     <loc>https://evline.com.ua/ukrainizatsiya-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/ukrainizatsiya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/ukrainizaciya-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/ukrainian-language/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/ukrainizatsiya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -107,6 +116,7 @@
     <loc>https://evline.com.ua/ru/ukrainizaciya-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/ukrainizatsiya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/ukrainizaciya-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/ukrainian-language/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/ukrainizatsiya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -116,6 +126,7 @@
     <loc>https://evline.com.ua/onovlennya-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/onovlennya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/obnovlenie-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/software-updates/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/onovlennya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -125,6 +136,7 @@
     <loc>https://evline.com.ua/ru/obnovlenie-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/onovlennya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/obnovlenie-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/software-updates/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/onovlennya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -135,6 +147,7 @@
     <loc>https://evline.com.ua/diagnostyka-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/diagnostyka-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/diagnostika-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/diagnostics/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/diagnostyka-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -144,6 +157,7 @@
     <loc>https://evline.com.ua/ru/diagnostika-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/diagnostyka-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/diagnostika-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/diagnostics/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/diagnostyka-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -154,6 +168,7 @@
     <loc>https://evline.com.ua/kalibruvannya-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/kalibruvannya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/kalibrovka-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/calibration/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/kalibruvannya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -163,6 +178,7 @@
     <loc>https://evline.com.ua/ru/kalibrovka-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/kalibruvannya-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/kalibrovka-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/calibration/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/kalibruvannya-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -173,6 +189,7 @@
     <loc>https://evline.com.ua/pomylky-elektroniky-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/oshibki-elektroniki-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/electrical-faults/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -182,6 +199,7 @@
     <loc>https://evline.com.ua/ru/oshibki-elektroniki-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/oshibki-elektroniki-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/electrical-faults/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -192,6 +210,7 @@
     <loc>https://evline.com.ua/bms-byd-batareya/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/bms-byd-batareya/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/bms-byd-batareya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/battery-management/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/bms-byd-batareya/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -201,6 +220,7 @@
     <loc>https://evline.com.ua/ru/bms-byd-batareya/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/bms-byd-batareya/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/bms-byd-batareya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/battery-management/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/bms-byd-batareya/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -211,6 +231,7 @@
     <loc>https://evline.com.ua/adas-byd-kamery-datchyky/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/adas-byd-kamery-datchiki/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/adas-cameras-and-sensors/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -220,6 +241,7 @@
     <loc>https://evline.com.ua/ru/adas-byd-kamery-datchiki/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/adas-byd-kamery-datchiki/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/adas-cameras-and-sensors/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -230,6 +252,7 @@
     <loc>https://evline.com.ua/carplay-android-auto-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/carplay-android-auto-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/carplay-android-auto-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/carplay-android-auto/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/carplay-android-auto-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -239,6 +262,7 @@
     <loc>https://evline.com.ua/ru/carplay-android-auto-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/carplay-android-auto-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/carplay-android-auto-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/carplay-android-auto/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/carplay-android-auto-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -249,6 +273,7 @@
     <loc>https://evline.com.ua/multymedia-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/multymedia-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/multimedia-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/infotainment/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/multymedia-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -258,6 +283,7 @@
     <loc>https://evline.com.ua/ru/multimedia-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/multymedia-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/multimedia-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/infotainment/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/multymedia-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -267,6 +293,7 @@
     <loc>https://evline.com.ua/zapchastyny-kytajskyh-avto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-kitajskih-avto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -276,6 +303,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-kitajskih-avto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-kitajskih-avto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -285,6 +313,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -294,6 +323,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>weekly</changefreq>
@@ -303,6 +333,7 @@
     <loc>https://evline.com.ua/zapchastyny-zeekr/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
@@ -312,6 +343,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-zeekr/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
@@ -321,6 +353,7 @@
     <loc>https://evline.com.ua/zapchastyny-xiaomi/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -330,6 +363,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-xiaomi/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -339,6 +373,7 @@
     <loc>https://evline.com.ua/zapchastyny-li-auto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -348,6 +383,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-li-auto/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -357,6 +393,7 @@
     <loc>https://evline.com.ua/zapchastyny-nio/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-nio/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-nio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/nio/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-nio/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -366,6 +403,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-nio/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-nio/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-nio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/nio/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-nio/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -375,6 +413,7 @@
     <loc>https://evline.com.ua/zapchastyny-xpeng/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xpeng/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xpeng/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xpeng/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xpeng/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -384,6 +423,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-xpeng/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xpeng/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xpeng/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xpeng/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xpeng/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -393,6 +433,7 @@
     <loc>https://evline.com.ua/zapchastyny-aito/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-aito/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-aito/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/aito/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-aito/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -402,6 +443,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-aito/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-aito/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-aito/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/aito/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-aito/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -411,6 +453,7 @@
     <loc>https://evline.com.ua/zapchastyny-avatr/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -420,6 +463,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-avatr/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -429,6 +473,7 @@
     <loc>https://evline.com.ua/zapchastyny-lynk-co/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-lynk-co/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-lynk-co/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/lynk-co/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-lynk-co/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -438,6 +483,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-lynk-co/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-lynk-co/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-lynk-co/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/lynk-co/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-lynk-co/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -447,6 +493,7 @@
     <loc>https://evline.com.ua/zapchastyny-denza/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-denza/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-denza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/denza/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-denza/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -456,6 +503,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-denza/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-denza/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-denza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/denza/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-denza/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -465,6 +513,7 @@
     <loc>https://evline.com.ua/zapchastyny-leapmotor/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-leapmotor/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-leapmotor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/leapmotor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-leapmotor/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -474,6 +523,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-leapmotor/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-leapmotor/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-leapmotor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/leapmotor/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-leapmotor/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -483,6 +533,7 @@
     <loc>https://evline.com.ua/zapchastyny-deepal/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-deepal/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-deepal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/deepal/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-deepal/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -492,6 +543,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-deepal/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-deepal/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-deepal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/deepal/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-deepal/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -501,6 +553,7 @@
     <loc>https://evline.com.ua/zapchastyny-voyah/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-voyah/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-voyah/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/voyah/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-voyah/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -510,6 +563,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-voyah/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-voyah/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-voyah/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/voyah/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-voyah/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -519,6 +573,7 @@
     <loc>https://evline.com.ua/zapchastyny-geely/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-geely/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-geely/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/geely/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-geely/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -528,6 +583,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-geely/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-geely/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-geely/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/geely/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-geely/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -537,6 +593,7 @@
     <loc>https://evline.com.ua/zapchastyny-changan/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-changan/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-changan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/changan/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-changan/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -546,6 +603,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-changan/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-changan/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-changan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/changan/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-changan/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -555,6 +613,7 @@
     <loc>https://evline.com.ua/zapchastyny-gac-aion/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-gac-aion/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-gac-aion/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/gac-aion/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-gac-aion/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -564,6 +623,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-gac-aion/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-gac-aion/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-gac-aion/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/gac-aion/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-gac-aion/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -573,6 +633,7 @@
     <loc>https://evline.com.ua/zapchastyny-hongqi/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-hongqi/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-hongqi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/hongqi/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-hongqi/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -582,6 +643,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-hongqi/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-hongqi/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-hongqi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/hongqi/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-hongqi/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -591,6 +653,7 @@
     <loc>https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-omoda-jaecoo-chery/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/omoda-jaecoo-chery/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -600,6 +663,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-omoda-jaecoo-chery/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-omoda-jaecoo-chery/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/omoda-jaecoo-chery/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -609,6 +673,7 @@
     <loc>https://evline.com.ua/zapchastyny-tank-wey-ora/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-tank-wey-ora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/tank-wey-ora/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -618,6 +683,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-tank-wey-ora/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-tank-wey-ora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/tank-wey-ora/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -627,6 +693,7 @@
     <loc>https://evline.com.ua/zapchastyny-volkswagen-id/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volkswagen-id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volkswagen-id/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -636,6 +703,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-volkswagen-id/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volkswagen-id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volkswagen-id/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -645,6 +713,7 @@
     <loc>https://evline.com.ua/zapchastyny-polestar/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-polestar/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-polestar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/polestar/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-polestar/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -654,6 +723,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-polestar/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-polestar/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-polestar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/polestar/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-polestar/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -663,6 +733,7 @@
     <loc>https://evline.com.ua/zapchastyny-smart/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-smart/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-smart/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/smart/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-smart/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -672,6 +743,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-smart/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-smart/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-smart/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/smart/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-smart/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -681,6 +753,7 @@
     <loc>https://evline.com.ua/zapchastyny-volvo-ex30/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volvo-ex30/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volvo-ex30/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -690,6 +763,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-volvo-ex30/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volvo-ex30/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volvo-ex30/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -699,6 +773,7 @@
     <loc>https://evline.com.ua/zapchastyny-audi-q5-etron/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-audi-q5-etron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/audi-q5-etron/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -708,6 +783,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-audi-q5-etron/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-audi-q5-etron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/audi-q5-etron/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -717,6 +793,7 @@
     <loc>https://evline.com.ua/zapchastyny-mg/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-mg/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-mg/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/mg/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-mg/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -726,6 +803,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-mg/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-mg/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-mg/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/mg/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-mg/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -735,6 +813,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/song-plus/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -744,6 +823,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/song-plus/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -753,6 +833,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/song-l/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-l/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-l/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -762,6 +843,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/song-l/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-l/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-l/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -771,6 +853,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/kuzovni-detali/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/kuzovnye-detali/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/body-parts/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -780,6 +863,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/kuzovnye-detali/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/kuzovnye-detali/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/body-parts/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -789,6 +873,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/pidviska-kermove/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/podveska-rulevoe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/suspension-and-steering/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
     <lastmod>2026-11-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -798,6 +883,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/podveska-rulevoe/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/podveska-rulevoe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/suspension-and-steering/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -807,6 +893,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/fary-sklo/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/fary-steklo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/lights-and-glass/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -816,6 +903,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/fary-steklo/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/fary-steklo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/lights-and-glass/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -825,6 +913,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/seal/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/seal/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/seal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/seal/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/seal/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -834,6 +923,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/seal/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/seal/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/seal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/seal/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/seal/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -843,6 +933,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/dolphin/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -852,6 +943,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/dolphin/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -861,6 +953,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/atto-3/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -870,6 +963,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/atto-3/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -879,6 +973,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/han/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/han/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/han/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/han/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/han/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -888,6 +983,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/han/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/han/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/han/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/han/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/han/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -897,6 +993,7 @@
     <loc>https://evline.com.ua/zapchastyny-byd/tang/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/tang/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/tang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/tang/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/tang/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -906,6 +1003,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-byd/tang/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/tang/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/tang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/tang/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/tang/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -915,6 +1013,7 @@
     <loc>https://evline.com.ua/zapchastyny-zeekr/001/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/001/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/001/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -924,6 +1023,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-zeekr/001/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/001/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/001/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -933,6 +1033,7 @@
     <loc>https://evline.com.ua/zapchastyny-zeekr/7x/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/7x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/7x/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -942,6 +1043,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-zeekr/7x/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/7x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/7x/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -951,6 +1053,7 @@
     <loc>https://evline.com.ua/zapchastyny-zeekr/x/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/x/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -960,6 +1063,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-zeekr/x/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/x/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
     <lastmod>2026-10-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -969,6 +1073,7 @@
     <loc>https://evline.com.ua/zapchastyny-xiaomi/su7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/su7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/su7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -978,6 +1083,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-xiaomi/su7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/su7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/su7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -987,6 +1093,7 @@
     <loc>https://evline.com.ua/zapchastyny-xiaomi/yu7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/yu7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/yu7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -996,6 +1103,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-xiaomi/yu7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/yu7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/yu7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1005,6 +1113,7 @@
     <loc>https://evline.com.ua/zapchastyny-avatr/11/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/11/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/11/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/11/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/11/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1014,6 +1123,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-avatr/11/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/11/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/11/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/11/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/11/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1023,6 +1133,7 @@
     <loc>https://evline.com.ua/zapchastyny-avatr/12/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/12/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/12/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/12/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/12/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1032,6 +1143,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-avatr/12/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/12/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/12/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/12/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/12/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1041,6 +1153,7 @@
     <loc>https://evline.com.ua/zapchastyny-li-auto/l7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1050,6 +1163,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-li-auto/l7/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l7/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1059,6 +1173,7 @@
     <loc>https://evline.com.ua/zapchastyny-li-auto/l9/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l9/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l9/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1068,6 +1183,7 @@
     <loc>https://evline.com.ua/ru/zapchasti-li-auto/l9/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l9/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l9/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1077,6 +1193,7 @@
     <loc>https://evline.com.ua/byd-ne-zaryadzhayetsya/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-ne-zaryazhaetsya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/charging-problems/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1086,6 +1203,7 @@
     <loc>https://evline.com.ua/ru/byd-ne-zaryazhaetsya/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-ne-zaryazhaetsya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/charging-problems/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1095,6 +1213,7 @@
     <loc>https://evline.com.ua/klimat-byd-ne-pratsyuye/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/klimat-byd-ne-rabotaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/climate-control/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1104,6 +1223,7 @@
     <loc>https://evline.com.ua/ru/klimat-byd-ne-rabotaet/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/klimat-byd-ne-rabotaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/climate-control/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1113,6 +1233,7 @@
     <loc>https://evline.com.ua/byd-vtrachaye-zapas-hodu/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-teryaet-zapas-hoda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/range-loss/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1122,6 +1243,7 @@
     <loc>https://evline.com.ua/ru/byd-teryaet-zapas-hoda/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-teryaet-zapas-hoda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/range-loss/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1131,6 +1253,7 @@
     <loc>https://evline.com.ua/byd-yide-ryvkamy/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-yide-ryvkamy/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-edet-ryvkami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/jerky-driving/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-yide-ryvkamy/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1140,6 +1263,7 @@
     <loc>https://evline.com.ua/ru/byd-edet-ryvkami/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-yide-ryvkamy/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-edet-ryvkami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/jerky-driving/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-yide-ryvkamy/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1149,6 +1273,7 @@
     <loc>https://evline.com.ua/akumulyator-12v-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/akumulyator-12v-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/akkumulyator-12v-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/12v-battery/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/akumulyator-12v-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1158,6 +1283,7 @@
     <loc>https://evline.com.ua/ru/akkumulyator-12v-byd/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/akumulyator-12v-byd/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/akkumulyator-12v-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/12v-battery/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/akumulyator-12v-byd/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1167,6 +1293,7 @@
     <loc>https://evline.com.ua/blok-byd-ne-vidpovidaye/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/blok-byd-ne-otvechaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/unresponsive-control-module/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1176,6 +1303,7 @@
     <loc>https://evline.com.ua/ru/blok-byd-ne-otvechaet/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/blok-byd-ne-otvechaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/unresponsive-control-module/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1185,6 +1313,7 @@
     <loc>https://evline.com.ua/problemy-byd-song-plus/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-song-plus/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-song-plus/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1194,6 +1323,7 @@
     <loc>https://evline.com.ua/ru/problemy-byd-song-plus/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-song-plus/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/song-plus/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-song-plus/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1203,6 +1333,7 @@
     <loc>https://evline.com.ua/problemy-byd-atto-3/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-atto-3/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-atto-3/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1212,6 +1343,7 @@
     <loc>https://evline.com.ua/ru/problemy-byd-atto-3/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-atto-3/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/atto-3/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-atto-3/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1221,6 +1353,7 @@
     <loc>https://evline.com.ua/problemy-byd-dolphin/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-dolphin/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-dolphin/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1230,6 +1363,7 @@
     <loc>https://evline.com.ua/ru/problemy-byd-dolphin/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-dolphin/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/dolphin/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-dolphin/" />
     <lastmod>2026-10-04</lastmod>
     <changefreq>monthly</changefreq>
@@ -1237,10 +1371,16 @@
   </url>
   <url>
     <loc>https://evline.com.ua/v-nayavnosti/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/" />
     <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" />
     <lastmod>2026-11-19</lastmod>
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/stock/ufec-2905100.png</image:loc>
@@ -1248,6 +1388,9 @@
   </url>
   <url>
     <loc>https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" />
     <lastmod>2026-11-19</lastmod>
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/stock/ta70-2904200bf.png</image:loc>
@@ -1255,6 +1398,9 @@
   </url>
   <url>
     <loc>https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" />
     <lastmod>2026-12-07</lastmod>
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/stock/zeekr-6608238787.jpg</image:loc>
@@ -1265,6 +1411,730 @@
   </url>
   <url>
     <loc>https://evline.com.ua/v-nayavnosti/umovy/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/umovy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/umovy/" />
     <lastmod>2026-11-19</lastmod>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/workshops/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/spivpratsya-sto/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/sotrudnichestvo-sto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/workshops/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/spivpratsya-sto/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/collision-repair/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-posle-dtp/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/collision-repair/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-pislya-dtp/" />
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp</image:loc>
+      <image:title>Запчастини для китайського автомобіля після ДТП</image:title>
+    </image:image>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/ukrainian-language/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/ukrainizatsiya-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/ukrainizaciya-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/ukrainian-language/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/ukrainizatsiya-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/software-updates/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/onovlennya-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/obnovlenie-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/software-updates/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/onovlennya-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/diagnostics/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/diagnostyka-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/diagnostika-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/diagnostics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/diagnostyka-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/calibration/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/kalibruvannya-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/kalibrovka-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/calibration/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/kalibruvannya-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/electrical-faults/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/oshibki-elektroniki-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/electrical-faults/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/pomylky-elektroniky-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/battery-management/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/bms-byd-batareya/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/bms-byd-batareya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/battery-management/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/bms-byd-batareya/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/adas-cameras-and-sensors/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/adas-byd-kamery-datchiki/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/adas-cameras-and-sensors/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/adas-byd-kamery-datchyky/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/carplay-android-auto/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/carplay-android-auto-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/carplay-android-auto-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/carplay-android-auto/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/carplay-android-auto-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/infotainment/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/multymedia-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/multimedia-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/infotainment/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/multymedia-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-kitajskih-avto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-kytajskyh-avto/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/zeekr/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/xiaomi/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/li-auto/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/nio/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-nio/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-nio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/nio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-nio/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/xpeng/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xpeng/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xpeng/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xpeng/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xpeng/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/aito/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-aito/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-aito/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/aito/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-aito/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/avatr/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/lynk-co/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-lynk-co/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-lynk-co/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/lynk-co/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-lynk-co/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/denza/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-denza/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-denza/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/denza/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-denza/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/leapmotor/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-leapmotor/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-leapmotor/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/leapmotor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-leapmotor/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/deepal/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-deepal/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-deepal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/deepal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-deepal/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/voyah/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-voyah/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-voyah/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/voyah/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-voyah/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/geely/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-geely/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-geely/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/geely/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-geely/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/changan/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-changan/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-changan/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/changan/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-changan/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/gac-aion/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-gac-aion/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-gac-aion/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/gac-aion/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-gac-aion/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/hongqi/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-hongqi/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-hongqi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/hongqi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-hongqi/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/omoda-jaecoo-chery/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-omoda-jaecoo-chery/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/omoda-jaecoo-chery/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-omoda-jaecoo-chery/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/tank-wey-ora/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-tank-wey-ora/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/tank-wey-ora/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-tank-wey-ora/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/volkswagen-id/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volkswagen-id/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volkswagen-id/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volkswagen-id/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/polestar/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-polestar/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-polestar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/polestar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-polestar/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/smart/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-smart/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-smart/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/smart/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-smart/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/volvo-ex30/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-volvo-ex30/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/volvo-ex30/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-volvo-ex30/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/audi-q5-etron/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-audi-q5-etron/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/audi-q5-etron/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-audi-q5-etron/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/mg/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-mg/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-mg/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/mg/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-mg/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.82</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/song-plus/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-plus/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/song-l/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/song-l/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/song-l/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/song-l/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/body-parts/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/kuzovnye-detali/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/body-parts/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/kuzovni-detali/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.76</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/suspension-and-steering/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/podveska-rulevoe/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/suspension-and-steering/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/pidviska-kermove/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.76</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/lights-and-glass/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/fary-steklo/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/lights-and-glass/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/fary-sklo/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.76</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/seal/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/seal/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/seal/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/seal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/seal/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/dolphin/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/dolphin/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/atto-3/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/atto-3/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/han/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/han/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/han/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/han/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/han/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/byd/tang/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-byd/tang/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-byd/tang/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/byd/tang/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-byd/tang/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/zeekr/001/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/001/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/001/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/001/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/zeekr/7x/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/7x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/7x/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/7x/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/zeekr/x/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/x/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/zeekr/x/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/x/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/xiaomi/su7/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/su7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/su7/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/su7/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/xiaomi/yu7/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-xiaomi/yu7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/xiaomi/yu7/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-xiaomi/yu7/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/avatr/11/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/11/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/11/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/11/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/11/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/avatr/12/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-avatr/12/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-avatr/12/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/avatr/12/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-avatr/12/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/li-auto/l7/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l7/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l7/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l7/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/parts/li-auto/l9/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-li-auto/l9/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/parts/li-auto/l9/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-li-auto/l9/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/charging-problems/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-ne-zaryazhaetsya/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/charging-problems/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-ne-zaryadzhayetsya/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/climate-control/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/klimat-byd-ne-rabotaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/climate-control/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/klimat-byd-ne-pratsyuye/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/range-loss/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-teryaet-zapas-hoda/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/range-loss/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-vtrachaye-zapas-hodu/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/jerky-driving/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/byd-yide-ryvkamy/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/byd-edet-ryvkami/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/jerky-driving/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/byd-yide-ryvkamy/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/12v-battery/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/akumulyator-12v-byd/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/akkumulyator-12v-byd/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/12v-battery/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/akumulyator-12v-byd/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/unresponsive-control-module/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/blok-byd-ne-otvechaet/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/unresponsive-control-module/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/blok-byd-ne-vidpovidaye/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/song-plus/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-song-plus/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-song-plus/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/song-plus/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-song-plus/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/atto-3/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-atto-3/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-atto-3/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/atto-3/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-atto-3/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/byd/dolphin/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/problemy-byd-dolphin/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/problemy-byd-dolphin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/byd/dolphin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/problemy-byd-dolphin/" />
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.78</priority>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/in-stock/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/" />
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" />
+    <lastmod>2026-12-07</lastmod>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/stock/ufec-2905100.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" />
+    <lastmod>2026-12-07</lastmod>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/stock/ta70-2904200bf.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" />
+    <lastmod>2026-12-07</lastmod>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/stock/zeekr-6608238787.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/stock/zeekr-6608238787-marking.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/in-stock/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/v-nayavnosti/umovy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/umovy/" />
+    <lastmod>2026-12-07</lastmod>
   </url>
 </urlset>

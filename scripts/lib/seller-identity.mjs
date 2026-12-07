@@ -8,13 +8,16 @@ const skippedDirectories = new Set([".git", ".local-data", ".wrangler", "admin",
 export function sellerIdentityMarkup(language = "uk") {
   const ru = language.startsWith("ru");
   const ro = language.startsWith("ro");
-  const statement = ro
+  const en = language.startsWith("en");
+  const statement = en
+    ? `EVLine is the trading name of Ukrainian sole proprietor ${sellerName}, the website operator and seller of auto parts.`
+    : ro
     ? `EVLine este denumirea comercială a activității întreprinzătorului individual ФОП ${sellerName}, proprietarul site-ului și vânzătorul de piese auto.`
     : ru
     ? `EVLine — торговое название деятельности ФОП ${sellerName}, владельца сайта и продавца запчастей.`
     : `EVLine — торгове найменування діяльності ФОП ${sellerName}, власника сайту та продавця запчастин.`;
-  const href = ru ? "/ru/privacy/#seller" : "/privacy/#seller";
-  const label = ro ? "Despre vânzător și contact (în ucraineană)" : ru ? "О продавце и контакты" : "Про продавця та контакти";
+  const href = en ? "/en/privacy/#seller" : ru ? "/ru/privacy/#seller" : "/privacy/#seller";
+  const label = en ? "Seller details and contact" : ro ? "Despre vânzător și contact (în ucraineană)" : ru ? "О продавце и контакты" : "Про продавця та контакти";
   return `<div data-seller-identity style="width:min(1140px,calc(100% - 40px));margin:18px auto 0;font-size:13px;line-height:1.6">${statement} <a href="${href}" style="color:inherit;text-decoration:underline">${label}</a></div>`;
 }
 

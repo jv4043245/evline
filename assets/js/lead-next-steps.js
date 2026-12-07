@@ -37,6 +37,17 @@
   }
 
   var COPY = {
+    en: {
+      open: "We received your request. We usually reply within 30 minutes during business hours (Monday to Friday, 10:00–18:00 Kyiv time).",
+      closed: "We received your request outside business hours. An adviser can reply after 10:00 Kyiv time {when}.",
+      when: { today: "today", tomorrow: "tomorrow", monday: "on Monday" },
+      followup: {
+        parts: ["You can send a photo of the part or its label to help us identify it.", "Send a photo on Telegram"],
+        byd: ["You can send your VIN, a photo of the error or your software version.", "Message a technician on Telegram"],
+        sto: ["Our adviser will confirm what you need and discuss trade terms.", "Message an adviser on Telegram"],
+        general: ["You can send the adviser more details about your request.", "Message an adviser on Telegram"],
+      },
+    },
     uk: {
       open: "Заявку отримали. Зазвичай відповідаємо протягом 30 хвилин у робочий час (Пн–Пт 10:00–18:00).",
       closed: "Заявку отримали. Зараз неробочий час (Пн–Пт 10:00–18:00). Менеджер зможе відповісти {when} після 10:00.",
@@ -62,7 +73,8 @@
   };
 
   function language(lang) {
-    return String(lang || document.documentElement.lang || "").toLowerCase().startsWith("ru") ? "ru" : "uk";
+    var code = String(lang || document.documentElement.lang || "").toLowerCase().split("-")[0];
+    return Object.hasOwn(COPY, code) ? code : "uk";
   }
 
   function text(lang, date) {
