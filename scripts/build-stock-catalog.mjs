@@ -36,11 +36,12 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({
 const modelName = ({ brand, model }) => `${brand} ${model}`;
 const slug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const productPath = (item) => `${catalog}${slug(item.brand)}/${slug(item.model)}/${slug(item.sku)}/`;
-const priceLabel = (price) => `${new Intl.NumberFormat("uk-UA", {
+const priceLabel = (price) => price == null ? "Ціна за запитом" : `${new Intl.NumberFormat("uk-UA", {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 }).format(price)} грн`;
-const availability = ({ inStock }) => inStock ? "В наявності" : "Немає в наявності";
+const availability = ({ inStock, stockCity }) => inStock ? (stockCity ? `В наявності в ${stockCity}` : "В наявності") : "Немає в наявності";
+const priceInquiry = (item) => `https://t.me/evline_support?text=${encodeURIComponent(`Добрий день! Підкажіть ціну: ${item.name} ${modelName(item)}, артикул ${item.sku}.`)}`;
 const badge = (item) => `<span class="stock-badge${item.inStock ? "" : " stock-badge--unavailable"}">${availability(item)}</span>`;
 const attributeBadge = (text) => `<span class="stock-badge stock-badge--attribute">${text}</span>`;
 // Maker wordmarks shown next to "Оригінал" (official shapes; BYD's 2021 logo
@@ -132,7 +133,7 @@ function productGallery(item) {
   return `      <div class="stock-gallery">
         <figure class="stock-stage">
           <a href="${escape(item.image)}" aria-label="Збільшити фото деталі" data-lightbox data-caption="${escape(`${item.name} ${modelName(item)} · ${item.sku}`)}">
-            <img class="stock-image" src="${escape(item.image)}"${srcset} alt="${escape(`${item.name} ${item.sku}`)}" width="1440" height="480" fetchpriority="high">
+            <img class="stock-image${item.imageHeight ? " stock-image--wide-crop" : ""}" src="${escape(item.image)}"${srcset} alt="${escape(`${item.name} ${item.sku}`)}" width="1440" height="${item.imageHeight || 480}" fetchpriority="high">
           </a>
 ${marking ? `          <a class="stock-marking${marking.tightCrop ? " stock-marking-crop" : ""}${marking.corner === "right" ? " stock-marking-right" : ""}" href="${escape(marking.src)}" aria-label="Відкрити реальне фото маркування" data-lightbox data-caption="${escape(marking.alt)}">
             <img src="${escape(marking.src)}" alt="${escape(marking.alt)}" width="${marking.width}" height="${marking.height}" loading="lazy" decoding="async">
@@ -179,7 +180,7 @@ function breadcrumbs(entries) {
 // In-stock product: call + price + buy; other pages: call + Telegram.
 function mobileBar(item) {
   const call = `tel:${phone}`;
-  if (item?.inStock) {
+  if (item?.inStock && item.price != null) {
     return `  <div class="stock-sticky">
     <a class="stock-sticky-call" href="${call}" data-contact-intent="parts" data-contact-id="stock-mobile-call" aria-label="Зателефонувати: +38 (093) 525-10-24">${icon("phone", 20)}</a>
     <div><strong>${priceLabel(item.price)}</strong><span>В наявності</span></div>
@@ -189,7 +190,7 @@ function mobileBar(item) {
   }
   return `  <div class="stock-sticky stock-sticky--contact">
     <a class="stock-sticky-call" href="${call}" data-contact-intent="parts" data-contact-id="stock-mobile-call">${icon("phone", 18)}Подзвонити</a>
-    <a class="stock-sticky-tg" href="https://t.me/evline_support" target="_blank" rel="noopener" data-contact-intent="parts" data-contact-id="stock-mobile-telegram">${icon("telegram", 18)}Telegram</a>
+    <a class="stock-sticky-tg" href="${item?.inStock ? priceInquiry(item) : "https://t.me/evline_support"}" target="_blank" rel="noopener" data-contact-intent="parts" data-contact-id="stock-mobile-telegram">${icon("telegram", 18)}${item?.inStock ? "Дізнатися ціну" : "Telegram"}</a>
   </div>
 `;
 }
@@ -207,14 +208,14 @@ function page({ path, title, description, schema, content, item }) {
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=20261119-card-11">
+  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=${item?.price === null ? "20261207-card" : "20261119-card-11"}">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:type" content="${item ? "product" : "website"}">
   <meta property="og:title" content="${escape(fullTitle)}">
   <meta property="og:description" content="${escape(description)}">
   <meta property="og:url" content="${url}">
 ${item?.image ? `  <meta property="og:image" content="${escape(new URL(item.image, site).href)}">\n` : ""}  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replace(/</g, "\\u003c")}</script>
-  <script src="/assets/js/${item?.inStock ? "main" : "contact-tracking"}.js" defer></script>
+  <script src="/assets/js/${item?.inStock && item.price != null ? "main" : "contact-tracking"}.js" defer></script>
   <script src="/assets/js/stock-card.js?v=20261119-card-5" defer></script>
 </head>
 <body>
@@ -259,17 +260,17 @@ ${productThumbnail(item).replace(/^ +/, "            ")}          </a>
           <div class="stock-card-body">
             <p class="stock-code">${escape(item.sku)} <span>· ${escape(item.cross)}</span></p>
             <h3><a href="${productPath(item)}">${escape(item.name)}</a></h3>
-            <p class="stock-card-place">${placementDiagram(item.placement).replace('width="56" height="96"', 'width="14" height="24"')}${escape(item.position)}</p>
+            <p class="stock-card-place">${item.placement ? placementDiagram(item.placement).replace('width="56" height="96"', 'width="14" height="24"') : ""}${escape(item.position)}</p>
             <p class="stock-card-facts">${brandIcon(item)}${newIcon(item)}</p>
           </div>
-          <div class="stock-row-price">${badge(item)}<strong>${priceLabel(item.price)}</strong><a class="stock-card-buy" href="${productPath(item)}#buy">${item.inStock ? "Купити" : "Детальніше"}</a></div>
+          <div class="stock-row-price">${badge(item)}${item.price == null ? '<span>Ціна за запитом</span>' : `<strong>${priceLabel(item.price)}</strong>`}<a class="stock-card-buy" href="${productPath(item)}#buy">${item.inStock && item.price != null ? "Купити" : "Детальніше"}</a></div>
         </li>`;
 }
 
 const list = page({
   path: catalog,
   title: `Запчастини ${models.join(", ")} в наявності — оригінал зі складу`,
-  description: `Оригінальні нові запчастини ${models.join(", ")} зі складу EVLine: ${stock.slice(0, 3).map((item) => `${item.name.toLowerCase()} ${item.sku}`).join(", ")}. Відправлення наступного робочого дня Новою поштою, повернення 14 днів.`,
+  description: `Оригінальні запчастини ${models.join(", ")} зі складу EVLine: ${stock.slice(0, 3).map((item) => `${item.name.toLowerCase()} ${item.sku}`).join(", ")}. Відправлення Новою поштою, повернення 14 днів.`,
   schema: [breadcrumbs([home, catalogCrumb]), {
     "@type": "ItemList",
     itemListElement: stock.map((item, index) => ({
@@ -278,7 +279,7 @@ const list = page({
   }],
   content: `    <section class="stock-hero">
       <h1>${catalogName}</h1>
-      <p class="stock-intro">Оригінальні нові деталі зі складу — без очікування доставки з Китаю.</p>
+      <p class="stock-intro">Оригінальні деталі зі складу — без очікування доставки з Китаю.</p>
       <ul class="stock-perks">
         <li>${icon("clock")}<span><strong>Відправлення наступного робочого дня</strong></span></li>
         <li>${icon("truck")}<span><strong>Нова пошта, 1–3 дні</strong></span></li>
@@ -314,10 +315,11 @@ function productPage(item) {
   const path = productPath(item);
   const name = `${item.name} ${modelName(item)}`;
   const title = `${name} ${item.sku}`;
+  const hasPrice = item.price != null;
   return page({
     path, title: item.searchTitle || title, item,
-    description: `${item.searchDescription || item.description} ${availability(item)}: ${priceLabel(item.price)}. Доставка по Україні.`,
-    schema: [breadcrumbs([home, catalogCrumb, [title, path]]), {
+    description: `${item.searchDescription || item.description} ${availability(item)}${hasPrice ? ": " : ". "}${priceLabel(item.price)}. Доставка по Україні.`,
+    schema: [breadcrumbs([home, catalogCrumb, [title, path]]), hasPrice ? {
       "@type": "Product",
       "@id": site + path + "#product",
       name: title,
@@ -349,6 +351,12 @@ function productPage(item) {
           merchantReturnLink: site + termsPath,
         },
       },
+    } : {
+      "@type": "WebPage",
+      name: title,
+      description: item.description,
+      url: site + path,
+      primaryImageOfPage: { "@type": "ImageObject", url: new URL(item.image, site).href },
     }],
     content: `    <nav class="stock-crumb" aria-label="Навігаційний шлях">
       <a href="${catalog}">Запчастини в наявності</a><span aria-hidden="true">/</span>
@@ -359,7 +367,7 @@ function productPage(item) {
     <div class="stock-detail${item.image ? " stock-detail--media" : ""}">
 ${productGallery(item)}      <div class="stock-specs">
         <div class="stock-placement">
-          ${placementDiagram(item.placement)}
+          ${item.placement ? placementDiagram(item.placement) : ""}
           <div>
             <span>Місце встановлення</span>
             <strong>${escape(item.position)}</strong>
@@ -368,7 +376,7 @@ ${productGallery(item)}      <div class="stock-specs">
         </div>
         <dl class="stock-numbers">
           ${numberRow("Артикул", item.sku)}
-          ${numberRow("Крос-номер", item.cross)}
+          ${numberRow(item.stockCity ? "Номери для звірки" : "Крос-номер", item.cross)}
         </dl>
         ${fitmentBlock(item)}
         <section class="stock-about" aria-labelledby="about-title">
@@ -384,7 +392,7 @@ ${productGallery(item)}      <div class="stock-specs">
         </div>
         <ul class="stock-badges" aria-label="Стан деталі">
 ${item.isGenuine ? `          <li class="stock-fact">${icon("genuine", 22)}<span>${attributeBadge("Оригінал")}${item.partBrand ? brandMark(item.partBrand, 13) : ""}</span></li>\n` : ""}${item.isNew ? `          <li class="stock-fact">${icon("new", 22)}<span>${attributeBadge("Нова")}<small>без пробігу</small></span></li>\n` : ""}        </ul>
-        ${item.inStock ? `<details class="stock-checkout">
+        ${item.inStock && !hasPrice ? `<a class="stock-card-buy" href="${priceInquiry(item)}" target="_blank" rel="noopener" data-contact-intent="parts" data-contact-id="stock-price-telegram">Дізнатися ціну в Telegram</a>` : item.inStock ? `<details class="stock-checkout">
           <summary>Купити</summary>
           <form class="stock-form" action="/api/leads" method="post" aria-label="Оформлення замовлення" data-lead-form data-light-form data-form-name="${escape(`Склад: ${item.sku}`)}" data-lead-success="Замовлення прийнято. Менеджер зв’яжеться з вами, щоб підтвердити доставку.">
             <input type="hidden" name="type" value="parts">
@@ -462,7 +470,7 @@ const feed = `<?xml version="1.0" encoding="UTF-8"?>
     <title>EVLine — запчастини в наявності</title>
     <link>${site}${catalog}</link>
     <description>Запчастини зі складу EVLine з доставкою по Україні</description>
-${stock.map((item) => `    <item>
+${stock.filter((item) => item.price != null).map((item) => `    <item>
       <g:id>${xml(item.sku)}</g:id>
       <g:title>${xml(`${item.name} ${modelName(item)} ${item.sku}`)}</g:title>
       <g:description>${xml(`${item.description} Крос-номер: ${item.cross}. ${item.fitmentCheck || ""}`.trim())}</g:description>
