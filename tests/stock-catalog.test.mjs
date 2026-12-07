@@ -131,6 +131,16 @@ for (const item of stock) {
         assert.equal(document.querySelector(".stock-stage a").getAttribute("href"), item.image);
         assert.equal(document.querySelector(".stock-stage .stock-image").getAttribute("src"), item.image);
         assert.notEqual(document.querySelector(".stock-vehicle img")?.getAttribute("src"), item.image);
+        // Phones get a light WebP copy; the original stays the fallback and the lightbox/feed image.
+        const srcset = document.querySelector(".stock-stage .stock-image").getAttribute("srcset");
+        const webp1080 = item.image.replace(/\.(png|jpe?g)$/i, "-1080.webp"), webpFull = item.image.replace(/\.(png|jpe?g)$/i, ".webp");
+        assert.ok(srcset.includes(`${webp1080} 1080w`), `${item.sku} has a 1080w WebP`);
+        assert.ok(srcset.includes(`${webpFull} 1440w`), `${item.sku} has a 1440w WebP`);
+        for (const path of [webp1080, webpFull]) {
+          const image = await readFile(new URL(`.${path}`, root));
+          assert.equal(image.subarray(0, 4).toString(), "RIFF"); assert.equal(image.subarray(8, 12).toString(), "WEBP");
+          assert.ok(image.length < 250_000, `${path} stays light`);
+        }
         for (const path of [item.image, item.thumbnail].filter(Boolean)) {
           const image = await readFile(new URL(`.${path}`, root));
           if (path.endsWith(".png")) {
@@ -195,7 +205,8 @@ for (const item of stock) {
       assert.ok(sticky.textContent.includes(money(item.price)));
       const terms = window.document.querySelector(".stock-terms");
       assert.match(terms.textContent, /Доставка по всій Україні/);
-      assert.match(terms.textContent, /Відправлення завтра/);
+      assert.match(terms.textContent, /Відправлення наступного робочого дня/);
+      assert.doesNotMatch(terms.textContent, /завтра/);
       assert.match(terms.textContent, /фізичними та юридичними особами/);
       assert.doesNotMatch(terms.textContent, /Оплата|Рахунок/);
       const call = terms.querySelector(".stock-call");
