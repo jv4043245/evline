@@ -304,7 +304,7 @@
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/" />
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
@@ -313,7 +313,7 @@
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/zapchastyny-zeekr/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/zapchasti-zeekr/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/zapchastyny-zeekr/" />
-    <lastmod>2026-10-21</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.82</priority>
   </url>
@@ -1258,6 +1258,9 @@
     <lastmod>2026-12-07</lastmod>
     <image:image>
       <image:loc>https://evline.com.ua/assets/images/stock/zeekr-6608238787.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/stock/zeekr-6608238787-marking.jpg</image:loc>
     </image:image>
   </url>
   <url>
