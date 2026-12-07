@@ -93,15 +93,15 @@
     "description": "Центральний задній LED-ліхтар Zeekr 9X (Зікр 9Х) — світлодіодна панель на всю ширину кришки багажника, а не лівий чи правий ліхтар на кузові. Це нова оригінальна деталь зі складу в Києві. На заводській етикетці видно артикул 6608238787 і код 017.999-00.",
     "fitment": "Перед замовленням звіримо VIN, розʼєм і номер на старій деталі. За каталогами для цього вузла зустрічаються 6608447650 і 6608447651; це номери для звірки, а не підтверджені заміни.",
     "image": "/assets/images/stock/zeekr-6608238787.jpg",
-    "thumbnail": "/assets/images/stock/zeekr-6608238787-thumb.jpg",
-    "imageHeight": 1080,
+    "displayImage": "/assets/images/stock/zeekr-6608238787-display.webp",
+    "thumbnail": "/assets/images/stock/zeekr-6608238787-display-thumb.webp",
     "marking": {
       "src": "/assets/images/stock/zeekr-6608238787-marking.jpg",
       "alt": "Заводське маркування Zeekr 6608238787 на ліхтарі",
       "width": 675,
-      "height": 900,
-      "corner": "right"
+      "height": 900
     },
+    "placement": { "section": "tailgate" },
     "price": 149500,
     "shippingCost": null,
     "merchantFreeListingWithoutFixedShipping": true,

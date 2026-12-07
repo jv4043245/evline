@@ -56,6 +56,9 @@ test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimat
     assert.ok(product.additionalProperty.some(property => property.name === "Код на етикетці" && property.value === "017.999-00"));
     assert.match(document.querySelector(".stock-terms").textContent, /за тарифами Нової пошти/);
     assert.match(document.querySelector(".stock-fit").textContent, /не підтверджені заміни/);
+    assert.equal(document.querySelector(".stock-vehicle img").alt, "Zeekr 9X");
+    assert.equal(document.querySelector(".stock-brand-logo").alt, "Zeekr");
+    assert.ok(document.querySelector(".stock-placement .car-tailgate.is-active"));
     assert.ok(sitemap.includes(`<loc>${site + path}</loc>`));
     assert.ok(sitemap.includes(`<image:loc>${site + item.image}</image:loc>`));
     assert.ok(sitemap.includes(`<image:loc>${site + item.marking.src}</image:loc>`));
@@ -118,7 +121,7 @@ for (const item of stock) {
       }
       assert.equal(document.querySelector(".stock-placement strong").textContent, item.position);
       const activeWheels = document.querySelectorAll(".stock-placement-car .car-wheel.is-active").length;
-      assert.equal(activeWheels, item.placement ? (item.placement.side === "both" ? 2 : 1) : 0);
+      assert.equal(activeWheels, item.placement?.side === "both" ? 2 : item.placement?.side ? 1 : 0);
       const copies = [...document.querySelectorAll(".stock-numbers [data-copy]")].map((b) => b.dataset.copy);
       assert.deepEqual(copies, [item.sku, item.cross, item.labelCode].filter(Boolean));
       const fit = [...document.querySelectorAll(".stock-fit li strong")].map((li) => li.textContent);
@@ -133,7 +136,8 @@ for (const item of stock) {
         assert.notEqual(document.querySelector(".stock-vehicle img")?.getAttribute("src"), item.image);
         // Phones get a light WebP copy; the original stays the fallback and the lightbox/feed image.
         const srcset = document.querySelector(".stock-stage .stock-image").getAttribute("srcset");
-        const webp1080 = item.image.replace(/\.(png|jpe?g)$/i, "-1080.webp"), webpFull = item.image.replace(/\.(png|jpe?g)$/i, ".webp");
+        const display = item.displayImage || item.image;
+        const webp1080 = display.replace(/\.(png|jpe?g|webp)$/i, "-1080.webp"), webpFull = display.replace(/\.(png|jpe?g|webp)$/i, ".webp");
         assert.ok(srcset.includes(`${webp1080} 1080w`), `${item.sku} has a 1080w WebP`);
         assert.ok(srcset.includes(`${webpFull} 1440w`), `${item.sku} has a 1440w WebP`);
         for (const path of [webp1080, webpFull]) {
@@ -146,6 +150,8 @@ for (const item of stock) {
           if (path.endsWith(".png")) {
             assert.equal(image.subarray(1, 4).toString(), "PNG");
             assert.equal(image[25], 6, "product image has an alpha channel");
+          } else if (path.endsWith(".webp")) {
+            assert.equal(image.subarray(8, 12).toString(), "WEBP");
           } else {
             assert.equal(image.readUInt16BE(0), 0xffd8);
           }
@@ -316,7 +322,7 @@ test("catalog showcase: searchable cards, perks and a China-order fallback; prod
 });
 
 test("fits tile shows every listed car with a photo; other cars ask about fitment in Telegram", async () => {
-  for (const item of stock.filter(({ alsoListedFor }) => alsoListedFor?.length)) {
+  for (const item of stock) {
     const { window } = new JSDOM(await pathHtml(pathFor(item)));
     try {
       const cars = [...window.document.querySelectorAll(".stock-vehicle-list li")];
