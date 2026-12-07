@@ -54,11 +54,12 @@ const attributeBadge = (text) => `<span class="stock-badge stock-badge--attribut
 // is a monochrome wordmark, used in black on light backgrounds).
 const brandLogos = {
   BYD: { src: "/assets/brand-logos/byd-black.svg", ratio: 4 },
+  Zeekr: { src: "/assets/brand-logos/zeekr.svg", ratio: 115 / 29 },
 };
 const brandMark = (brand, height) => {
   const logo = brandLogos[brand];
   return logo
-    ? `<img class="stock-brand-logo" src="${logo.src}" alt="${escape(brand)}" width="${height * logo.ratio}" height="${height}">`
+    ? `<img class="stock-brand-logo" src="${logo.src}" alt="${escape(brand)}" width="${Math.round(height * logo.ratio)}" height="${height}">`
     : `<b class="stock-brand-text">${escape(brand || "")}</b>`;
 };
 
@@ -74,6 +75,8 @@ const vehiclePhotos = {
   // JustAnotherCarDesigner, Wikimedia Commons, CC0 1.0.
   // https://commons.wikimedia.org/wiki/File:BYD_Song_L_006.jpg
   "BYD Song L": { src: "/assets/images/stock/byd-song-l-model.png", label: "BYD Song L" },
+  // Cutout of the model photo already used on the 9X programming page.
+  "Zeekr 9X": { src: "/assets/images/stock/zeekr-9x-model.webp", label: "Zeekr 9X" },
 };
 
 // Main car (confirmed) plus every car the part is listed for; others link to
@@ -117,8 +120,8 @@ const iconPaths = {
 };
 const icon = (name, size = 20) => `<svg class="stock-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]}</svg>`;
 
-// Top view of a car, front up; highlights the wheels where the part is fitted.
-function placementDiagram({ axle, side } = {}) {
+// Top view of a car, front up; highlights the part's installation area.
+function placementDiagram({ axle, side, section } = {}) {
   const wheels = [
     ["front", "left", 4, 16], ["front", "right", 44, 16],
     ["rear", "left", 4, 64], ["rear", "right", 44, 64],
@@ -128,29 +131,30 @@ function placementDiagram({ axle, side } = {}) {
             <rect x="10" y="4" width="36" height="88" rx="14" class="car-body"/>
             <rect x="15" y="22" width="26" height="14" rx="4" class="car-glass"/>
             <rect x="15" y="62" width="26" height="10" rx="4" class="car-glass"/>
-${wheels.map((wheel) => `            <rect x="${wheel[2]}" y="${wheel[3]}" width="8" height="16" rx="3" class="car-wheel${active(wheel) ? " is-active" : ""}"/>`).join("\n")}
+${wheels.map((wheel) => `            <rect x="${wheel[2]}" y="${wheel[3]}" width="8" height="16" rx="3" class="car-wheel${active(wheel) ? " is-active" : ""}"/>`).join("\n")}${section === "tailgate" ? '\n            <rect x="15" y="82" width="26" height="4" rx="2" class="car-tailgate is-active"/>' : ""}
           </svg>`;
 }
 
 function productGallery(item) {
   if (!item.image) return "";
   const marking = item.marking;
+  const displayImage = item.displayImage || item.image;
   // Light WebP copies (<photo>-1080.webp, <photo>.webp) are used when present; the original stays as the
   // fallback, the lightbox image and the image Google gets in the feed and markup.
   const webp = (suffix) => {
-    const path = item.image.replace(/\.(png|jpe?g)$/i, `${suffix}.webp`);
-    return path !== item.image && existsSync(new URL(`.${path}`, root)) ? path : "";
+    const path = displayImage.replace(/\.(png|jpe?g|webp)$/i, `${suffix}.webp`);
+    return existsSync(new URL(`.${path}`, root)) ? path : "";
   };
   const sources = [
     item.thumbnail && `${escape(item.thumbnail)} 440w`,
     webp("-1080") && `${escape(webp("-1080"))} 1080w`,
-    `${escape(webp("") || item.image)} 1440w`,
+    `${escape(webp("") || displayImage)} 1440w`,
   ].filter(Boolean);
   const srcset = sources.length > 1 ? ` srcset="${sources.join(", ")}" sizes="(max-width: 670px) calc(100vw - 54px), min(66vw, 710px)"` : "";
   return `      <div class="stock-gallery">
         <figure class="stock-stage">
           <a href="${escape(item.image)}" aria-label="Збільшити фото деталі" data-lightbox data-caption="${escape(`${item.name} ${modelName(item)} · ${item.sku}`)}">
-            <img class="stock-image${item.imageHeight ? " stock-image--wide-crop" : ""}" src="${escape(item.image)}"${srcset} alt="${escape(`${item.name} ${item.sku}`)}" width="1440" height="${item.imageHeight || 480}" fetchpriority="high">
+            <img class="stock-image${item.displayImage && marking ? " stock-image--above-marking" : ""}" src="${escape(item.image)}"${srcset} alt="${escape(`${item.name} ${item.sku}`)}" width="1440" height="480" fetchpriority="high">
           </a>
 ${marking ? `          <a class="stock-marking${marking.tightCrop ? " stock-marking-crop" : ""}${marking.corner === "right" ? " stock-marking-right" : ""}" href="${escape(marking.src)}" aria-label="Відкрити реальне фото маркування" data-lightbox data-caption="${escape(marking.alt)}">
             <img src="${escape(marking.src)}" alt="${escape(marking.alt)}" width="${marking.width}" height="${marking.height}" loading="lazy" decoding="async">
@@ -226,7 +230,7 @@ function page({ path, title, description, schema, content, item }) {
   <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${url}">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=${item?.imageHeight ? "20261207-card" : "20261119-card-11"}">
+  <link rel="stylesheet" href="/assets/css/stock-catalog.css?v=${item?.displayImage || path === catalog ? "20261207-card-standard" : "20261119-card-11"}">
   <meta property="og:locale" content="uk_UA">
   <meta property="og:type" content="${item ? "product" : "website"}">
   <meta property="og:title" content="${escape(fullTitle)}">
