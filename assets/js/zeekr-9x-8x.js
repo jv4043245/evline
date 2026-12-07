@@ -2,6 +2,13 @@
   "use strict";
   const language = document.documentElement.lang.split("-")[0];
   const labels = ({
+    en: {
+      play: "Play the EVLine video", resume: "Resume video", replay: "Play video again",
+      videoError: "The video could not start. Please try again.",
+      phoneError: "Check your phone number. It must have at least 8 digits.",
+      sending: "Sending…", submit: "Send request",
+      sendError: "We could not confirm your request. Your details are still in the form. Please try again or call +38 (063) 063-03-04.",
+    },
     ru: {
       play: "Воспроизвести видео EVLine", resume: "Продолжить видео", replay: "Смотреть видео ещё раз",
       videoError: "Не удалось запустить видео. Попробуйте ещё раз.",

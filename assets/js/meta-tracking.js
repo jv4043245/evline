@@ -242,6 +242,17 @@
   }
 
   function copy() {
+    if ((document.documentElement.lang || "").toLowerCase().startsWith("en")) {
+      return {
+        title: "Privacy settings",
+        body: "Meta Pixel only loads with your permission. It helps us measure ad performance without sharing your VIN or the text of your request.",
+        accept: "Allow marketing",
+        necessary: "Only necessary",
+        policy: "Privacy policy",
+        settings: "Cookie settings",
+        policyHref: "/en/privacy/",
+      };
+    }
     if ((document.documentElement.lang || "").toLowerCase().startsWith("ro")) {
       return {
         title: "Setări de confidențialitate",

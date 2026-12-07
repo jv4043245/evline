@@ -7,6 +7,7 @@
     "build:demand-pages": "node scripts/build-parts-demand-pages.mjs",
     "build:sitemap": "node scripts/build-sitemap.mjs",
     "build:stock-catalog": "node scripts/build-stock-catalog.mjs",
+    "build:english": "node scripts/build-english.mjs",
     "build:zeekr-languages": "node scripts/build-zeekr-translations.mjs",
     "audit:forms": "node scripts/audit-public-forms.mjs",
     "audit:links": "node scripts/audit-internal-links.mjs",
@@ -25,6 +26,7 @@
     "node-html-parser": "7.0.1"
   },
   "devDependencies": {
+    "acorn": "^8.19.0",
     "jsdom": "^26.1.0"
   }
 }

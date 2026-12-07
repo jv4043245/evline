@@ -36,7 +36,8 @@ for (const [language, route] of Object.entries(routes)) {
     }
     assert.equal(document.querySelector('link[rel="canonical"]').href, `https://evline.com.ua${route}`);
     const menu = document.querySelector(".language-switch");
-    assert.equal(menu.querySelectorAll("a").length, 3);
+    assert.equal(menu.querySelectorAll("a").length, 4);
+    assert.equal(menu.querySelector('a[lang="en"]').getAttribute("href"), "/en/zeekr-9x-8x/");
     assert.equal(menu.querySelectorAll('[aria-current="page"]').length, 1);
     assert.equal(menu.querySelector('[aria-current="page"]').lang, language);
     for (const [lang, destination] of Object.entries(routes)) {

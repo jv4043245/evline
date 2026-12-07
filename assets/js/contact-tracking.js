@@ -157,11 +157,11 @@
     try { path = decodeURIComponent(path); } catch (_) {}
     var destination = String(href || "").toLowerCase();
     if (/evline_tech/.test(destination) || /^tel:\+?380630630304$/.test(destination.replace(/[\s()-]/g, ""))) return "byd";
-    if (/spivpratsya-sto|sotrudnichestvo-sto|для-сто/.test(path)) return "sto";
+    if (/spivpratsya-sto|sotrudnichestvo-sto|для-сто|\/en\/workshops\//.test(path)) return "sto";
     if (/komplekty-to|komplekty_to|комплект.*то/.test(path)) return "to";
-    if (/zapchast|zapchastyn|запчаст|parts|dorogie-detali/.test(path)) return "parts";
+    if (/zapchast|zapchastyn|запчаст|parts|dorogie-detali|\/en\/in-stock\//.test(path)) return "parts";
     if (/evline_support/.test(destination)) return "parts";
-    if (/\/(?:ru\/)?(?:byd|zeekr)(?:[-./]|$)|program|programuv|програм|оновлен|obnovlen|diagnost|діагност/.test(path)) return "byd";
+    if (/\/(?:(?:ru|en)\/)?(?:byd|zeekr)(?:[-./]|$)|program|programuv|програм|оновлен|obnovlen|diagnost|діагност/.test(path)) return "byd";
     return "general";
   }
 

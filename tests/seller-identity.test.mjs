@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 
 test("public footers identify the parts seller except the explicitly separate Zeekr service pages", async () => {
   let checked = 0;
-  const separateOperatorPages = new Set(["zeekr-9x-8x/index.html", "ru/zeekr-9x-8x/index.html", "ro/zeekr-9x-8x/index.html"]);
+  const separateOperatorPages = new Set(["zeekr-9x-8x/index.html", "ru/zeekr-9x-8x/index.html", "ro/zeekr-9x-8x/index.html", "en/zeekr-9x-8x/index.html"]);
   for (const file of await publicHtmlFiles(root)) {
     const html = await readFile(file, "utf8");
     if (!/<footer\b/i.test(html)) continue;
@@ -22,8 +22,9 @@ test("public footers identify the parts seller except the explicitly separate Ze
       continue;
     }
     assert.equal(matches.length, 1, file);
-    assert.ok(matches[0][1].includes(`ФОП ${sellerName}`), file);
-    const expectedLink = /<html\b[^>]*lang="ru/i.test(html) ? "/ru/privacy/#seller" : "/privacy/#seller";
+    const language = html.match(/<html\b[^>]*lang="(ru|en)/i)?.[1];
+    assert.ok(matches[0][1].includes(`${language === "en" ? "sole proprietor" : "ФОП"} ${sellerName}`), file);
+    const expectedLink = `${language ? "/" + language : ""}/privacy/#seller`;
     assert.ok(matches[0][1].includes(`href="${expectedLink}"`), file);
     assert.equal(withSellerIdentity(html), html, `Not idempotent: ${file}`);
     assert.ok(!/Ванюшин Евгений|Кухарчук/.test(html), file);
@@ -57,7 +58,7 @@ test("seller sections state the business relationship, independence and existing
 });
 
 test("static footer insertion preserves page content and supports all public languages", () => {
-  for (const lang of ["uk-UA", "ru-UA", "ro"]) {
+  for (const lang of ["uk-UA", "ru-UA", "ro", "en"]) {
     const original = `<html lang="${lang}"><body><form action="/api/leads"><input name="phone"></form><footer><nav>Existing links</nav></footer><script>existingBehavior()</script></body></html>`;
     const updated = withSellerIdentity(original);
     assert.equal(updated.replace(/<div data-seller-identity\b[^>]*>[\s\S]*?<\/div>\n/, ""), original);

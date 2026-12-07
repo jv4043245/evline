@@ -4,12 +4,12 @@ import { parse } from 'node-html-parser';
 import { publicHtmlFiles } from './seller-identity.mjs';
 
 export const footerContactsVersion = '20260922-footer-contacts-2';
-export const leadTrackingVersion = '20261110-next-steps-1';
+export const leadTrackingVersion = '20261207-en';
 const footerContactsCss = (await readFile(new URL('../../assets/css/footer-contacts.css', import.meta.url), 'utf8')).trim();
 
 export function footerContactsMarkup(language = 'uk') {
   const ru = language.startsWith('ru');
-  const label = ru ? 'Менеджер по запчастям' : 'Менеджер із запчастин';
+  const label = language.startsWith('en') ? 'Parts adviser' : ru ? 'Менеджер по запчастям' : 'Менеджер із запчастин';
   return `<section class="footer-contacts" data-footer-contacts aria-label="${label}">
   <div class="footer-contacts__heading"><strong>${label}</strong><span>+38 (093) 525-10-24</span></div>
   <div class="footer-contacts__links">
@@ -25,7 +25,8 @@ export function withFooterContacts(html) {
   if (!document.querySelector('footer')) return html;
   // Dedicated programming landings own their technical contacts; do not inject parts links.
   if (document.querySelector('footer[data-footer-contact-intent="byd"]')) return html;
-  const markup = footerContactsMarkup(document.querySelector('html')?.getAttribute('lang') || 'uk');
+  const lang = document.querySelector('html')?.getAttribute('lang') || 'uk';
+  const markup = footerContactsMarkup(lang);
   const existingStyle = document.querySelector('[data-footer-contacts-style]');
   const stylesheet = existingStyle?.hasAttribute('data-footer-contacts-inline')
     ? `<style data-footer-contacts-style data-footer-contacts-inline>${footerContactsCss}</style>`
@@ -37,10 +38,7 @@ export function withFooterContacts(html) {
     ? updated.replace(existingStyle.outerHTML, stylesheet)
     : updated.replace(/<\/head>/i, `${stylesheet}\n</head>`);
   // All public pages must load the tracker that recognizes the footer's explicit intent.
-  const scriptVersion = document.querySelector('form.stock-form[data-lead-form]')
-    ? '20261207-stock'
-    : leadTrackingVersion;
-  return updated.replace(/(assets\/js\/(?:main|contact-tracking)\.js)(?:\?[^"']*)?(?=["'])/g, `$1?v=${scriptVersion}`);
+  return updated.replace(/(assets\/js\/(?:main|contact-tracking)\.js)(?:\?[^"']*)?(?=["'])/g, `$1?v=${leadTrackingVersion}`);
 }
 
 export async function syncFooterContacts(root, { check = false } = {}) {

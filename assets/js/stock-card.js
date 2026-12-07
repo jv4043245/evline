@@ -1,6 +1,7 @@
 // Stock pages: photo popup, copy part numbers, catalog search, mobile buy bar.
 (function () {
   "use strict";
+  var en = document.documentElement.lang.startsWith("en");
 
   document.addEventListener("click", function (event) {
     var button = event.target.closest && event.target.closest("[data-copy]");
@@ -8,10 +9,10 @@
     var value = button.getAttribute("data-copy");
     var done = function () {
       button.classList.add("is-copied");
-      button.setAttribute("title", "Скопійовано");
+      button.setAttribute("title", en ? "Copied" : "Скопійовано");
       setTimeout(function () {
         button.classList.remove("is-copied");
-        button.setAttribute("title", "Скопіювати");
+        button.setAttribute("title", en ? "Copy" : "Скопіювати");
       }, 1600);
     };
     try {
@@ -26,7 +27,7 @@
     if (!lightbox) {
       lightbox = document.createElement("dialog");
       lightbox.className = "stock-lightbox";
-      lightbox.innerHTML = '<button type="button" class="stock-lightbox-close" aria-label="Закрити">×</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
+      lightbox.innerHTML = '<button type="button" class="stock-lightbox-close" aria-label="' + (en ? "Close" : "Закрити") + '">×</button><figure style="margin:0"><img alt=""><figcaption></figcaption></figure>';
       document.body.appendChild(lightbox);
       lightbox.addEventListener("click", function (event) {
         // Close on the close button or a click on the dark backdrop.
