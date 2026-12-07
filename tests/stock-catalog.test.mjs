@@ -68,7 +68,21 @@ test("Kyiv lamp has a priced offer, factory code, crawlable links and no estimat
     const card = catalogDom.window.document.querySelector('.stock-card[data-search*="6608238787"]');
     assert.match(card.querySelector(".stock-card-facts").textContent, /Нова/);
   } finally { catalogDom.window.close(); }
-  assert.doesNotMatch(await read("merchant-feed.xml"), /6608238787/);
+  const feed = new JSDOM(await read("merchant-feed.xml"), { contentType: "text/xml" });
+  try {
+    const entry = [...feed.window.document.getElementsByTagName("item")].find(node => node.getElementsByTagName("g:id")[0]?.textContent === item.sku);
+    assert.ok(entry);
+    const field = name => entry.getElementsByTagName(`g:${name}`)[0]?.textContent;
+    assert.equal(field("link"), site + path);
+    assert.equal(field("mpn"), item.sku);
+    assert.equal(field("price"), "149500.00 UAH");
+    assert.equal(field("availability"), "in_stock");
+    assert.equal(field("shipping_label"), "evline_carrier_quote_ua");
+    assert.equal(field("shipping"), undefined);
+    assert.equal(field("included_destination"), "Free_listings");
+    assert.equal(field("excluded_destination"), "Shopping_ads");
+    assert.match(field("description"), /не підтверджені заміни/);
+  } finally { feed.window.close(); }
 });
 
 for (const item of stock) {
@@ -225,7 +239,7 @@ test("terms page, return policy and Merchant Center feed match the stock data", 
   const { window } = new JSDOM(feed, { contentType: "text/xml" });
   try {
     const items = [...window.document.getElementsByTagName("item")];
-    assert.equal(items.length, feedStock.length);
+    assert.equal(items.length, feedStock.length + 1);
     for (const item of feedStock) {
       const node = items.find((el) => el.getElementsByTagName("g:id")[0].textContent === item.sku);
       const field = (name) => node.getElementsByTagName("g:" + name)[0]?.textContent;

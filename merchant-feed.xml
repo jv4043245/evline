@@ -39,5 +39,23 @@
       <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
       <g:product_type>Запчастини &gt; Denza N7 &gt; Нижній задній важіль передньої підвіски</g:product_type>
     </item>
+    <item>
+      <g:id>6608238787</g:id>
+      <g:title>Центральний задній ліхтар кришки багажника Zeekr 9X 6608238787</g:title>
+      <g:description>Центральний задній LED-ліхтар Zeekr 9X (Зікр 9Х) — світлодіодна панель на всю ширину кришки багажника, а не лівий чи правий ліхтар на кузові. Це нова оригінальна деталь зі складу в Києві. На заводській етикетці видно артикул 6608238787 і код 017.999-00. Перед замовленням звіримо VIN, розʼєм і номер на старій деталі. За каталогами для цього вузла зустрічаються 6608447650 і 6608447651; це номери для звірки, а не підтверджені заміни.</g:description>
+      <g:link>https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/</g:link>
+      <g:image_link>https://evline.com.ua/assets/images/stock/zeekr-6608238787.jpg</g:image_link>
+      <g:additional_image_link>https://evline.com.ua/assets/images/stock/zeekr-6608238787-marking.jpg</g:additional_image_link>
+      <g:availability>in_stock</g:availability>
+      <g:price>149500.00 UAH</g:price>
+      <g:shipping_label>evline_carrier_quote_ua</g:shipping_label>
+      <g:included_destination>Free_listings</g:included_destination>
+      <g:excluded_destination>Shopping_ads</g:excluded_destination>
+      <g:condition>new</g:condition>
+      <g:brand>Zeekr</g:brand>
+      <g:mpn>6608238787</g:mpn>
+      <g:google_product_category>Vehicles &amp; Parts &gt; Vehicle Parts &amp; Accessories &gt; Motor Vehicle Parts</g:google_product_category>
+      <g:product_type>Запчастини &gt; Zeekr 9X &gt; Світлодіодний ліхтар на всю ширину кришки</g:product_type>
+    </item>
   </channel>
 </rss>

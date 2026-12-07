@@ -104,6 +104,7 @@
     },
     "price": 149500,
     "shippingCost": null,
+    "merchantFreeListingWithoutFixedShipping": true,
     "isNew": true,
     "isGenuine": true,
     "inStock": true,
