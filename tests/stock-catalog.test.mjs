@@ -43,6 +43,7 @@ test("Kyiv lamp is in stock without a listed price or merchant offer", async () 
     const { document } = window;
     assert.equal(document.querySelector(".stock-order .stock-badge").textContent, "В наявності в Києві");
     assert.equal(document.querySelector(".stock-total").textContent, "Ціна за запитом");
+    assert.deepEqual([...document.querySelectorAll(".stock-badges .stock-badge--attribute")].map(badge => badge.textContent), ["Оригінал", "Нова"]);
     assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
     assert.equal(document.querySelector(".stock-checkout"), null);
     assert.match(decodeURIComponent(document.querySelector(".stock-order a.stock-card-buy").href), /t\.me\/evline_support\?.*6608238787/);
@@ -53,6 +54,11 @@ test("Kyiv lamp is in stock without a listed price or merchant offer", async () 
     assert.ok(sitemap.includes(`<image:loc>${site + item.image}</image:loc>`));
     for (const src of [item.image, item.thumbnail, item.marking.src]) await readFile(new URL(`.${src}`, root));
   } finally { window.close(); }
+  const catalogDom = new JSDOM(await pathHtml(catalog));
+  try {
+    const card = catalogDom.window.document.querySelector('.stock-card[data-search*="6608238787"]');
+    assert.match(card.querySelector(".stock-card-facts").textContent, /Нова/);
+  } finally { catalogDom.window.close(); }
   assert.doesNotMatch(await read("merchant-feed.xml"), /6608238787/);
 });
 
