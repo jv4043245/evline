@@ -30,7 +30,7 @@
 <meta property="og:image" content="https://evline.com.ua/assets/digi-1.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoRepair","name":"EVLine is BYD programming","description":"Update and programming of all BYD units via dealer VDS access. Diagnostics, updating, calibration. All BYD models and sub-brands.","url":"https://evline.com.ua/en/byd/","telephone":"+380630630304","email":"evlineukraine@gmail.com","image":"https://evline.com.ua/assets/digi-1.png","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"18:00"}],"address":{"@type":"PostalAddress","streetAddress":"1 Obolonska Embankment","addressLocality":"Kyiv","addressCountry":"UA"},"areaServed":"UA","sameAs":["https://t.me/evline_tech"],"priceRange":"$$","makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Diagnostics of all blocks"},"price":"50","priceCurrency":"USD"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Update all blocks"},"price":"250","priceCurrency":"USD"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Programming"},"price":"150","priceCurrency":"USD"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Calibration and adaptation"},"price":"100","priceCurrency":"USD"}]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is it safe to upgrade from a non-official dealer?","acceptedAnswer":{"@type":"Answer","text":"We work through VDS — the same dealer tool and level of access as in the official service center. Only standard versions of the manufacturer's software are installed. Before work, we save the current configurations."}},{"@type":"Question","name":"What cars do you take to work?","acceptedAnswer":{"@type":"Answer","text":"All BYD models and all sub-brands: Denza, Yangwang, Fang Cheng Bao (Leopard). Cars from any market — China, Europe, official import."}},{"@type":"Question","name":"Do you work only in Kyiv?","acceptedAnswer":{"@type":"Answer","text":"We are based in Kyiv, but we work with clients all over Ukraine and from near abroad."}},{"@type":"Question","name":"Is it possible to change the language of the interface and customize the car for Ukraine?","acceptedAnswer":{"@type":"Answer","text":"Yes, within the scope of the programming service: language, regional settings, activation of the necessary functions."}},{"@type":"Question","name":"How long will it run?","acceptedAnswer":{"@type":"Answer","text":"Diagnosis takes about an hour. A complete update of all units is usually 2-4 hours. Most often, everything is done in one visit."}},{"@type":"Question","name":"What does the final price depend on?","acceptedAnswer":{"@type":"Answer","text":"Diagnostics from $50, updating all units from $250, programming from $150, calibration from $100. We fix the exact price after diagnosis - before the start of work."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why am I not getting OTA updates even though my model has an update?","acceptedAnswer":{"@type":"Answer","text":"OTA is the manufacturer’s over-the-air update. Availability depends on the market, equipment and current software. No update on the screen does not necessarily mean every control module is up to date. We’ll make an initial check by VIN and confirm the installed versions with VDS during diagnostics."}},{"@type":"Question","name":"What can change or disappear after a software update?","acceptedAnswer":{"@type":"Answer","text":"An update can change the interface, modes or settings. A previously installed translation or a feature like split screen may no longer work. Tell the technician what you use every day. We’ll discuss any known changes beforehand and check the agreed features afterwards."}},{"@type":"Question","name":"Is it safe to upgrade from a non-official dealer?","acceptedAnswer":{"@type":"Answer","text":"We work through VDS — the same dealer tool and level of access as in the official service center. Only standard versions of the manufacturer's software are installed. Before work, we save the current configurations."}},{"@type":"Question","name":"What cars do you take to work?","acceptedAnswer":{"@type":"Answer","text":"All BYD models and all sub-brands: Denza, Yangwang, Fang Cheng Bao (Leopard). Cars from any market — China, Europe, official import."}},{"@type":"Question","name":"Do you work only in Kyiv?","acceptedAnswer":{"@type":"Answer","text":"We are based in Kyiv, but we work with clients all over Ukraine and from near abroad."}},{"@type":"Question","name":"Is it possible to change the language of the interface and customize the car for Ukraine?","acceptedAnswer":{"@type":"Answer","text":"Yes, within the scope of the programming service: language, regional settings, activation of the necessary functions."}},{"@type":"Question","name":"How long will it run?","acceptedAnswer":{"@type":"Answer","text":"Diagnosis takes about an hour. A complete update of all units is usually 2-4 hours. Most often, everything is done in one visit."}},{"@type":"Question","name":"What does the final price depend on?","acceptedAnswer":{"@type":"Answer","text":"Diagnostics from $50, updating all units from $250, programming from $150, calibration from $100. We fix the exact price after diagnosis - before the start of work."}}]}</script>
 <!--
   ПРОТОТИП EVLine — сторінка «Програмування BYD», версія 2.0
   Форми: збирають дані → копіюють повідомлення в буфер → відкривають Telegram. Бекенд — у submitLead().
@@ -144,13 +144,6 @@
   .digi .imgwrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);display:block}
   .digi .card h3{font-size:17.5px}
   .digi .card p{font-size:14px}
-  /* потери (щільні картки, іконки в стилі SF Symbols) */
-  .loss .grid4{gap:14px}
-  .loss .card{border-top:3px solid var(--red);text-align:center;padding:18px 16px}
-  .loss .card h3{font-size:16px;margin-bottom:4px}
-  .loss .card p{font-size:13.5px}
-  .loss .icon{width:72px;height:72px;border-radius:20px;background:linear-gradient(145deg,#f4f8f6,#e7efe9);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-  .warn{background:var(--red-l);border:1px solid #eccac4;color:var(--red);border-radius:10px;padding:12px 18px;text-align:center;font-size:14.5px;margin-top:16px;font-weight:600}
   /* результати по моделях: цифра — герой картки */
   .res .grid3{gap:14px}
   .res .card{padding:18px 20px;background:linear-gradient(165deg,#f6fbf8,#ecf5ef);border-color:#d6e6dc}
@@ -345,7 +338,7 @@
     </nav>
     <div class="hdr-cta">
       <details class="language-switch"><summary aria-label="Choose language"><svg class="language-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.8 5 4.8 13 0 18-4.8-5-4.8-13 0-18z"/></svg></summary><div class="language-switch__menu"><a href="/byd" lang="uk" hreflang="uk">Українська</a><a href="/ru/byd" lang="ru" hreflang="ru">Русский</a><a href="/en/byd/" lang="en" hreflang="en" aria-current="page">English</a></div></details>
-      <a class="btn" href="#vin-form">Check for updates</a>
+      <a class="btn" href="#vin-form">Check by VIN</a>
     </div>
   </div>
 </header>
@@ -354,32 +347,27 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>BYD programming <em>at the dealership level</em></h1>
-      <p class="sub">We work through VDS — full access to all blocks. We update, adjust and calibrate any BYD and all sub-brands: Denza, Yangwang, Fang Cheng Bao (Leopard).</p>
+      <h1>BYD software updates in Kyiv</h1>
+      <p class="sub">Not receiving updates, or having trouble with charging, climate control or infotainment? We’ll check what’s available for your car by VIN and advise whether to start with diagnostics.</p>
       <div class="chips">
-        <span class="chip">🔓 <b>VDS</b> — dealer access</span>
-        <span class="chip">⚙️ Everyone <b>50–250 blocks</b> auto</span>
-        <span class="chip">🛡️ Backup <b>before work</b></span>
-        <span class="chip">🌍 <b>All of Ukraine</b> and near abroad</span>
-      </div>
-      <div class="mini-steps">
-        <div class="mini-step"><span class="n">1</span><b>Sending VIN</b>free update check</div>
-        <div class="mini-step"><span class="n">2</span><b>List of updates by blocks</b>what is outdated and what will change</div>
-        <div class="mini-step"><span class="n">3</span><b>Registration for work</b>the price is fixed before the start</div>
+        <span class="chip">VDS diagnostics</span>
+        <span class="chip">BYD · Denza · Yangwang · Fang Cheng Bao</span>
       </div>
     </div>
     <form class="leadbox" id="hero-form" data-form-name="Головна форма BYD" onsubmit="return submitLead('hero-form')">
       <span class="free-badge">Free</span>
-      <h3>Find out what updates are available for your car</h3>
-      <p class="small">Send VIN - you will receive a list of available updates by block: what is outdated and what will change after the update</p>
+      <h3>What’s available for your BYD?</h3>
+      <p class="small">Enter the VIN, model and year. If something isn’t working as expected, tell us briefly what’s wrong.</p>
       <label>VIN code</label>
       <input name="vin" placeholder="LGXC74C44N0000000" maxlength="17">
       <label>Model and year</label>
       <input name="model" placeholder="Eg: Song Plus DM-i, 2023">
       <label>Phone</label>
       <input name="contact" placeholder="+380…" required>
-      <button class="btn" type="submit">Check for updates</button>
-      <p class="privacy">Without obligation. We answer within 30 minutes during working hours.</p>
+      <label for="hero-byd-need">What’s the issue? (optional)</label>
+      <input id="hero-byd-need" name="need" placeholder="e.g. no updates are showing up" maxlength="240">
+      <button class="btn" type="submit">Check by VIN</button>
+      <p class="privacy">An initial check, with no booking or obligation.</p>
     </form>
   </div>
 </section>
@@ -397,60 +385,33 @@
 <section>
   <div class="wrap">
     <div class="center"><span class="tag">Why is this?</span>
-      <h2>Updating is a digital maintenance of your car</h2>
-      <p class="lead">You change the oil and filters, but the algorithms that control the battery, suspension and safety remain outdated</p>
+      <h2>What software updates can change</h2>
+      <p class="lead">An update can affect the screen or individual control modules. It depends on the model, equipment and software version.</p>
     </div>
     <!-- Локальні зображення: завантажте їх через assets/download-images.html і покладіть у assets/ -->
     <div class="grid4 digi" style="margin-top:34px">
-      <div class="card"><div class="imgwrap"><img src="/assets/digi-1.png" alt="50-250 electronic units control the car" loading="lazy"></div><h3>50–250 blocks</h3><p>drive your car — but you use only a part of their capabilities</p></div>
-      <div class="card"><div class="imgwrap"><img src="/assets/digi-2.png" alt="Outdated software — system errors" loading="lazy"></div><h3>No updates — old algorithms</h3><p>The car does not receive fixes and performs worse than it could</p></div>
-      <div class="card"><div class="imgwrap"><img src="/assets/digi-3.png" alt="Degradation of systems without updates" loading="lazy"></div><h3>This leads to wear and tear</h3><p>The battery, suspension and systems work suboptimally and lose their resource faster</p></div>
-      <div class="card"><div class="imgwrap"><img src="/assets/digi-4.png" alt="The update improves all car systems" loading="lazy"></div><h3>The update fixes it</h3><p>New algorithms eliminate the shortcomings of previous versions — the car becomes better than when it was purchased</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-1.png" alt="Vehicle control modules" loading="lazy"></div><h3>System controls</h3><p>Separate modules control charging, climate control and infotainment. The version on the screen does not tell you which software each module runs.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-2.png" alt="Software fixes" loading="lazy"></div><h3>Software fixes</h3><p>Some versions fix software faults. A faulty part or wiring needs a repair, not an update.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-3.png" alt="Vehicle software" loading="lazy"></div><h3>Version compatibility</h3><p>Even cars of the same model can have different equipment. We check whether the update is right for your car.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-4.png" alt="Post-update checks" loading="lazy"></div><h3>Post-update checks</h3><p>We agree what to update before starting, then check the functions affected by the update.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════ 3. ЩО ВТРАЧАЄТЕ (біль) ═══════════ -->
-<section class="loss" style="background:var(--bg2);padding:54px 0">
-  <div class="wrap">
-    <div class="center"><span class="tag red">No updates</span>
-      <h2>What are you really missing out on without software updates?</h2>
-      <p class="lead">The car looks serviceable — but it works on outdated algorithms</p>
-    </div>
-    <div class="grid4" style="margin-top:24px">
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="16" width="30" height="16" rx="5" fill="none" stroke="#1c2421" stroke-width="2.6"></rect><rect x="38.5" y="20.5" width="4" height="7" rx="1.8" fill="#1c2421"></rect><rect x="10" y="20" width="7" height="8" rx="1.6" fill="#c0392b"></rect></svg></div>
-        <h3>The battery works worse</h3><p>Old BMS algorithms → loss to <b>10–15%</b> power reserve</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 l-6 3.5 l12 3.5 l-12 3.5 l12 3.5 l-6 3.5" fill="none" stroke="#1c2421" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="24" cy="31" r="6.5" fill="none" stroke="#1c2421" stroke-width="2.6"></circle><circle cx="24" cy="31" r="1.8" fill="#1c2421"></circle><path d="M8 44 q4 -5.5 8 0 t8 0 t8 0 t8 0" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"></path></svg></div>
-        <h3>The suspension does not adapt</h3><p>The system does not take into account the condition of the road → stiffer and less comfortable driving</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 43 L20 5" stroke="#1c2421" stroke-width="2.4" stroke-linecap="round" opacity=".55"></path><path d="M34 43 L28 5" stroke="#1c2421" stroke-width="2.4" stroke-linecap="round" opacity=".55"></path><path d="M24 41 L24 7" stroke="#1c2421" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"></path><rect x="20.5" y="20" width="7.5" height="13" rx="3.2" fill="#c0392b" transform="rotate(12 24 26)"></rect></svg></div>
-        <h3>ADAS works erratically</h3><p>More errors and incorrect operation of driving assistants</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 L38 11 V22 c0 10 -6 16 -14 20 C16 38 10 32 10 22 V11 Z" fill="none" stroke="#1c2421" stroke-width="2.6" stroke-linejoin="round"></path><path d="M24 14 v12" stroke="#c0392b" stroke-width="2.8" stroke-linecap="round"></path><circle cx="24" cy="31" r="1.8" fill="#c0392b"></circle></svg></div>
-        <h3>Security systems are outdated</h3><p>You do not receive critical security patches from the manufacturer</p></div>
-    </div>
-    <div class="warn">⚠️ According to our diagnostic statistics, up to 90% of cars in Ukraine are driven without actual updates</div>
-  </div>
-</section>
 
 <!-- ═══════════ 4. РЕЗУЛЬТАТИ ПО МОДЕЛЯХ ═══════════ -->
-<section class="res" style="padding:54px 0">
+<section class="res" style="background:var(--bg2);padding:54px 0">
   <div class="wrap">
-    <div class="center"><span class="tag">What does it give?</span>
-      <h2>Real results after updating blocks</h2>
-      <p class="lead">This is not theory - examples of improvements for specific models</p>
+    <div class="center">
+      <h2>What might change after an update</h2>
+      <p class="lead">Examples from a VDS2100 review. The same results are not guaranteed for every car.</p>
     </div>
     <div class="grid3" style="margin-top:26px">
-      <div class="card"><div class="model">Song Plus DM-i / Song L · 2023–2024</div><div class="stat">+5–10%</div><div class="stat-l">power reserve <span>· BMS update</span></div><ul><li>more precisely balancing elements</li><li>correct calculation of power reserve</li><li>stable operation in the cold</li></ul></div>
-      <div class="card"><div class="model">Han EV / Tang EV AWD</div><div class="stat">+20–30%</div><div class="stat-l">smoothness of movement <span>· drive and recovery</span></div><ul><li>removed jerks</li><li>smoother acceleration</li><li>better traction control</li></ul></div>
-      <div class="card"><div class="model">Song / Seal / Han</div><div class="stat">−5–8%</div><div class="stat-l">energy consumption <span>· climate system</span></div><ul><li>adaptive climate work</li><li>less load</li><li>stable temperature</li></ul></div>
-      <div class="card"><div class="model">Han / Tang / Seal</div><div class="stat">+30–50%</div><div class="stat-l">reaction rate <span>· lighting and auto light</span></div><ul><li>reacts faster to oncoming cars</li><li>correct switching</li><li>fewer mistakes</li></ul></div>
-      <div class="card"><div class="model">All models with ADAS</div><div class="stat">−20–40%</div><div class="stat-l">errors of assistants <span>· security and ADAS</span></div><ul><li>more stable lane keeping</li><li>more accurate recognition</li><li>fewer crashes</li></ul></div>
-      <div class="card"><div class="model">Han / Seal</div><div class="stat">+30–50%</div><div class="stat-l">speed of work <span>· multimedia</span></div><ul><li>faster interface</li><li>better sound</li><li>stable connection</li></ul></div>
+      <article class="card"><p class="model">BYD Tang / Seal</p><h3>Charging and climate control</h3><p>The reviewer noted changes to charging and climate control on early Tang models, and faster charging on the Seal.</p></article>
+      <article class="card"><p class="model">Denza N9</p><h3>New uses for existing hardware</h3><p>On the Denza N9, the reviewer describes hands-free tailgate opening: the projector was already fitted, and an update added the feature.</p></article>
+      <article class="card"><p class="model">Fang Cheng Bao Leopard 8</p><h3>Suspension behaviour</h3><p>The reviewer reports that an early Leopard 8 felt more settled when changing lanes after an update. The effect varies with the car’s condition and software version.</p></article>
     </div>
-    <p class="src-note">The data is from the manufacturer's release notes and feedback from owners after the update. ⚠️ In China, these updates are already working - in Ukraine, cars continue to run on outdated software.</p>
+    <p class="src-note">Source: <a href="https://youtu.be/p2c6RsAryH0?t=265" target="_blank" rel="noopener noreferrer">BYD update review using VDS2100</a></p>
   </div>
 </section>
 
@@ -462,7 +423,7 @@
       <p class="lead">Dealer level operation via VDS — access to all vehicle units</p>
     </div>
     <div class="grid4" style="margin-top:44px">
-      <div class="price-card" onclick="orderService('Діагностика всіх блоків (50$)')"><span class="ico">🔍</span><h3>Diagnostics of all blocks</h3><div class="pr">50$</div><p>Full analysis of all systems, including those inaccessible to conventional scanners</p><ul><li>100% electronic units</li><li>hidden errors</li><li>the real condition of the car</li></ul></div>
+      <div class="price-card" onclick="orderService('Діагностика всіх блоків (50$)')"><span class="ico">🔍</span><h3>Diagnostics of all blocks</h3><div class="pr">50$</div><p>Full analysis of all systems, including those inaccessible to conventional scanners</p><ul><li>control module checks</li><li>hidden errors</li><li>the real condition of the car</li></ul></div>
       <div class="price-card featured" onclick="orderService('Оновлення всіх блоків (від 250$)')"><span class="pop">The most popular</span><span class="ico">⚡</span><h3>Update all blocks</h3><div class="pr">From $250</div><p>Full update of all systems to the latest versions of the manufacturer</p><ul><li>new algorithms</li><li>correction of factory errors</li><li>synchronization of systems</li></ul></div>
       <div class="price-card" onclick="orderService('Програмування (від 150$)')"><span class="ico">⚙️</span><h3>Programming</h3><div class="pr">From $150</div><p>We adjust the car for you, not for the "average user"</p><ul><li>block configuration</li><li>activation of functions</li><li>optimization of systems</li></ul></div>
       <div class="price-card" onclick="orderService('Калібрування та адаптація (від 100$)')"><span class="ico">🧠</span><h3>Calibration and adaptation</h3><div class="pr">From $100</div><p>Perfectly synchronized operation of all systems after interventions</p><ul><li>adaptation after update</li><li>elimination of block conflicts</li><li>stable operation without failures</li></ul></div>
@@ -470,7 +431,7 @@
     <p class="btn-note" style="text-align:center;margin-top:14px">👆 Click on the service - Telegram will open with a ready request</p>
     <div class="center" style="margin-top:20px">
       <a class="btn" href="#vin-form">Sign up for updates</a>
-      <p class="btn-note">🔥 After the work, the car becomes more smooth, efficient and stable - like after an update at the dealership</p>
+      <p class="btn-note">After diagnosis, we’ll agree on the work and price before starting.</p>
     </div>
   </div>
 </section>
@@ -482,8 +443,8 @@
       <h2>How does the update work?</h2>
     </div>
     <div class="tl">
-      <div class="tl-step"><div class="num">1</div><span class="days">free</span><h4>Sending VIN</h4><p>We check which updates are available specifically for your car</p></div>
-      <div class="tl-step"><div class="num">2</div><span class="days">~1 hour</span><h4>Recording and diagnosis</h4><p>A full report on all blocks — you can see the real condition of the car</p></div>
+      <div class="tl-step"><div class="num">1</div><span class="days">free</span><h4>Sending VIN</h4><p>We make an initial check for updates available for your car</p></div>
+      <div class="tl-step"><div class="num">2</div><span class="days">~1 hour</span><h4>Recording and diagnosis</h4><p>We use VDS to check the installed software and module faults</p></div>
       <div class="tl-step"><div class="num">3</div><span class="days">before the start of work</span><h4>We approve the works</h4><p>We fix the list and price. None were "discovered" after the fact</p></div>
       <div class="tl-step"><div class="num">4</div><span class="days">2–4 hours</span><h4>Update and check</h4><p>Backup → update → calibration → test all systems</p></div>
     </div>
@@ -614,6 +575,8 @@
       <h2>What is asked before recording</h2>
     </div>
     <div style="margin-top:30px">
+      <details><summary>Why am I not getting OTA updates even though my model has an update?</summary><div class="a">OTA is the manufacturer’s over-the-air update. Availability depends on the market, equipment and current software. No update on the screen does not necessarily mean every control module is up to date. We’ll make an initial check by VIN and confirm the installed versions with VDS during diagnostics.</div></details>
+      <details><summary>What can change or disappear after a software update?</summary><div class="a">An update can change the interface, modes or settings. A previously installed translation or a feature like split screen may no longer work. Tell the technician what you use every day. We’ll discuss any known changes beforehand and check the agreed features afterwards.</div></details>
       <details><summary>Is it safe to upgrade from a non-official dealer?</summary><div class="a">We work through VDS, the same dealer tool and level of access as in an official service center. Only standard versions of the manufacturer's software are installed. Before work, we save the current configurations.</div></details>
       <details><summary>What cars do you take to work?</summary><div class="a">All BYD models and all sub-brands: Denza, Yangwang, Fang Cheng Bao (Leopard). Cars from any market — China, Europe, official import.</div></details>
       <details><summary>Do you work only in Kyiv?</summary><div class="a">We are based in Kyiv, but we work with clients all over Ukraine and from near abroad. Write where you are from - the manager will suggest a convenient format for your city.</div></details>
@@ -648,8 +611,8 @@
     <div class="grid2">
       <div>
         <span class="tag">The last step</span>
-        <h2>Your BYD can already perform better</h2>
-        <p class="lead">In the car, there are already updates that improve the operation of the systems - they are simply not installed. Send the VIN - we will check for free which ones are available for your car.</p>
+        <h2>Are there updates for your BYD?</h2>
+        <p class="lead">Send your VIN for a free initial check. During diagnostics, we verify installed versions, fault codes and the condition of the modules.</p>
         <div class="contact-list" style="margin-top:22px">
           📞 <a href="tel:+380630630304">+38 (063) 063-03-04</a><br>
           ✈️ <a href="https://t.me/evline_tech" target="_blank">Chat with an adviser on Telegram</a><br>
