@@ -92,6 +92,8 @@
   .hero h1 em{color:#7fd6a4;font-style:normal;border-bottom:4px solid var(--green)}
   .hero .sub{font-size:17px;color:#b9c4be;margin-bottom:18px;max-width:560px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .hero-photo{margin:22px 0 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.35);aspect-ratio:1069/632;max-width:600px}
+  .hero-photo img{width:100%;height:100%;display:block;object-fit:cover}
   .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:13.5px;color:#dfe7e3}
   .chip b{color:#7fd6a4}
   .mini-steps{display:flex;gap:14px;margin-top:26px}
@@ -250,6 +252,7 @@
   .gbar .cols{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:stretch}
   .gbar .photo{min-height:220px;overflow:hidden;border:1px solid #cde7d8;border-radius:12px;background:#f7fbf8;box-shadow:0 14px 34px rgba(20,60,40,.1)}
   .gbar .photo img{width:100%;height:100%;min-height:220px;display:block;object-fit:cover}
+  .gbar .photo img[src*="byd-blocks"]{object-fit:contain;padding:12px;background:#fff}
   .gbar .items{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .gbar .ck{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 6px 16px rgba(63,166,106,.3)}
   .gbar b{display:block;font-size:15px;margin-bottom:4px}
@@ -290,6 +293,7 @@
   @media(max-width:900px){
     .hero .wrap{grid-template-columns:1fr}
     .hero h1{font-size:32px}
+    .hero-photo{display:none}
     .grid2,.grid3,.grid4{grid-template-columns:1fr}
     .tl{grid-template-columns:1fr 1fr}
     .gbar .cols{grid-template-columns:1fr}
@@ -351,11 +355,12 @@
   <div class="wrap">
     <div>
       <h1>BYD software updates in Kyiv</h1>
-      <p class="sub">Not receiving updates, or having trouble with charging, climate control or infotainment? We’ll check what’s available for your car by VIN and advise whether to start with diagnostics.</p>
+      <p class="sub">No updates coming through, or something not working right? We’ll check by VIN what’s available for your car.</p>
       <div class="chips">
         <span class="chip">VDS diagnostics</span>
         <span class="chip">BYD · Denza · Yangwang · Fang Cheng Bao</span>
       </div>
+      <figure class="hero-photo"><img src="/assets/responsive/byd-hero-vds-720.webp" srcset="/assets/responsive/byd-hero-vds-480.webp 480w, /assets/responsive/byd-hero-vds-720.webp 720w, /assets/responsive/byd-hero-vds-960.webp 960w" sizes="(max-width:900px) 0px, 600px" width="1069" height="632" alt="The craftsman connects the laptop to the electric car for BYD programming and diagnostics" decoding="async"></figure>
     </div>
     <form class="leadbox" id="hero-form" data-form-name="Головна форма BYD" onsubmit="return submitLead('hero-form')">
       <span class="free-badge">Free</span>
@@ -486,7 +491,7 @@
       <h3>Why is it safe?</h3>
       <p class="sub">The same tool and the same process as an authorized dealer - only with a human attitude</p>
       <div class="cols">
-        <div class="photo"><img src="/assets/vds-photo.jpg?v=2" alt="The craftsman connects the laptop to the electric car for BYD programming and diagnostics" loading="lazy"></div>
+        <div class="photo"><img src="/assets/responsive/byd-blocks-600.webp" width="600" height="600" alt="Vehicle control modules" loading="lazy"></div>
         <div class="items">
           <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></span><b>Backup before works</b><p>We save the configurations before the intervention</p></div>
           <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.6"></rect><path d="M2 19.5h20"></path></svg></span><b>VDS dealer tool</b><p>The same access as in the official service</p></div>
