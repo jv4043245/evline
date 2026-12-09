@@ -146,6 +146,9 @@
   .digi .card p{font-size:14px}
   /* результати по моделях: цифра — герой картки */
   .res .grid3{gap:14px}
+  .ota-vds{border-top:1px solid var(--line)}
+  .ota-vds .card,.pre-check .card{padding:22px 20px}
+  .ota-vds .card h3,.pre-check .card h3{font-size:17.5px}
   .res .card{padding:18px 20px;background:linear-gradient(165deg,#f6fbf8,#ecf5ef);border-color:#d6e6dc}
   .res .model{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .res .stat{font-size:31px;font-weight:800;letter-spacing:-1px;color:var(--green-d);line-height:1}
@@ -399,6 +402,22 @@
 </section>
 
 
+<!-- ═══════════ 3. OTA ЧИ VDS ═══════════ -->
+<section class="ota-vds">
+  <div class="wrap">
+    <div class="center"><span class="tag">OTA or VDS</span>
+      <h2>Why your BYD may still be on old software</h2>
+      <p class="lead">Chinese carmakers keep refining their models after launch. In China, updates arrive automatically; in Ukraine, some of them never reach the car.</p>
+    </div>
+    <div class="grid4" style="margin-top:30px">
+      <div class="card"><h3>Missed updates</h3><p>A 2022–2023 car may have missed many factory updates. The manufacturer’s servers don’t always deliver them to cars outside China.</p></div>
+      <div class="card"><h3>ADAS after OTA</h3><p>The driver-assistance package can be several gigabytes. On an unstable connection, the module is sometimes skipped without warning. We install it separately with VDS.</p></div>
+      <div class="card"><h3>VDS sees more</h3><p>The dealer database is updated more often than OTA. Even after the latest OTA, VDS may find modules with newer versions.</p></div>
+      <div class="card"><h3>Step by step, for your VIN</h3><p>We bring old software up gradually, not straight to the latest version. We use software for your exact model, not a “one file for several models” download from a chat group.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════ 4. РЕЗУЛЬТАТИ ПО МОДЕЛЯХ ═══════════ -->
 <section class="res" style="background:var(--bg2);padding:54px 0">
   <div class="wrap">
@@ -412,6 +431,21 @@
       <article class="card"><p class="model">Fang Cheng Bao Leopard 8</p><h3>Suspension behaviour</h3><p>The reviewer reports that an early Leopard 8 felt more settled when changing lanes after an update. The effect varies with the car’s condition and software version.</p></article>
     </div>
     <p class="src-note">Source: <a href="https://youtu.be/p2c6RsAryH0?t=265" target="_blank" rel="noopener noreferrer">BYD update review using VDS2100</a></p>
+  </div>
+</section>
+
+<!-- ═══════════ 4а. ПЕРЕД ПРОШИВКОЮ ═══════════ -->
+<section class="pre-check">
+  <div class="wrap">
+    <div class="center"><span class="tag">Before the update</span>
+      <h2>What we check before updating</h2>
+      <p class="lead">BYD control modules depend on each other. So we start with diagnostics and a few questions, and only then update.</p>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="card"><h3>🔍 Faults and module condition</h3><p>Only a healthy car should be updated. Active faults, disabled modules or broken parking sensors can make an update fail, so we start with diagnostics.</p></div>
+      <div class="card"><h3>🔌 Aftermarket equipment</h3><p>An alarm, GPS tracker, tow bar or extra lights wired into the car’s harness can lock a module during an update. Always tell us what has been fitted.</p></div>
+      <div class="card"><h3>🧩 Replaced modules</h3><p>A module bought separately may run different software and not work well with the rest of the car. We align the versions, and we can bring the module you need from China.</p></div>
+    </div>
   </div>
 </section>
 
