@@ -159,6 +159,9 @@
   .digi .card p{font-size:14px}
   /* результати по моделях: цифра — герой картки */
   .res .grid3{gap:14px}
+  .ota-vds{border-top:1px solid var(--line)}
+  .ota-vds .card,.pre-check .card{padding:22px 20px}
+  .ota-vds .card h3,.pre-check .card h3{font-size:17.5px}
   .res .card{padding:18px 20px;background:linear-gradient(165deg,#f6fbf8,#ecf5ef);border-color:#d6e6dc}
   .res .model{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
   .res .stat{font-size:31px;font-weight:800;letter-spacing:-1px;color:var(--green-d);line-height:1}
@@ -414,6 +417,22 @@
 </section>
 
 
+<!-- ═══════════ 3. OTA ЧИ VDS ═══════════ -->
+<section class="ota-vds">
+  <div class="wrap">
+    <div class="center"><span class="tag">OTA чи VDS</span>
+      <h2>Чому BYD може залишатися на старій версії</h2>
+      <p class="lead">Китайські виробники доопрацьовують моделі вже після старту продажів. У Китаї оновлення приходять самі, а в Україні частина з них не доходить.</p>
+    </div>
+    <div class="grid4" style="margin-top:30px">
+      <div class="card"><h3>Пропущені оновлення</h3><p>Авто 2022–2023 року могло пропустити багато заводських оновлень. Сервери виробника не завжди віддають їх машинам за межами Китаю.</p></div>
+      <div class="card"><h3>ADAS після OTA</h3><p>Пакет для асистентів водіння може важити кілька гігабайт. Якщо зв’язок нестабільний, блок інколи пропускається без попередження. Через VDS його встановлюємо окремо.</p></div>
+      <div class="card"><h3>VDS бачить більше</h3><p>Дилерська база оновлюється частіше, ніж OTA. Навіть після останнього OTA VDS може знайти блоки з новішими версіями.</p></div>
+      <div class="card"><h3>Поетапно і під ваш VIN</h3><p>Старе ПЗ піднімаємо поступово, а не одразу до останньої версії. Беремо прошивки саме під вашу модель, а не «одну на кілька моделей» з чатів.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ═══════════ 4. РЕЗУЛЬТАТИ ПО МОДЕЛЯХ ═══════════ -->
 <section class="res" style="background:var(--bg2);padding:54px 0">
   <div class="wrap">
@@ -427,6 +446,21 @@
       <article class="card"><p class="model">Fang Cheng Bao Leopard 8</p><h3>Робота підвіски</h3><p>За словами автора, після оновлення ранній Leopard 8 став стійкішим під час перестроювання. Ефект залежить від стану авто та версії ПЗ.</p></article>
     </div>
     <p class="src-note">Джерело: <a href="https://youtu.be/p2c6RsAryH0?t=265" target="_blank" rel="noopener noreferrer">огляд оновлень BYD через VDS2100</a></p>
+  </div>
+</section>
+
+<!-- ═══════════ 4а. ПЕРЕД ПРОШИВКОЮ ═══════════ -->
+<section class="pre-check">
+  <div class="wrap">
+    <div class="center"><span class="tag">Перед прошивкою</span>
+      <h2>Що перевіряємо до оновлення</h2>
+      <p class="lead">Блоки в BYD пов’язані між собою. Тому спочатку діагностика і кілька запитань, а вже потім прошивка.</p>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="card"><h3>🔍 Помилки та стан блоків</h3><p>Оновлювати варто справне авто. Активні помилки, вимкнені блоки чи несправні парктроніки можуть зірвати оновлення — тому починаємо з діагностики.</p></div>
+      <div class="card"><h3>🔌 Додаткове обладнання</h3><p>Сигналізація, GPS-трекер, фаркоп чи додаткове світло, підключені до штатної проводки, можуть заблокувати блок під час прошивки. Обов’язково скажіть, що встановлено в авто.</p></div>
+      <div class="card"><h3>🧩 Замінені блоки</h3><p>Блок, куплений окремо, може мати іншу версію ПЗ і погано працювати з рештою авто. Узгоджуємо версії, а потрібний блок можемо привезти з Китаю.</p></div>
+    </div>
   </div>
 </section>
 

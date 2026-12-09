@@ -21,6 +21,12 @@ for (const [file, route, title, cta, firmware] of languages) {
       assert.equal(hero.querySelector("[name=need]").required, false);
       assert.equal(document.querySelectorAll(".res article").length, 3);
       assert.ok(document.querySelector('.res a[href^="https://youtu.be/p2c6RsAryH0"]'));
+      assert.equal(document.querySelectorAll(".ota-vds .card").length, 4);
+      assert.equal(document.querySelectorAll(".pre-check .card").length, 3);
+      assert.ok(document.querySelector(".ota-vds").compareDocumentPosition(document.querySelector(".res")) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
+      const added = document.querySelector(".ota-vds").textContent + document.querySelector(".pre-check").textContent;
+      if (route === "/ru/byd") assert.doesNotMatch(added, /[ІіЇїЄєҐґ]/u);
+      if (route === "/en/byd/") assert.doesNotMatch(added, /[\u0400-\u04FF]/u);
       const faq = [...document.querySelectorAll('script[type="application/ld+json"]')].map(node => JSON.parse(node.textContent))
         .find(schema => schema["@type"] === "FAQPage");
       const questions = faq.mainEntity.filter(item => /OTA/.test(item.name) || firmware.test(item.name));
