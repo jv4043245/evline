@@ -233,8 +233,13 @@ function updatedSitemap() {
     if (route.startsWith("/en/")) return "";
     if (!entry?.indexable) return block;
     const updated = block.replace(/\n    <xhtml:link[^>]+>/g, "").replace(/<\/loc>/, `</loc>\n${alternatesXml(entry)}`);
-    if (route === entry.uk) newRecords.push(updated.replace(`<loc>${origin + route}</loc>`, `<loc>${origin + entry.en}</loc>`)
-      .replace(/<lastmod>[^<]+<\/lastmod>/, "<lastmod>2026-12-07</lastmod>"));
+    if (route === entry.uk) {
+      const existing = byRoute.get(entry.en)?.block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+      const source = updated.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+      const lastmod = [existing, source].filter(Boolean).sort().at(-1);
+      newRecords.push(updated.replace(`<loc>${origin + route}</loc>`, `<loc>${origin + entry.en}</loc>`)
+        .replace(/<lastmod>[^<]+<\/lastmod>/, `<lastmod>${lastmod}</lastmod>`));
+    }
     return updated;
   });
   return xml.replace("</urlset>", newRecords.map(block => "  " + block.trimStart()).join("\n") + "\n</urlset>");

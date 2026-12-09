@@ -34,6 +34,8 @@
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ru-UA","mainEntity":[
+{"@type":"Question","name":"Почему не приходит OTA, хотя для моей модели есть обновление?","acceptedAnswer":{"@type":"Answer","text":"OTA — штатное обновление через интернет. Его наличие зависит от рынка, комплектации и текущей версии ПО. Если авто не предлагает обновление, это не значит, что для всех его блоков нет новых версий. По VIN сделаем предварительную проверку, а установленные версии уточним через VDS при диагностике."}},
+{"@type":"Question","name":"Что может измениться или пропасть после прошивки?","acceptedAnswer":{"@type":"Answer","text":"После обновления могут измениться интерфейс, режимы или настройки. Иногда пропадает установленный перевод или функция вроде разделённого экрана. Скажите мастеру, чем пользуетесь каждый день: до работ обсудим известные изменения, а после проверим согласованные функции."}},
 {"@type":"Question","name":"Безопасно ли обновляться не у официального дилера?","acceptedAnswer":{"@type":"Answer","text":"Мы работаем через VDS — тот же дилерский инструмент и уровень доступа, что в официальном сервисном центре. Устанавливаются только штатные версии ПО производителя. Перед работами сохраняем текущие конфигурации."}},
 {"@type":"Question","name":"Какие авто вы берете в работу?","acceptedAnswer":{"@type":"Answer","text":"Все модели BYD и все суббренды: Denza, Yangwang, Fang Cheng Bao (Leopard). Авто с любого рынка — Китай, Европа, официальный импорт."}},
 {"@type":"Question","name":"Вы работаете только в Киеве?","acceptedAnswer":{"@type":"Answer","text":"Мы базируемся в Киеве, но работаем с клиентами по всей Украине и ближнему зарубежью."}},
@@ -155,13 +157,6 @@
   .digi .imgwrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);display:block}
   .digi .card h3{font-size:17.5px}
   .digi .card p{font-size:14px}
-  /* потери (щільні картки, іконки в стилі SF Symbols) */
-  .loss .grid4{gap:14px}
-  .loss .card{border-top:3px solid var(--red);text-align:center;padding:18px 16px}
-  .loss .card h3{font-size:16px;margin-bottom:4px}
-  .loss .card p{font-size:13.5px}
-  .loss .icon{width:72px;height:72px;border-radius:20px;background:linear-gradient(145deg,#f4f8f6,#e7efe9);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-  .warn{background:var(--red-l);border:1px solid #eccac4;color:var(--red);border-radius:10px;padding:12px 18px;text-align:center;font-size:14.5px;margin-top:16px;font-weight:600}
   /* результаты по моделях: цифра — герой картки */
   .res .grid3{gap:14px}
   .res .card{padding:18px 20px;background:linear-gradient(165deg,#f6fbf8,#ecf5ef);border-color:#d6e6dc}
@@ -358,7 +353,7 @@
           <a href="/ru/byd" lang="ru" aria-current="true">Русский</a>
         <a href="/en/byd/" lang="en" hreflang="en">English</a></div>
       </details>
-      <a class="btn" href="#vin-form">Проверить обновления</a>
+      <a class="btn" href="#vin-form">Проверить по VIN</a>
     </div>
   </div>
 </header>
@@ -367,32 +362,27 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <h1>Программирование BYD <em>на уровне дилерского центра</em></h1>
-      <p class="sub">Работаем через VDS — полный доступ ко всем блокам. Обновляем, настраиваем и калибруем любой BYD и все суббренды: Denza, Yangwang, Fang Cheng Bao (Leopard).</p>
+      <h1>Обновление ПО BYD в Киеве</h1>
+      <p class="sub">Не приходит обновление или есть вопросы к зарядке, климату или мультимедиа? Проверим по VIN, есть ли обновления для вашего авто и стоит ли начать с диагностики.</p>
       <div class="chips">
-        <span class="chip">🔓 <b>VDS</b> — дилерский доступ</span>
-        <span class="chip">⚙️ Все <b>50–250 блоков</b> авто</span>
-        <span class="chip">🛡️ Бэкап <b>перед работами</b></span>
-        <span class="chip">🌍 <b>Вся Украина</b> и ближнее зарубежье</span>
-      </div>
-      <div class="mini-steps">
-        <div class="mini-step"><span class="n">1</span><b>Отправляете VIN</b>бесплатная проверка обновлений</div>
-        <div class="mini-step"><span class="n">2</span><b>Список обновлений по блокам</b>что устарело и что изменится</div>
-        <div class="mini-step"><span class="n">3</span><b>Запись на работы</b>цена зафиксирована до начала</div>
+        <span class="chip">Диагностика через VDS</span>
+        <span class="chip">BYD · Denza · Yangwang · Fang Cheng Bao</span>
       </div>
     </div>
     <form class="leadbox" id="hero-form" data-form-name="Главная форма BYD" onsubmit="return submitLead('hero-form')">
       <span class="free-badge">Бесплатно</span>
-      <h3>Узнайте, какие обновления доступны для вашего авто</h3>
-      <p class="small">Отправьте VIN — получите список доступных обновлений по блокам: что устарело и что изменится после обновления</p>
+      <h3>Что доступно для вашего BYD?</h3>
+      <p class="small">Укажите VIN, модель и год. Если что-то работает не так, коротко опишите проблему.</p>
       <label>VIN-код</label>
       <input name="vin" placeholder="LGXC74C44N0000000" maxlength="17">
       <label>Модель и год</label>
       <input name="model" placeholder="Напр.: Song Plus DM-i, 2023">
       <label>Телефон</label>
       <input name="contact" placeholder="+380…" required>
-      <button class="btn" type="submit">Проверить обновления</button>
-      <p class="privacy">Без обязательств. Отвечаем в рабочее время до 30 минут.</p>
+      <label for="hero-byd-need">Что беспокоит? (необязательно)</label>
+      <input id="hero-byd-need" name="need" placeholder="Напр.: не приходит обновление" maxlength="240">
+      <button class="btn" type="submit">Проверить по VIN</button>
+      <p class="privacy">Предварительная проверка без записи и обязательств.</p>
     </form>
   </div>
 </section>
@@ -410,60 +400,33 @@
 <section>
   <div class="wrap">
     <div class="center"><span class="tag">Зачем это</span>
-      <h2>Обновление — это цифровое ТО вашего авто</h2>
-      <p class="lead">Вы меняете масло и фильтры, но алгоритмы, которые управляют батареей, подвеской и безопасностью, остаются устаревшими</p>
+      <h2>Что обновляется в автомобиле</h2>
+      <p class="lead">Обновление может касаться как экрана, так и отдельных электронных блоков. Всё зависит от модели, комплектации и версии ПО.</p>
     </div>
     <!-- Локальні зображення: завантажте їх через assets/download-images.html і покладіть у assets/ -->
     <div class="grid4 digi" style="margin-top:34px">
-      <div class="card"><div class="imgwrap"><img src="../assets/digi-1.png" alt="50–250 электронных блоков управляют автомобилем" loading="lazy"></div><h3>50–250 блоков</h3><p>управляют вашим авто — но вы используете только часть их возможностей</p></div>
-      <div class="card"><div class="imgwrap"><img src="../assets/digi-2.png" alt="Устаревшее ПО — ошибки систем" loading="lazy"></div><h3>Без обновлений — старые алгоритмы</h3><p>Авто не получает исправлений и работает хуже, чем может</p></div>
-      <div class="card"><div class="imgwrap"><img src="../assets/digi-3.png" alt="Деградация систем без обновлений" loading="lazy"></div><h3>Это приводит к износу</h3><p>Батарея, подвеска и системы работают неоптимально и быстрее теряют ресурс</p></div>
-      <div class="card"><div class="imgwrap"><img src="../assets/digi-4.png" alt="Обновление улучшает все системы авто" loading="lazy"></div><h3>Обновление исправляет</h3><p>Новые алгоритмы устраняют недостатки предыдущих версий — авто становится лучше, чем при покупке</p></div>
+      <div class="card"><div class="imgwrap"><img src="../assets/digi-1.png" alt="Электронные блоки автомобиля" loading="lazy"></div><h3>Управление системами</h3><p>За зарядку, климат и мультимедиа отвечают разные блоки. Версия на экране не показывает их все.</p></div>
+      <div class="card"><div class="imgwrap"><img src="../assets/digi-2.png" alt="Исправления ПО" loading="lazy"></div><h3>Исправления ПО</h3><p>Некоторые версии устраняют программные сбои. Если причина в детали или проводке, нужен ремонт, а не прошивка.</p></div>
+      <div class="card"><div class="imgwrap"><img src="../assets/digi-3.png" alt="Программное обеспечение автомобиля" loading="lazy"></div><h3>Совместимость версий</h3><p>Даже у машин одной модели может быть разное оснащение. Проверяем, подходит ли обновление именно вашему авто.</p></div>
+      <div class="card"><div class="imgwrap"><img src="../assets/digi-4.png" alt="Проверка после обновления" loading="lazy"></div><h3>Проверка после обновления</h3><p>До работ согласовываем, что обновляем. После проверяем функции, которых коснулось обновление.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════ 3. ЩО ВТРАЧАЄТЕ (біль) ═══════════ -->
-<section class="loss" style="background:var(--bg2);padding:54px 0">
-  <div class="wrap">
-    <div class="center"><span class="tag red">Без обновлений</span>
-      <h2>Что вы реально теряете без обновлений ПО</h2>
-      <p class="lead">Авто выглядит исправным — но работает на устаревших алгоритмах</p>
-    </div>
-    <div class="grid4" style="margin-top:24px">
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="16" width="30" height="16" rx="5" fill="none" stroke="#1c2421" stroke-width="2.6"/><rect x="38.5" y="20.5" width="4" height="7" rx="1.8" fill="#1c2421"/><rect x="10" y="20" width="7" height="8" rx="1.6" fill="#c0392b"/></svg></div>
-        <h3>Батарея работает хуже</h3><p>Старые алгоритмы BMS → потеря до <b>10–15%</b> запаса хода</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 l-6 3.5 l12 3.5 l-12 3.5 l12 3.5 l-6 3.5" fill="none" stroke="#1c2421" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="31" r="6.5" fill="none" stroke="#1c2421" stroke-width="2.6"/><circle cx="24" cy="31" r="1.8" fill="#1c2421"/><path d="M8 44 q4 -5.5 8 0 t8 0 t8 0 t8 0" fill="none" stroke="#c0392b" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-        <h3>Подвеска не адаптируется</h3><p>Система не учитывает состояние дороги → более жесткая и менее комфортная езда</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 43 L20 5" stroke="#1c2421" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M34 43 L28 5" stroke="#1c2421" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M24 41 L24 7" stroke="#1c2421" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/><rect x="20.5" y="20" width="7.5" height="13" rx="3.2" fill="#c0392b" transform="rotate(12 24 26)"/></svg></div>
-        <h3>ADAS работает нестабильно</h3><p>Больше ошибок и некорректная работа ассистентов вождения</p></div>
-      <div class="card">
-        <div class="icon"><svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 L38 11 V22 c0 10 -6 16 -14 20 C16 38 10 32 10 22 V11 Z" fill="none" stroke="#1c2421" stroke-width="2.6" stroke-linejoin="round"/><path d="M24 14 v12" stroke="#c0392b" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="31" r="1.8" fill="#c0392b"/></svg></div>
-        <h3>Системы безопасности устарели</h3><p>Вы не получаете критические исправления безопасности от производителя</p></div>
-    </div>
-    <div class="warn">⚠️ По нашей статистике диагностик, до 90% авто в Украине ездят без актуальных обновлений</div>
-  </div>
-</section>
 
 <!-- ═══════════ 4. РЕЗУЛЬТАТИ ПО МОДЕЛЯХ ═══════════ -->
-<section class="res" style="padding:54px 0">
+<section class="res" style="background:var(--bg2);padding:54px 0">
   <div class="wrap">
-    <div class="center"><span class="tag">Что это дает</span>
-      <h2>Реальные результаты после обновления блоков</h2>
-      <p class="lead">Это не теория — примеры улучшений для конкретных моделей</p>
+    <div class="center">
+      <h2>Что может измениться после обновления</h2>
+      <p class="lead">Примеры по конкретным моделям из обзора VDS2100. Такой же результат не гарантирован для каждого автомобиля.</p>
     </div>
     <div class="grid3" style="margin-top:26px">
-      <div class="card"><div class="model">Song Plus DM-i / Song L · 2023–2024</div><div class="stat">+5–10%</div><div class="stat-l">запаса хода <span>· обновление BMS</span></div><ul><li>точнее балансировка элементов</li><li>корректный расчет запаса хода</li><li>стабильная работа в холод</li></ul></div>
-      <div class="card"><div class="model">Han EV / Tang EV AWD</div><div class="stat">+20–30%</div><div class="stat-l">плавности движения <span>· привод и рекуперация</span></div><ul><li>убраны рывки</li><li>более плавный разгон</li><li>лучший контроль тяги</li></ul></div>
-      <div class="card"><div class="model">Song / Seal / Han</div><div class="stat">−5–8%</div><div class="stat-l">расхода энергии <span>· климат-система</span></div><ul><li>адаптивная работа климата</li><li>меньше нагрузка</li><li>стабильная температура</li></ul></div>
-      <div class="card"><div class="model">Han / Tang / Seal</div><div class="stat">+30–50%</div><div class="stat-l">скорость реакции <span>· оптика и авто-свет</span></div><ul><li>быстрее реагирует на встречные авто</li><li>корректное переключение</li><li>меньше ошибок</li></ul></div>
-      <div class="card"><div class="model">Все модели с ADAS</div><div class="stat">−20–40%</div><div class="stat-l">ошибок ассистентов <span>· безопасность и ADAS</span></div><ul><li>стабильнее удержание полосы</li><li>точнее распознавание</li><li>меньше сбоев</li></ul></div>
-      <div class="card"><div class="model">Han / Seal</div><div class="stat">+30–50%</div><div class="stat-l">скорость работы <span>· мультимедиа</span></div><ul><li>более быстрый интерфейс</li><li>лучший звук</li><li>стабильная связь</li></ul></div>
+      <article class="card"><p class="model">BYD Tang / Seal</p><h3>Зарядка и климат</h3><p>Автор отметил изменения в зарядке и климат-контроле на ранних Tang, а на Seal — более быструю зарядку.</p></article>
+      <article class="card"><p class="model">Denza N9</p><h3>Функции, для которых уже есть оборудование</h3><p>На Denza N9 автор приводит пример бесконтактного открытия багажника: проектор уже стоял, а функция появилась после обновления.</p></article>
+      <article class="card"><p class="model">Fang Cheng Bao Leopard 8</p><h3>Работа подвески</h3><p>По словам автора, после обновления ранний Leopard 8 стал устойчивее при перестроении. Эффект зависит от состояния авто и версии ПО.</p></article>
     </div>
-    <p class="src-note">Данные — из release notes производителя и обратной связи владельцев после обновления. ⚠️ В Китае эти обновления уже работают — в Украине авто продолжают ездить на устаревшем ПО.</p>
+    <p class="src-note">Источник: <a href="https://youtu.be/p2c6RsAryH0?t=265" target="_blank" rel="noopener noreferrer">обзор обновлений BYD через VDS2100</a></p>
   </div>
 </section>
 
@@ -475,7 +438,7 @@
       <p class="lead">Дилерский уровень работы через VDS — доступ ко всем блокам автомобиля</p>
     </div>
     <div class="grid4" style="margin-top:44px">
-      <div class="price-card" onclick="orderService('Диагностика всех блоков (50$)')"><span class="ico">🔍</span><h3>Диагностика всех блоков</h3><div class="pr">50$</div><p>Полный анализ всех систем, включая недоступные обычным сканерам</p><ul><li>100% электронных блоков</li><li>скрытые ошибки</li><li>реальное состояние авто</li></ul></div>
+      <div class="price-card" onclick="orderService('Диагностика всех блоков (50$)')"><span class="ico">🔍</span><h3>Диагностика всех блоков</h3><div class="pr">50$</div><p>Полный анализ всех систем, включая недоступные обычным сканерам</p><ul><li>проверка электронных блоков</li><li>скрытые ошибки</li><li>реальное состояние авто</li></ul></div>
       <div class="price-card featured" onclick="orderService('Обновление всех блоков (от 250$)')"><span class="pop">Самое популярное</span><span class="ico">⚡</span><h3>Обновление всех блоков</h3><div class="pr">от 250$</div><p>Полное обновление всех систем до актуальных версий производителя</p><ul><li>новые алгоритмы</li><li>исправление заводских ошибок</li><li>синхронизация систем</li></ul></div>
       <div class="price-card" onclick="orderService('Программирование (от 150$)')"><span class="ico">⚙️</span><h3>Программирование</h3><div class="pr">от 150$</div><p>Настраиваем авто под вас, а не под «среднего пользователя»</p><ul><li>конфигурация блоков</li><li>активация функций</li><li>оптимизация систем</li></ul></div>
       <div class="price-card" onclick="orderService('Калибровка и адаптация (от 100$)')"><span class="ico">🧠</span><h3>Калибровка и адаптация</h3><div class="pr">от 100$</div><p>Идеально синхронная работа всех систем после вмешательств</p><ul><li>адаптация после обновления</li><li>устранение конфликтов блоков</li><li>стабильная работа без сбоев</li></ul></div>
@@ -483,7 +446,7 @@
     <p class="btn-note" style="text-align:center;margin-top:14px">👆 Нажмите на услугу — откроется Telegram с готовым запросом</p>
     <div class="center" style="margin-top:20px">
       <a class="btn" href="#vin-form">Записаться на обновление</a>
-      <p class="btn-note">🔥 После работ авто становится более плавным, эффективным и стабильным — как после обновления в дилерском центре</p>
+      <p class="btn-note">После диагностики согласуем перечень работ и цену до начала.</p>
     </div>
   </div>
 </section>
@@ -495,8 +458,8 @@
       <h2>Как происходит обновление</h2>
     </div>
     <div class="tl">
-      <div class="tl-step"><div class="num">1</div><span class="days">бесплатно</span><h4>Отправляете VIN</h4><p>Проверяем, какие обновления доступны именно для вашего авто</p></div>
-      <div class="tl-step"><div class="num">2</div><span class="days">~1 година</span><h4>Запись и диагностика</h4><p>Полный отчет по всем блокам — вы видите реальное состояние авто</p></div>
+      <div class="tl-step"><div class="num">1</div><span class="days">бесплатно</span><h4>Отправляете VIN</h4><p>Предварительно проверяем доступные обновления для вашего авто</p></div>
+      <div class="tl-step"><div class="num">2</div><span class="days">~1 година</span><h4>Запись и диагностика</h4><p>Проверяем установленные версии ПО и ошибки блоков через VDS</p></div>
       <div class="tl-step"><div class="num">3</div><span class="days">до початку робіт</span><h4>Согласовываем работы</h4><p>Фиксируем перечень и цену. Никаких «довыявили» постфактум</p></div>
       <div class="tl-step"><div class="num">4</div><span class="days">2–4 години</span><h4>Обновление и проверка</h4><p>Бэкап → обновление → калибровка → тест всех систем</p></div>
     </div>
@@ -627,6 +590,8 @@
       <h2>Что спрашивают перед записью</h2>
     </div>
     <div style="margin-top:30px">
+      <details><summary>Почему не приходит OTA, хотя для моей модели есть обновление?</summary><div class="a">OTA — штатное обновление через интернет. Его наличие зависит от рынка, комплектации и текущей версии ПО. Если авто не предлагает обновление, это не значит, что для всех его блоков нет новых версий. По VIN сделаем предварительную проверку, а установленные версии уточним через VDS при диагностике.</div></details>
+      <details><summary>Что может измениться или пропасть после прошивки?</summary><div class="a">После обновления могут измениться интерфейс, режимы или настройки. Иногда пропадает установленный перевод или функция вроде разделённого экрана. Скажите мастеру, чем пользуетесь каждый день: до работ обсудим известные изменения, а после проверим согласованные функции.</div></details>
       <details><summary>Безопасно ли обновляться не у официального дилера?</summary><div class="a">Мы работаем через VDS — тот же дилерский инструмент и уровень доступа, что в официальном сервисном центре. Устанавливаются только штатные версии ПО производителя. Перед работами сохраняем текущие конфигурации.</div></details>
       <details><summary>Какие авто вы берете в работу?</summary><div class="a">Все модели BYD и все суббренды: Denza, Yangwang, Fang Cheng Bao (Leopard). Авто с любого рынка — Китай, Европа, официальный импорт.</div></details>
       <details><summary>Вы работаете только в Киеве?</summary><div class="a">Базируемся в Киеве, но работаем с клиентами по всей Украине и ближнему зарубежью. Напишите, откуда вы — менеджер подскажет удобный формат для вашего города.</div></details>
@@ -661,8 +626,8 @@
     <div class="grid2">
       <div>
         <span class="tag">Последний шаг</span>
-        <h2>Ваш BYD уже может работать лучше</h2>
-        <p class="lead">Для авто уже существуют обновления, которые улучшают работу систем — они просто не установлены. Отправьте VIN — бесплатно проверим, какие доступны именно для вашего авто.</p>
+        <h2>Есть ли обновления для вашего BYD?</h2>
+        <p class="lead">Отправьте VIN для бесплатной предварительной проверки. Установленные версии, ошибки и состояние блоков уточняем при диагностике.</p>
         <div class="contact-list" style="margin-top:22px">
           📞 <a href="tel:+380630630304">+38 (063) 063-03-04</a><br>
           ✈️ <a href="https://t.me/evline_tech" target="_blank">Telegram-чат с менеджером</a><br>
