@@ -105,6 +105,8 @@
   .hero h1 em{color:#7fd6a4;font-style:normal;border-bottom:4px solid var(--green)}
   .hero .sub{font-size:17px;color:#b9c4be;margin-bottom:18px;max-width:560px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .hero-photo{margin:22px 0 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.35);aspect-ratio:1069/632;max-width:600px}
+  .hero-photo img{width:100%;height:100%;display:block;object-fit:cover}
   .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:13.5px;color:#dfe7e3}
   .chip b{color:#7fd6a4}
   .mini-steps{display:flex;gap:14px;margin-top:26px}
@@ -263,6 +265,7 @@
   .gbar .cols{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:stretch}
   .gbar .photo{min-height:220px;overflow:hidden;border:1px solid #cde7d8;border-radius:12px;background:#f7fbf8;box-shadow:0 14px 34px rgba(20,60,40,.1)}
   .gbar .photo img{width:100%;height:100%;min-height:220px;display:block;object-fit:cover}
+  .gbar .photo img[src*="byd-blocks"]{object-fit:contain;padding:12px;background:#fff}
   .gbar .items{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .gbar .ck{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 6px 16px rgba(63,166,106,.3)}
   .gbar b{display:block;font-size:15px;margin-bottom:4px}
@@ -303,6 +306,7 @@
   @media(max-width:900px){
     .hero .wrap{grid-template-columns:1fr}
     .hero h1{font-size:32px}
+    .hero-photo{display:none}
     .grid2,.grid3,.grid4{grid-template-columns:1fr}
     .tl{grid-template-columns:1fr 1fr}
     .gbar .cols{grid-template-columns:1fr}
@@ -366,11 +370,12 @@
   <div class="wrap">
     <div>
       <h1>Оновлення ПЗ BYD у Києві</h1>
-      <p class="sub">Не приходить оновлення або є питання до заряджання, клімату чи мультимедіа? Перевіримо за VIN, чи є оновлення для вашого авто та чи варто почати з діагностики.</p>
+      <p class="sub">Не приходить оновлення або щось працює не так? Перевіримо за VIN, що доступно саме для вашого авто.</p>
       <div class="chips">
         <span class="chip">Діагностика через VDS</span>
         <span class="chip">BYD · Denza · Yangwang · Fang Cheng Bao</span>
       </div>
+      <figure class="hero-photo"><img src="/assets/responsive/byd-hero-vds-720.webp" srcset="/assets/responsive/byd-hero-vds-480.webp 480w, /assets/responsive/byd-hero-vds-720.webp 720w, /assets/responsive/byd-hero-vds-960.webp 960w" sizes="(max-width:900px) 0px, 600px" width="1069" height="632" alt="Майстер підключає ноутбук до електромобіля для програмування та діагностики BYD" decoding="async"></figure>
     </div>
     <form class="leadbox" id="hero-form" data-form-name="Головна форма BYD" onsubmit="return submitLead('hero-form')">
       <span class="free-badge">Безкоштовно</span>
@@ -501,7 +506,7 @@
       <h3>Чому це безпечно</h3>
       <p class="sub">Той самий інструмент і той самий процес, що в офіційного дилера — тільки з людським ставленням</p>
       <div class="cols">
-        <div class="photo"><img src="assets/vds-photo.jpg?v=2" alt="Майстер підключає ноутбук до електромобіля для програмування та діагностики BYD" loading="lazy"></div>
+        <div class="photo"><img src="/assets/responsive/byd-blocks-600.webp" width="600" height="600" alt="Електронні блоки автомобіля" loading="lazy"></div>
         <div class="items">
           <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M8.5 8.5 12 12l3.5-3.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span><b>Бекап перед роботами</b><p>Зберігаємо конфігурації до втручання</p></div>
           <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.6"/><path d="M2 19.5h20"/></svg></span><b>Дилерський інструмент VDS</b><p>Той самий доступ, що в офіційному сервісі</p></div>
