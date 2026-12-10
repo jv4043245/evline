@@ -22,9 +22,11 @@ test('ten priority pages have unique guides, real evidence and working internal 
       assert.ok(!headings.has(heading));
       headings.add(heading);
       assert.equal(guide.querySelectorAll('dt').length, 3);
-      assert.match(guide.textContent, /не є підтвердженням сумісності|не является подтверждением совместимости/);
+      const example = guide.querySelector('[data-parts-example]');
+      if (!example) assert.match(guide.textContent, /не є підтвердженням сумісності|не является подтверждением совместимости/);
       for (const link of guide.querySelectorAll('a')) {
         const url = new URL(link.getAttribute('href'), 'https://evline.com.ua');
+        if (url.origin !== 'https://evline.com.ua') continue;
         const file = url.pathname.endsWith('/') ? `${url.pathname.slice(1)}index.html` : url.pathname.slice(1);
         await access(new URL(file, root));
       }
@@ -37,6 +39,25 @@ test('ten priority pages have unique guides, real evidence and working internal 
       assert.match(html, /AW-18146559745/);
     }
   }
+});
+
+test('BYD pages distinguish a completed DM-i order from EV fitment', async () => {
+  for (const file of ['zapchastyny-byd/index.html', 'ru/zapchasti-byd/index.html']) {
+    const example = parse(await read(file)).querySelector('[data-parts-example]');
+    assert.match(example.textContent, /Song L DM-i/);
+    assert.match(example.textContent, /отримав|получил/);
+    assert.match(example.textContent, /Song L EV/);
+    assert.match(example.textContent, /не підтвердження|не подтверждение/);
+    assert.equal(example.querySelectorAll('img').length, 0);
+  }
+});
+
+test('Russian Zeekr X example cites the catalogue and qualifies regional part numbers', async () => {
+  const example = parse(await read('ru/zapchasti-zeekr/x/index.html')).querySelector('[data-parts-example]');
+  for (const code of ['6608087826C90', '6608100297', '6608075444', '6608075446']) assert.ok(example.textContent.includes(code));
+  assert.match(example.textContent, /не подтверждают совместимость/);
+  assert.equal(example.querySelector('a').getAttribute('href'), 'https://www.zeekrlife.com/en-sa/spare-parts');
+  assert.equal(example.querySelectorAll('img').length, 0);
 });
 
 test('responsive home images keep originals, gallery and first-viewport priorities', async () => {
