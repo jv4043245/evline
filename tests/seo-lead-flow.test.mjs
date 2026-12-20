@@ -11,6 +11,8 @@ const pages = [
   ...priorityPartsPages.flatMap(page => [page.uk, page.ru]),
   '/zapchastyny-xiaomi/su7/', '/zapchastyny-xiaomi/yu7/',
   '/zapchastyny-byd/song-plus/', '/zapchastyny-byd/song-l/',
+  '/zapchastyny-byd/yuan-up/', '/ru/zapchasti-byd/yuan-up/', '/ru/zapchasti-byd/song-plus/',
+  '/en/parts/byd/yuan-up/', '/en/parts/byd/song-plus/', '/en/parts/zeekr/7x/',
   '/zapchastyny-byd/tang/', '/ru/zapchasti-byd/tang/',
 ];
 
@@ -39,7 +41,7 @@ for (const pathname of pages) {
           if (name === 'vin') input.value = 'TESTVIN1234567890';
           else if (['phone', 'contact'].includes(name)) input.value = '+380000000000';
           else if (['part', 'need'].includes(name)) input.value = 'QA bumper, no real order';
-          else if (name === 'car') input.value = 'ZEEKR 001';
+          else if (name === 'car' && !input.value) input.value = 'ZEEKR 001';
         }
         if (isHome) {
           form.querySelector('[name="brand"]').value = 'ZEEKR';
@@ -51,6 +53,7 @@ for (const pathname of pages) {
         assert.equal(leads[0].method, 'POST');
         const { payload } = leads[0];
         assert.equal(payload.type, 'parts');
+        if (pathname.endsWith('/yuan-up/')) assert.equal(payload.car, 'BYD Yuan Up');
         assert.equal(payload.gclid, 'synthetic-seo-regression');
         assert.equal(payload.utm_source, 'google');
         assert.equal(payload.utm_medium, 'cpc');

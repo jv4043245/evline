@@ -35,9 +35,9 @@
     <link rel="stylesheet" href="/assets/css/styles.css?v=layout-5">
     <link rel="stylesheet" href="/assets/css/parts-clean.css?v=language-switch-3">
     <link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
-    <script src="/assets/js/main.js?v=20261110-next-steps-1" defer></script>
+    <script src="/assets/js/main.js?v=20261207-en" defer></script>
     <script type="application/ld+json">{{JSON_LD}}</script>
-  </head>
+{{MODEL_STYLE}}  </head>
   <body class="parts-page brand-seo-page">
     <a class="skip-link" href="#main">{{SKIP_LINK}}</a>
     <div class="topbar">
@@ -81,7 +81,7 @@
             </nav>
             <p class="brand-seo-kicker">{{KICKER}}</p>
             <h1>{{H1}}</h1>
-            <p class="brand-seo-lead">{{LEAD}}</p>
+            <p class="brand-seo-lead">{{LEAD}}</p>{{MODEL_PHOTO}}
             <div class="brand-seo-tags">
               {{TAG_ITEMS}}
             </div>
@@ -109,7 +109,7 @@
             </ul>
           </div>
           <div class="brand-seo-proof__media">
-            <img src="{{IMAGE}}" alt="{{IMAGE_ALT}}" loading="lazy" decoding="async">
+            {{PROOF_IMAGE}}
           </div>
         </div>
       </section>
@@ -127,7 +127,7 @@
         </div>
       </section>
 
-      <section class="brand-seo-section brand-seo-section--soft">
+{{#SECONDARY}}      <section class="brand-seo-section brand-seo-section--soft">
         <div class="container">
           <div class="parts-section-head">
             <span>{{SECONDARY_LABEL}}</span>
@@ -140,7 +140,7 @@
         </div>
       </section>
 
-      <section class="brand-seo-process">
+{{/SECONDARY}}      <section class="brand-seo-process">
         <div class="container">
           <div class="parts-section-head">
             <span>{{PROCESS_LABEL}}</span>

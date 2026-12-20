@@ -1,0 +1,32 @@
+{
+  "yuan-up": {
+    "source": "https://commons.wikimedia.org/wiki/File:BYD_Yuan_Up_001.jpg",
+    "author": "JustAnotherCarDesigner",
+    "license": "CC0-1.0",
+    "files": "assets/responsive/yuan-up-{640,1280}.webp"
+  },
+  "yuan-up-rear": {
+    "source": "https://commons.wikimedia.org/wiki/File:BYD_Yuan_Up_002.jpg",
+    "author": "JustAnotherCarDesigner",
+    "license": "CC0-1.0",
+    "files": "assets/responsive/yuan-up-rear-{640,1280}.webp"
+  },
+  "zeekr-7x": {
+    "source": "https://commons.wikimedia.org/wiki/File:Zeekr_7X_008.jpg",
+    "author": "JustAnotherCarDesigner",
+    "license": "CC0-1.0",
+    "files": "assets/responsive/zeekr-7x-{640,1280}.webp"
+  },
+  "song-plus": {
+    "source": "https://commons.wikimedia.org/wiki/File:BYD_Song_Plus_Champion_Edition_003.jpg",
+    "author": "Zoerides",
+    "license": "CC0-1.0",
+    "files": "assets/responsive/song-plus-{640,1280}.webp"
+  },
+  "zeekr-7x-rear": {
+    "source": "https://commons.wikimedia.org/wiki/File:Zeekr_7X_009.jpg",
+    "author": "JustAnotherCarDesigner",
+    "license": "CC0-1.0",
+    "files": "assets/responsive/zeekr-7x-rear-{640,1280}.webp"
+  }
+}

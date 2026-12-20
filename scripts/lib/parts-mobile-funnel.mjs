@@ -8,7 +8,7 @@ const brandPairs = [
   ["zapchastyny-volkswagen-id", "zapchasti-volkswagen-id"],
 ];
 const modelPairs = [
-  ...["atto-3", "dolphin", "han", "seal", "song-plus", "tang"].map(model =>
+  ...["atto-3", "dolphin", "han", "seal", "song-plus", "tang", "yuan-up"].map(model =>
     [`zapchastyny-byd/${model}`, `zapchasti-byd/${model}`]),
   ...["001", "7x", "x"].map(model =>
     [`zapchastyny-zeekr/${model}`, `zapchasti-zeekr/${model}`]),

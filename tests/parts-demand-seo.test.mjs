@@ -9,6 +9,7 @@ const read = (relativePath) => readFile(path.join(root, relativePath), "utf8");
 
 const pairs = [
   ["zapchastyny-byd/song-l/index.html", "ru/zapchasti-byd/song-l/index.html", "zapchastyny-byd/song-l/", "ru/zapchasti-byd/song-l/"],
+  ["zapchastyny-byd/yuan-up/index.html", "ru/zapchasti-byd/yuan-up/index.html", "zapchastyny-byd/yuan-up/", "ru/zapchasti-byd/yuan-up/"],
   ["zapchastyny-byd/kuzovni-detali/index.html", "ru/zapchasti-byd/kuzovnye-detali/index.html", "zapchastyny-byd/kuzovni-detali/", "ru/zapchasti-byd/kuzovnye-detali/"],
   ["zapchastyny-byd/pidviska-kermove/index.html", "ru/zapchasti-byd/podveska-rulevoe/index.html", "zapchastyny-byd/pidviska-kermove/", "ru/zapchasti-byd/podveska-rulevoe/"],
   ["zapchastyny-byd/fary-sklo/index.html", "ru/zapchasti-byd/fary-steklo/index.html", "zapchastyny-byd/fary-sklo/", "ru/zapchasti-byd/fary-steklo/"],
@@ -54,10 +55,10 @@ test("BYD hubs link to the new model and category pages", async () => {
     read("ru/zapchasti-byd/index.html"),
   ]);
 
-  for (const href of ["song-l/", "kuzovni-detali/", "pidviska-kermove/", "fary-sklo/"]) {
+  for (const href of ["song-l/", "yuan-up/", "kuzovni-detali/", "pidviska-kermove/", "fary-sklo/"]) {
     assert.match(ukHub, new RegExp('href="' + href.replaceAll("/", "\\/") + '"'));
   }
-  for (const href of ["song-l/", "kuzovnye-detali/", "podveska-rulevoe/", "fary-steklo/"]) {
+  for (const href of ["song-l/", "yuan-up/", "kuzovnye-detali/", "podveska-rulevoe/", "fary-steklo/"]) {
     assert.match(ruHub, new RegExp('href="' + href.replaceAll("/", "\\/") + '"'));
   }
 });
