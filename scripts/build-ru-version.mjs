@@ -59,6 +59,7 @@ const brands = [
     modelPages: [
       ["song-plus", "Запчасти BYD Song Plus"],
       ["song-l", "Запчасти BYD Song L"],
+      ["yuan-up", "Запчасти BYD Yuan Up"],
       ["seal", "Запчасти BYD Seal"],
       ["dolphin", "Запчасти BYD Dolphin"],
       ["atto-3", "Запчасти BYD Atto 3 / Yuan Plus"],

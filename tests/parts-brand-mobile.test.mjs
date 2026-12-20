@@ -8,9 +8,11 @@ const root = new URL("../", import.meta.url);
 const mainSource = await readFile(new URL("assets/js/main.js", root), "utf8");
 const nextSource = await readFile(new URL("assets/js/lead-next-steps.js", root), "utf8");
 
-test("mobile funnel scope includes the 28 advertising brand/model pages only", async () => {
-  assert.equal(partsMobilePages.length, 28);
-  assert.equal(new Set(partsMobilePages).size, 28);
+test("mobile funnel scope includes the 28 original brand/model pages plus both Yuan Up pages", async () => {
+  const newPages = ["/zapchastyny-byd/yuan-up/", "/ru/zapchasti-byd/yuan-up/"];
+  assert.equal(partsMobilePages.filter(page => !newPages.includes(page)).length, 28);
+  for (const page of newPages) assert.ok(partsMobilePages.includes(page));
+  assert.equal(new Set(partsMobilePages).size, 30);
   for (const page of ["index.html", "ru/index.html", "byd.html", "diagnostyka-byd/index.html", "spivpratsya-sto/index.html", "zapchastyny-xiaomi/index.html", "zapchastyny-byd/song-l/index.html"]) {
     const html = await readFile(new URL(page, root), "utf8");
     assert.equal(withPartsMobileFunnel(html), html, page);

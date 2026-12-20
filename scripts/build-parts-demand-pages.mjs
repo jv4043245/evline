@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { footerContactsMarkup } from "./lib/footer-contacts.mjs";
 import { sellerIdentityMarkup } from "./lib/seller-identity.mjs";
+import { withPartsMobileFunnel } from "./lib/parts-mobile-funnel.mjs";
 import { syncEmailProtection } from "./lib/email-protection.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -103,6 +104,7 @@ const relatedPages = {
     ["hub", "/zapchastyny-byd/", "Усі запчастини BYD"],
     ["song-plus", "/zapchastyny-byd/song-plus/", "Запчастини BYD Song Plus"],
     ["song-l", "/zapchastyny-byd/song-l/", "Запчастини BYD Song L"],
+    ["yuan-up", "/zapchastyny-byd/yuan-up/", "Запчастини BYD Yuan Up"],
     ["body", "/zapchastyny-byd/kuzovni-detali/", "Кузовні деталі BYD"],
     ["suspension", "/zapchastyny-byd/pidviska-kermove/", "Підвіска та кермове BYD"],
     ["optics", "/zapchastyny-byd/fary-sklo/", "Фари, ліхтарі та скло BYD"],
@@ -112,6 +114,7 @@ const relatedPages = {
     ["hub", "/ru/zapchasti-byd/", "Все запчасти BYD"],
     ["song-plus", "/ru/zapchasti-byd/song-plus/", "Запчасти BYD Song Plus"],
     ["song-l", "/ru/zapchasti-byd/song-l/", "Запчасти BYD Song L"],
+    ["yuan-up", "/ru/zapchasti-byd/yuan-up/", "Запчасти BYD Yuan Up"],
     ["body", "/ru/zapchasti-byd/kuzovnye-detali/", "Кузовные детали BYD"],
     ["suspension", "/ru/zapchasti-byd/podveska-rulevoe/", "Подвеска и рулевое BYD"],
     ["optics", "/ru/zapchasti-byd/fary-steklo/", "Фары, фонари и стекло BYD"],
@@ -215,6 +218,12 @@ function structuredData(page, language, copy, canonical) {
   });
 }
 
+function modelPhoto(src, alt, lazy = false) {
+  const small = src.replace("-1280.webp", "-640.webp");
+  const priority = lazy ? 'loading="lazy"' : 'class="model-photo" fetchpriority="high"';
+  return `<img ${priority} src="${src}" srcset="${small} 640w, ${src} 1280w" sizes="(max-width: 900px) 94vw, 580px" width="1280" height="960" alt="${escapeHtml(alt)}" decoding="async">`;
+}
+
 function renderPage(topic, language) {
   const page = topic[language];
   const copy = common[language];
@@ -227,7 +236,7 @@ function renderPage(topic, language) {
   const related = [
     ...(language === "uk" ? stockLinksFor(topic.key) : []),
     ...relatedPages[language]
-      .filter((item) => item[0] !== topic.key)
+      .filter(([key]) => key !== topic.key && (key !== "yuan-up" || ["body", "optics"].includes(topic.key)))
       .map((item) => '<a href="' + item[1] + '">' + escapeHtml(item[2]) + "</a>"),
   ].join("\n              ");
   const carInput = page.carValue
@@ -276,8 +285,10 @@ function renderPage(topic, language) {
     PROOF_TITLE: page.proofTitle,
     PROOF_TEXT: page.proofText,
     PROOF_ITEMS: listItems(page.proofItems),
-    IMAGE: page.image,
-    IMAGE_ALT: page.imageAlt,
+    MODEL_STYLE: page.frontAlt ? '    <link rel="stylesheet" href="/assets/css/parts-model.css?v=20261210">\n' : "",
+    MODEL_PHOTO: page.frontAlt ? "\n            " + modelPhoto(page.image, page.frontAlt) : "",
+    PROOF_IMAGE: page.rearImage ? modelPhoto(page.rearImage, page.imageAlt, true)
+      : `<img src="${page.image}" alt="${escapeHtml(page.imageAlt)}" loading="lazy" decoding="async">`,
     PRIMARY_LABEL: page.primaryLabel,
     PRIMARY_TITLE: page.primaryTitle,
     PRIMARY_INTRO: page.primaryIntro,
@@ -285,7 +296,7 @@ function renderPage(topic, language) {
     SECONDARY_LABEL: page.secondaryLabel,
     SECONDARY_TITLE: page.secondaryTitle,
     SECONDARY_INTRO: page.secondaryIntro,
-    SECONDARY_CARDS: cards(page.secondaryCards),
+    SECONDARY_CARDS: cards(page.secondaryCards || []),
     PROCESS_LABEL: copy.processLabel,
     PROCESS_TITLE: copy.processTitle,
     PROCESS_CARDS: processCards(copy.processCards),
@@ -307,13 +318,13 @@ function renderPage(topic, language) {
     RU_CURRENT: language === "ru" ? ' aria-current="true"' : "",
   };
 
-  let html = template;
+  let html = template.replace(/\{\{#SECONDARY\}\}([\s\S]*?)\{\{\/SECONDARY\}\}/, page.secondaryCards ? "$1" : "");
   for (const [token, value] of Object.entries(replacements)) {
     html = html.replaceAll("{{" + token + "}}", () => String(value));
   }
   const unresolved = html.match(/\{\{[A-Z_]+\}\}/g);
   if (unresolved) throw new Error(currentPath + ": unresolved tokens: " + unresolved.join(", "));
-  return html;
+  return withPartsMobileFunnel(html);
 }
 
 let generated = 0;
