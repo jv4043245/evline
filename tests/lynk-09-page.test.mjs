@@ -22,7 +22,16 @@ for (const [lang, route, ...entryPages] of paths) {
       assert.equal(document.documentElement.lang, lang);
       assert.match(document.querySelector("h1").textContent, /Lynk & Co 09/);
       assert.equal(document.querySelector(".hero-price strong").textContent.replace(/[^0-9]/g, ""), "19000");
-      assert.equal(document.querySelector(".lynk-hero img").getAttribute("src"), "/assets/images/lynk-09/cockpit-left-hand-drive.jpg");
+      const photos = [...document.querySelectorAll("main img")];
+      assert.deepEqual(photos.map(img => img.src.split("/").pop()), ["instrument-map.jpg", "hud-navigation.jpg"]);
+      for (const img of photos) {
+        assert.match(img.alt, /Lynk & Co 09/);
+        assert.equal(img.closest("a").href, img.src);
+        await readFile(new URL(".." + img.getAttribute("src"), import.meta.url));
+      }
+      assert.equal(document.querySelector('meta[property="og:image"]').content, photos[0].src);
+      assert.equal(photos[0].getAttribute("fetchpriority"), "high");
+      assert.equal(photos[1].getAttribute("loading"), "lazy");
       const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
       const { offers } = schema["@graph"].find(item => item["@type"] === "Service");
       assert.equal(offers.price, 19000);
@@ -51,7 +60,7 @@ for (const [lang, route, ...entryPages] of paths) {
         assert.equal(entry.querySelector(selector).getAttribute("href"), window.location.origin + path);
       }
       assert.match(document.querySelector(".apps").textContent, /Waze.*Google Maps.*Telegram.*Viber.*YouTube.*ChatGPT.*Claude/s);
-      assert.ok(document.querySelector(".visual-note").textContent.trim());
+      assert.deepEqual(schema["@graph"].find(item => item["@type"] === "Service").image, photos.map(img => img.src));
       const sent = [];
       window.fetch = async (url, options) => {
         sent.push([url, JSON.parse(options.body)]);
