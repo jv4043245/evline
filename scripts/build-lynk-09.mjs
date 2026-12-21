@@ -5,7 +5,8 @@ import { leadTrackingVersion } from "./lib/footer-contacts.mjs";
 
 const root = new URL("../", import.meta.url);
 const site = "https://evline.com.ua";
-const hero = "/assets/images/lynk-09/cockpit-left-hand-drive.jpg";
+const hero = "/assets/images/lynk-09/instrument-map.jpg";
+const hud = "/assets/images/lynk-09/hud-navigation.jpg";
 const packagePrice = 19000;
 const paths = {
   uk: ["/lynk-co-09/", "/", "/byd", "/zapchastyny-lynk-co/", "/privacy/"],
@@ -26,11 +27,6 @@ const flowIcons = [
   icon('<path d="M3 16v-3a9 9 0 1 1 18 0v3H3Zm9-3 4-4"/>'),
   icon('<path d="M5 20 7 4h10l2 16H5Zm4-8h7m-3-3 3 3-3 3"/>'),
 ];
-const diagrams = [
-  '<div class="mock-language"><span>UA</span><span>RU</span></div><div class="mock-weather">14:26 <span>／</span> 18 °C</div>',
-  '<div class="mock-apps"><span>Waze</span><span>Telegram</span><span>YouTube</span><span>ChatGPT</span></div>',
-  '<svg class="mock-map" viewBox="0 0 300 108" fill="none"><path d="M0 35h300M0 77h300M40 0v108M98 0v108M185 0v108M243 0v108" stroke="#34514b" stroke-width="2"/><path d="M40 91V76h56V35h89V16" stroke="#84e5b0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="91" r="6" fill="#8ce9b2"/><path d="m179 23 6-8 6 8" stroke="#84e5b0" stroke-width="3" stroke-linecap="round"/></svg>',
-];
 
 function render(language) {
   const t = copy[language];
@@ -49,7 +45,7 @@ function render(language) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Service", "@id": url + "#service", name: t.title.split(" | ")[0], description, url, image: site + hero,
+      { "@type": "Service", "@id": url + "#service", name: t.title.split(" | ")[0], description, url, image: [site + hero, site + hud],
         serviceType: t.cards.map(([name]) => name), areaServed: { "@type": "Country", name: "Ukraine" },
         provider: { "@type": "Organization", name: "EVLine", url: site, telephone: "+380630630304" },
         offers: { "@type": "Offer", name: t.package, price: packagePrice, priceCurrency: "UAH", url },
@@ -87,7 +83,7 @@ ${alt}
   <meta property="og:image:alt" content="${escape(t.visual)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=3">
+  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=4">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <script defer src="/assets/js/main.js?v=${leadTrackingVersion}"></script>
 </head>
@@ -104,7 +100,6 @@ ${alt}
   </header>
   <main>
     <section class="lynk-hero">
-      <picture><img src="${hero}" width="1440" height="960" alt="" fetchpriority="high" decoding="async"></picture>
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <h1>Lynk &amp; Co 09 <span>${t.hero}</span></h1>
@@ -115,24 +110,31 @@ ${alt}
             <a href="${telegram}" data-contact-intent="byd" target="_blank" rel="noopener noreferrer">Telegram</a>
           </div>
         </div>
-        <span class="visual-note">${t.visual}</span>
+        <a href="${hero}" class="hero-photo">
+          <img src="${hero}" width="1600" height="1200" alt="${escape(t.visual)}" fetchpriority="high" decoding="async">
+        </a>
       </div>
     </section>
     <section class="wrap feature-section" id="package">
       <h2>${escape(t.intro)}</h2>
       <div class="feature-grid">
-        ${t.cards.map(([title, detail], i) => `<article class="feature">
-          <div class="mock" aria-hidden="true">${diagrams[i]}</div>
+        ${t.cards.map(([title, detail]) => `<article class="feature">
           <div class="feature-copy"><h3>${title}</h3><p>${detail}</p></div>
         </article>`).join("\n        ")}
       </div>
       <dl class="apps">${t.appGroups.map((group, i) => `<div><dt>${group}</dt><dd>${apps[i]}${i === 3 ? " · " + ({ uk: "Браузер", ru: "Браузер", en: "Browser" })[language] : ""}</dd></div>`).join("")}</dl>
     </section>
     <section class="journey">
-      <div class="wrap">
-        <h2>${t.journey}</h2>
-        <p>${t.journeyText}</p>
-        <ol class="flow">${t.devices.map(([device, action], i) => `<li><strong>${flowIcons[i]}${escape(device)}</strong>${escape(action)}</li>`).join("")}</ol>
+      <div class="wrap journey-grid">
+        <div>
+          <h2>${t.journey}</h2>
+          <p>${t.journeyText}</p>
+          <ol class="flow">${t.devices.map(([device, action], i) => `<li><strong>${flowIcons[i]}${escape(device)}</strong>${escape(action)}</li>`).join("")}</ol>
+        </div>
+        <figure>
+          <a href="${hud}"><img src="${hud}" width="1080" height="1440" alt="${escape(t.hud)}" loading="lazy" decoding="async"></a>
+          <figcaption>${escape(t.hudCaption)}</figcaption>
+        </figure>
       </div>
     </section>
     <section class="wrap faq" id="faq">
