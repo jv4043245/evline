@@ -29,7 +29,27 @@ for (const [lang, route, ...entryPages] of paths) {
       assert.equal(offers.priceCurrency, "UAH");
       assert.equal(document.querySelector('link[rel=canonical]').href, window.location.href);
       assert.equal(document.querySelectorAll(".feature").length, 3);
-      assert.equal(document.querySelectorAll(".faq details").length, 3);
+      const faq = schema["@graph"].find(item => item["@type"] === "FAQPage");
+      const questions = [...document.querySelectorAll(".faq details")];
+      assert.equal(questions.length, 6);
+      assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]),
+        questions.map(el => [el.querySelector("summary").textContent, el.querySelector("p").textContent]));
+      const price = document.querySelector(".hero-price strong").textContent;
+      const description = document.querySelector('meta[name="description"]').content;
+      assert.ok(description.includes(price) && questions.some(el => el.textContent.includes(price)));
+      assert.equal(document.querySelector('meta[property="og:description"]').content, description);
+      assert.equal(document.querySelectorAll("h1").length, 1);
+      assert.match(document.title, /Lynk & Co 09.*(Києві|Киеве|Kyiv)/);
+      assert.match(document.querySelector(".hero-actions a[data-contact-intent=byd]").href, /^https:\/\/t\.me\/evline_tech\?/);
+      assert.match(document.querySelector('meta[name="robots"]').content, /^index,follow/);
+      const sitemap = new JSDOM(await read("sitemap.xml"), { contentType: "text/xml" }).window.document;
+      const entry = [...sitemap.querySelectorAll("url")].find(el => el.querySelector("loc").textContent === window.location.href);
+      const alternates = { "uk-UA": paths[0][1], "ru-UA": paths[1][1], en: paths[2][1], "x-default": paths[0][1] };
+      for (const [locale, path] of Object.entries(alternates)) {
+        const selector = `[rel="alternate"][hreflang="${locale}"]`;
+        assert.equal(document.querySelector(selector).href, window.location.origin + path);
+        assert.equal(entry.querySelector(selector).getAttribute("href"), window.location.origin + path);
+      }
       assert.match(document.querySelector(".apps").textContent, /Waze.*Google Maps.*Telegram.*Viber.*YouTube.*ChatGPT.*Claude/s);
       assert.ok(document.querySelector(".visual-note").textContent.trim());
       const sent = [];
