@@ -23,7 +23,7 @@
     <details><summary>Запчасти <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></summary>
       <div class="drop">
         <button data-ask>Подобрать запчасть</button>
-        <a href="#prices">Примеры цен</a>
+        <a href="#prices">Каталог и цены</a>
         <a href="https://evline.com.ua/ru/zapchasti-posle-dtp/" target="_blank" rel="noopener noreferrer">Ремонт после ДТП <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></a>
         <a href="https://evline.com.ua/v-nayavnosti/" target="_blank" rel="noopener noreferrer">В наличии <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></a>
       </div>
@@ -47,7 +47,8 @@
     <div class="wrap headline">
       <div class="route">Китай <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MoveRight"></use></svg> Украина</div>
       <h1>Запчасти для<br>авто <em>из Китая</em></h1>
-      <p>Подберём по VIN или фото. Рассчитаем цену с доставкой и растаможкой.</p>
+      <div class="topics"><button data-topic="0">VIN или фото<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button><button data-topic="1">Цена под ключ<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button><button data-topic="2">От 20 дней<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button></div>
+      <form id="fast" method="dialog">
       <div class="quick">
         <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="Нужные детали" placeholder="Деталь, модель или артикул">
         <button class="attach" type="button" title="Добавить фото" aria-label="Добавить фото"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg><span hidden></span></button>
@@ -71,8 +72,13 @@
       </a>
         <div id="identified" hidden><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Check"></use></svg><span></span><strong></strong></div>
       </div>
-      <div class="actions"><button class="primary" data-ask>Узнать цену и срок <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button> <button class="tg" data-chat><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MessageCircle"></use></svg>Написать</button></div>
-      <div class="time"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Clock3"></use></svg>Отвечаем до 30 минут в рабочее время</div>
+      <div class="actions">
+        <input type="tel" id="callback" autocomplete="tel" maxlength="26" required placeholder="Ваш телефон" aria-label="Ваш телефон">
+        <button type="submit" class="primary">Узнать цену<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button>
+      </div>
+      <small>Тестовая форма. Данные не отправляются.</small>
+      </form>
+      <div class="shortcuts"><button class="tg" data-chat><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MessageCircle"></use></svg>Написать</button><a href="#prices">Каталог и цены<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowDown"></use></svg></a></div>
     </div>
     <div class="car">
       <img src="/v2/zeekr.webp" width="2022" height="778" fetchpriority="high" alt="Zeekr 001">
@@ -83,30 +89,129 @@
     <button data-ask data-car="BYD" title="BYD" class="b-byd"><img src="/assets/brand-logos/byd.svg" alt="BYD"></button><button data-ask data-car="Zeekr" title="Zeekr" class="b-zeekr"><img src="/assets/brand-logos/zeekr.svg" alt="Zeekr"></button><button data-ask data-car="Xiaomi" title="Xiaomi" class="b-xiaomi"><img src="/assets/brand-logos/xiaomi.svg" alt="Xiaomi"></button><button data-ask data-car="Lynk & Co" title="Lynk & Co" class="b-lynk-co"><img src="/assets/brand-logos/lynk-co.svg" alt="Lynk & Co"></button><button data-ask data-car="Li Auto" title="Li Auto" class="b-li-auto"><img src="/assets/brand-logos/li-auto.svg" alt="Li Auto"></button><button data-ask data-car="NIO" title="NIO" class="b-nio"><img src="/assets/brand-logos/nio.svg" alt="NIO"></button><button data-ask data-car="XPeng" title="XPeng" class="b-xpeng"><img src="/assets/brand-logos/xpeng.svg" alt="XPeng"></button><button data-ask data-car="AVATR" title="AVATR" class="b-avatr-wordmark"><img src="/assets/brand-logos/avatr-wordmark.svg" alt="AVATR"></button>
   </div></div>
   <section class="prices wrap section" id="prices">
-    <div class="section-title"><h2>Примеры цен</h2><a href="#delivery"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Truck"></use></svg>С доставкой и растаможкой</a></div>
-    <div class="parts">
-      <button data-ask data-car="Zeekr 001" data-name="Передняя фара" class="part">
-        <span class="part-image"></span><span class="model">Zeekr 001</span><strong>Передняя фара</strong>
-        <span class="value">от $350 <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></span>
-      </button><button data-ask data-car="BYD Song Plus" data-name="Передний бампер" class="part">
-        <span class="part-image"></span><span class="model">BYD Song Plus</span><strong>Передний бампер</strong>
-        <span class="value">от $220 <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></span>
-      </button><button data-ask data-car="BYD Tang" data-name="Амортизатор" class="part">
-        <span class="part-image"></span><span class="model">BYD Tang</span><strong>Амортизатор</strong>
-        <span class="value">от $120 <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></span>
-      </button><button data-ask data-car="Li Auto L7" data-name="Лобовое стекло" class="part">
-        <span class="part-image"></span><span class="model">Li Auto L7</span><strong>Лобовое стекло</strong>
-        <span class="value">от $280 <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></span>
-      </button>
+    <div class="section-title"><h2>Каталог и цены</h2><span id="total" aria-live="polite"></span></div>
+    <div class="filters">
+      <input type="search" id="search" maxlength="100" placeholder="Деталь, авто, артикул" aria-label="Поиск">
+      <select id="brand" aria-label="Марка"><option value="">Все марки</option><option value="AVATR">AVATR</option><option value="BYD">BYD</option><option value="Denza">Denza</option><option value="Li Auto">Li Auto</option><option value="Lynk & Co">Lynk & Co</option><option value="NIO">NIO</option><option value="Xiaomi">Xiaomi</option><option value="Zeekr">Zeekr</option></select>
+      <select id="model" aria-label="Модель"><option value="">Все модели</option></select>
+      <select id="category" aria-label="Категория"><option value="">Все детали</option><option value="body">Кузов</option><option value="light">Оптика</option><option value="glass">Стёкла</option><option value="chassis">Ходовая и тормоза</option><option value="other">Электроника</option></select>
+      <select id="kind" aria-label="Цена и наличие"><option value="">Все позиции</option><option value="priced">С ценой</option><option value="stock">В наличии</option><option value="order">Под заказ</option></select>
     </div>
-    <p class="fine">Цены ориентировочные и зависят от комплектации.</p>
+    <div class="legend"><p>В долларах: ориентир с доставкой в Украину и растаможкой.</p><button id="reset" hidden>Сбросить<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div>
+    <div class="parts"><button class="part" data-ask data-name="Передняя фара" data-brand="Zeekr" data-model="001" data-car="Zeekr 001" data-category="light" data-kind="estimate" data-terms="Передняя фара " >
+    <span class="part-image"></span><span class="description"><span class="model">Zeekr 001</span><strong>Передняя фара</strong></span>
+    <span class="amount"><span class="model">Ориентир</span><span class="value">от $350</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Передний бампер" data-brand="BYD" data-model="Song Plus" data-car="BYD Song Plus" data-category="body" data-kind="estimate" data-terms="Передний бампер " >
+    <span class="part-image"></span><span class="description"><span class="model">BYD Song Plus</span><strong>Передний бампер</strong></span>
+    <span class="amount"><span class="model">Ориентир</span><span class="value">от $220</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Амортизатор" data-brand="BYD" data-model="Tang" data-car="BYD Tang" data-category="chassis" data-kind="estimate" data-terms="Амортизатор " >
+    <span class="part-image"></span><span class="description"><span class="model">BYD Tang</span><strong>Амортизатор</strong></span>
+    <span class="amount"><span class="model">Ориентир</span><span class="value">от $120</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Лобовое стекло" data-brand="Li Auto" data-model="L7" data-car="Li Auto L7" data-category="glass" data-kind="estimate" data-terms="Лобовое стекло " >
+    <span class="part-image"></span><span class="description"><span class="model">Li Auto L7</span><strong>Лобовое стекло</strong></span>
+    <span class="amount"><span class="model">Ориентир</span><span class="value">от $280</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><a class="part" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Передній амортизатор Передний амортизатор Front shock absorber UFEC-2905100" hidden>
+    <img src="/assets/images/stock/ufec-2905100-thumb.png" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Denza N7</span><strong>Передний амортизатор</strong><span class="model">UFEC-2905100</span></span>
+    <span class="amount"><span class="model">В наличии</span><span class="value">6 090,30 грн</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+  </a><a class="part" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Правий нижній важіль передньої підвіски Правый нижний рычаг передней подвески Front lower right control arm TA70-2904200BF" hidden>
+    <img src="/assets/images/stock/ta70-2904200bf-thumb.png" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Denza N7</span><strong>Правый нижний рычаг передней подвески</strong><span class="model">TA70-2904200BF</span></span>
+    <span class="amount"><span class="model">В наличии</span><span class="value">4 409,10 грн</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+  </a><a class="part" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" target="_blank" rel="noopener noreferrer" data-brand="Zeekr" data-model="9X" data-car="Zeekr 9X" data-category="light" data-kind="stock" data-terms="Центральний задній ліхтар кришки багажника Центральный задний фонарь Center tail light 6608238787" hidden>
+    <img src="/assets/images/stock/zeekr-6608238787-display-thumb.webp" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Zeekr 9X</span><strong>Центральный задний фонарь</strong><span class="model">6608238787</span></span>
+    <span class="amount"><span class="model">В наличии</span><span class="value">149 500 грн</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+  </a><button class="part" data-ask data-name="Задний левый фонарь" data-brand="Zeekr" data-model="7X" data-car="Zeekr 7X" data-category="light" data-kind="request" data-terms="Задній лівий ліхтар Задний левый фонарь Left tail light " hidden>
+    <span class="description"><span class="model">Zeekr 7X</span><strong>Задний левый фонарь</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задний правый фонарь" data-brand="Zeekr" data-model="7X" data-car="Zeekr 7X" data-category="light" data-kind="request" data-terms="Задній правий ліхтар Задний правый фонарь Right tail light " hidden>
+    <span class="description"><span class="model">Zeekr 7X</span><strong>Задний правый фонарь</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Фаркоп" data-brand="Zeekr" data-model="7X" data-car="Zeekr 7X" data-category="body" data-kind="request" data-terms="Фаркоп Фаркоп Tow bar " hidden>
+    <span class="description"><span class="model">Zeekr 7X</span><strong>Фаркоп</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Брызговик подкрылка" data-brand="Zeekr" data-model="007" data-car="Zeekr 007" data-category="body" data-kind="request" data-terms="Бризковик підкрилка Брызговик подкрылка Wheel arch mudguard " hidden>
+    <span class="description"><span class="model">Zeekr 007</span><strong>Брызговик подкрылка</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Передние тормозные колодки" data-brand="Zeekr" data-model="007" data-car="Zeekr 007" data-category="chassis" data-kind="request" data-terms="Передні гальмівні колодки Передние тормозные колодки Front brake pads " hidden>
+    <span class="description"><span class="model">Zeekr 007</span><strong>Передние тормозные колодки</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Колёсный диск 22″" data-brand="Zeekr" data-model="8X" data-car="Zeekr 8X" data-category="chassis" data-kind="request" data-terms="Колісний диск 22″ Колёсный диск 22″ 22″ wheel rim " hidden>
+    <span class="description"><span class="model">Zeekr 8X</span><strong>Колёсный диск 22″</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Кнопка открытия багажника" data-brand="Zeekr" data-model="X" data-car="Zeekr X" data-category="other" data-kind="request" data-terms="Кнопка відкривання багажника Кнопка открытия багажника Tailgate release button " hidden>
+    <span class="description"><span class="model">Zeekr X</span><strong>Кнопка открытия багажника</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Нижняя накладка заднего бампера" data-brand="BYD" data-model="Yuan Up" data-car="BYD Yuan Up" data-category="body" data-kind="request" data-terms="Нижня накладка заднього бампера Нижняя накладка заднего бампера Lower rear bumper trim " hidden>
+    <span class="description"><span class="model">BYD Yuan Up</span><strong>Нижняя накладка заднего бампера</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задний правый противотуманный фонарь" data-brand="BYD" data-model="Song L" data-car="BYD Song L" data-category="light" data-kind="request" data-terms="Задній правий протитуманний ліхтар Задний правый противотуманный фонарь Right rear fog light " hidden>
+    <span class="description"><span class="model">BYD Song L</span><strong>Задний правый противотуманный фонарь</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Передняя фара" data-brand="BYD" data-model="Song Plus" data-car="BYD Song Plus" data-category="light" data-kind="request" data-terms="Передня фара Передняя фара Headlight " hidden>
+    <span class="description"><span class="model">BYD Song Plus</span><strong>Передняя фара</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Блок управления SRS" data-brand="BYD" data-model="Song Plus" data-car="BYD Song Plus" data-category="other" data-kind="request" data-terms="Блок керування SRS Блок управления SRS SRS control module " hidden>
+    <span class="description"><span class="model">BYD Song Plus</span><strong>Блок управления SRS</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Дверь багажника" data-brand="BYD" data-model="Sea Lion 06" data-car="BYD Sea Lion 06" data-category="body" data-kind="request" data-terms="Двері багажника Дверь багажника Tailgate " hidden>
+    <span class="description"><span class="model">BYD Sea Lion 06</span><strong>Дверь багажника</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задний бампер" data-brand="BYD" data-model="Sea Lion 06" data-car="BYD Sea Lion 06" data-category="body" data-kind="request" data-terms="Задній бампер Задний бампер Rear bumper " hidden>
+    <span class="description"><span class="model">BYD Sea Lion 06</span><strong>Задний бампер</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Стекло задней левой двери" data-brand="BYD" data-model="Song Pro" data-car="BYD Song Pro" data-category="glass" data-kind="request" data-terms="Скло задніх лівих дверей Стекло задней левой двери Left rear door glass " hidden>
+    <span class="description"><span class="model">BYD Song Pro</span><strong>Стекло задней левой двери</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Наконечники рулевых тяг" data-brand="BYD" data-model="Dolphin" data-car="BYD Dolphin" data-category="chassis" data-kind="request" data-terms="Наконечники кермових тяг Наконечники рулевых тяг Tie rod ends " hidden>
+    <span class="description"><span class="model">BYD Dolphin</span><strong>Наконечники рулевых тяг</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Левый тормозной суппорт" data-brand="AVATR" data-model="07" data-car="AVATR 07" data-category="chassis" data-kind="request" data-terms="Лівий гальмівний супорт Левый тормозной суппорт Left brake caliper " hidden>
+    <span class="description"><span class="model">AVATR 07</span><strong>Левый тормозной суппорт</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Правый тормозной суппорт" data-brand="AVATR" data-model="07" data-car="AVATR 07" data-category="chassis" data-kind="request" data-terms="Правий гальмівний супорт Правый тормозной суппорт Right brake caliper " hidden>
+    <span class="description"><span class="model">AVATR 07</span><strong>Правый тормозной суппорт</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задний бампер" data-brand="AVATR" data-model="11" data-car="AVATR 11" data-category="body" data-kind="request" data-terms="Задній бампер Задний бампер Rear bumper " hidden>
+    <span class="description"><span class="model">AVATR 11</span><strong>Задний бампер</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Колёсный диск 22″" data-brand="AVATR" data-model="11" data-car="AVATR 11" data-category="chassis" data-kind="request" data-terms="Колісний диск 22″ Колёсный диск 22″ 22″ wheel rim " hidden>
+    <span class="description"><span class="model">AVATR 11</span><strong>Колёсный диск 22″</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задняя световая панель" data-brand="Lynk & Co" data-model="09 EM-P" data-car="Lynk & Co 09 EM-P" data-category="light" data-kind="request" data-terms="Задня світлова панель Задняя световая панель Rear light bar " hidden>
+    <span class="description"><span class="model">Lynk & Co 09 EM-P</span><strong>Задняя световая панель</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Уплотнитель двери багажника" data-brand="Lynk & Co" data-model="09 EM-P" data-car="Lynk & Co 09 EM-P" data-category="body" data-kind="request" data-terms="Ущільнювач дверей багажника Уплотнитель двери багажника Tailgate seal " hidden>
+    <span class="description"><span class="model">Lynk & Co 09 EM-P</span><strong>Уплотнитель двери багажника</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Задний левый внутренний фонарь" data-brand="Denza" data-model="N8L" data-car="Denza N8L" data-category="light" data-kind="request" data-terms="Задній лівий внутрішній ліхтар Задний левый внутренний фонарь Left inner tail light " hidden>
+    <span class="description"><span class="model">Denza N8L</span><strong>Задний левый внутренний фонарь</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Нижняя накладка заднего бампера" data-brand="Li Auto" data-model="L7" data-car="Li Auto L7" data-category="body" data-kind="request" data-terms="Нижня накладка заднього бампера Нижняя накладка заднего бампера Lower rear bumper trim " hidden>
+    <span class="description"><span class="model">Li Auto L7</span><strong>Нижняя накладка заднего бампера</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Передние тормозные колодки" data-brand="Li Auto" data-model="L7" data-car="Li Auto L7" data-category="chassis" data-kind="request" data-terms="Передні гальмівні колодки Передние тормозные колодки Front brake pads " hidden>
+    <span class="description"><span class="model">Li Auto L7</span><strong>Передние тормозные колодки</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Нижняя накладка передней правой двери" data-brand="Li Auto" data-model="L9 Pro" data-car="Li Auto L9 Pro" data-category="body" data-kind="request" data-terms="Нижня накладка передніх правих дверей Нижняя накладка передней правой двери Lower right front door trim " hidden>
+    <span class="description"><span class="model">Li Auto L9 Pro</span><strong>Нижняя накладка передней правой двери</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Верхняя часть переднего бампера" data-brand="NIO" data-model="EL6" data-car="NIO EL6" data-category="body" data-kind="request" data-terms="Верхня частина переднього бампера Верхняя часть переднего бампера Upper front bumper " hidden>
+    <span class="description"><span class="model">NIO EL6</span><strong>Верхняя часть переднего бампера</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Заднее правое треугольное стекло" data-brand="Xiaomi" data-model="YU7" data-car="Xiaomi YU7" data-category="glass" data-kind="request" data-terms="Заднє праве трикутне скло Заднее правое треугольное стекло Right rear quarter glass " hidden>
+    <span class="description"><span class="model">Xiaomi YU7</span><strong>Заднее правое треугольное стекло</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button><button class="part" data-ask data-name="Стекло правой пассажирской двери" data-brand="Xiaomi" data-model="SU7" data-car="Xiaomi SU7" data-category="glass" data-kind="request" data-terms="Скло правих пасажирських дверей Стекло правой пассажирской двери Right passenger door glass " hidden>
+    <span class="description"><span class="model">Xiaomi SU7</span><strong>Стекло правой пассажирской двери</strong></span>
+    <span class="amount"><span class="model">Под заказ</span><span class="value">Уточнить цену</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
+  </button></div>
+    <div id="empty" hidden><p>Совпадений нет. Подберём деталь отдельно.</p><button data-ask>Спросить менеджера<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button></div>
+    <button id="more">Показать ещё <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button>
     <div class="promise">
       <div><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ShieldCheck"></use></svg><p>Ошиблись при подборе по VIN? <strong>Решим за наш счёт.</strong></p></div>
       <div><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#PackageCheck"></use></svg><p>До оплаты фиксируем цену и список деталей в договоре.</p></div>
     </div>
   </section>
-  <section id="delivery" class="process"><div class="wrap section">
-    <div class="section-title"><h2>От подбора до доставки</h2></div>
+  <details id="delivery" class="process"><summary class="wrap">Фото заказов и отзывы<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></summary><div class="wrap section">
     <div class="story">
       <div class="steps"><button aria-pressed="true" data-step="0" data-src="/assets/gallery-16.jpg"><span>01</span><strong>Проверяем совместимость</strong><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg><span class="explain">Пришлите модель и название детали. По VIN или фото маркировки проверим крепления, разъёмы и комплектацию.</span></button><button aria-pressed="false" data-step="1" data-src="/assets/gallery-1.jpg"><span>02</span><strong>Фиксируем цену</strong><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg><span class="explain">Сравним варианты и согласуем срок. До оплаты зафиксируем деталь и итоговую сумму в договоре и счёте.</span></button><button aria-pressed="false" data-step="2" data-src="/assets/gallery-15.jpg"><span>03</span><strong>Показываем до отправки</strong><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg><span class="explain">Пришлём фото запчасти и упаковки из Китая. После отправки дадим номер для отслеживания.</span></button></div>
       <figure><img id="evidence" src="/assets/gallery-16.jpg" loading="lazy" alt="Проверяем совместимость"><figcaption><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg> Фото заказов EVLine</figcaption></figure>
@@ -115,7 +220,7 @@
       <div aria-live="polite"><blockquote ><p>«Фару на Zeekr 001 в Украине не нашла нигде. Ребята нашли у дилера в Китае, прислали фото перед отправкой…»</p><cite>Ирина · Zeekr 001 · Львов</cite></blockquote><blockquote hidden><p>«Заказывал задний бампер на Song Plus после небольшого ДТП. По VIN подобрали с первого раза…»</p><cite>Александр · BYD Song Plus · Киев</cite></blockquote><blockquote hidden><p>«Работаем с EVLine полгода: берем расходники и оптику под заказы клиентов. Ни одной ошибки подбора за всё время, сроки держат, по оплате всё прозрачно.»</p><cite>СТО-партнёр · Киев</cite></blockquote></div>
       <div class="switch"><button aria-label="Предыдущий отзыв"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronLeft"></use></svg></button><span>1 / 3</span><button aria-label="Следующий отзыв"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg></button></div>
     </div>
-  </div></section>
+  </div></details>
   <section class="wrap section faq"><h2>Частые вопросы</h2>
     <div><details><summary>Можно заказать без VIN?<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg></summary><p>Да. Для начала достаточно модели, года выпуска и названия детали или её фото. Если есть разные варианты, попросим VIN до заказа.</p></details><details><summary>Сколько времени занимает доставка?<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg></summary><p>Авиа от 20 дней, морем около 60 дней с момента отправки. На подбор и проверку в Китае обычно нужно ещё 1–4 дня.</p></details><details><summary>Как проходит оплата?<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg></summary><p>Предоплату согласуем до выкупа. Оплата на счёт ФОП. Вы получаете счёт, договор со спецификацией и квитанцию.</p></details><details><summary>Что если запчасть не подойдёт?<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg></summary><p>Если мы ошиблись при подборе по VIN, решим вопрос за наш счёт. Условия гарантии на заводской брак сообщим до оплаты.</p></details></div>
   </section>
@@ -138,6 +243,7 @@
 </div>
 <div data-seller-identity style="width:min(1140px,calc(100% - 40px));margin:18px auto 0;font-size:13px;line-height:1.6">EVLine — торговое название деятельности ФОП Ванюшин Євген Анатолійович, владельца сайта и продавца запчастей. <a href="/ru/privacy/#seller" style="color:inherit;text-decoration:underline">О продавце и контакты</a></div>
 </footer>
+<dialog class="topic" id="topic0" aria-labelledby="label0"><div class="dialog-head"><h2 id="label0">Можно заказать без VIN?</h2><button class="close" aria-label="Закрыть"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div><p>Да. Для начала достаточно модели, года выпуска и названия детали или её фото. Если есть разные варианты, попросим VIN до заказа.</p></dialog><dialog class="topic" id="topic1" aria-labelledby="label1"><div class="dialog-head"><h2 id="label1">Что входит в цену?</h2><button class="close" aria-label="Закрыть"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div><p>Для заказов из Китая считаем деталь, доставку в Украину и растаможку. До оплаты фиксируем сумму в счёте и договоре.</p></dialog><dialog class="topic" id="topic2" aria-labelledby="label2"><div class="dialog-head"><h2 id="label2">Сколько времени занимает доставка?</h2><button class="close" aria-label="Закрыть"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div><p>Авиа от 20 дней, морем около 60 дней с момента отправки. На подбор и проверку в Китае обычно нужно ещё 1–4 дня.</p></dialog>
 <dialog id="quote" aria-labelledby="heading">
   <div class="dialog-head"><h2 id="heading">Подбор запчастей</h2><button aria-label="Закрыть" class="close"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div>
   <form method="dialog">

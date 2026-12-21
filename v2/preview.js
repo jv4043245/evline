@@ -1,4 +1,4 @@
-import {models,parseNeed,lookup,needsSide} from "./lookup.mjs";
+import {models,parseNeed,lookup,needsSide,catalogMatch} from "./lookup.mjs";
 const locales = ["uk", "ru", "en"];
 const index = locales.indexOf(document.documentElement.lang);
 // Old shared preview links used a query instead of a language directory.
@@ -53,7 +53,7 @@ addEventListener("scroll",positionDock,{passive:true});
 addEventListener("resize",positionDock);
 positionDock();
 
-const dialog=$("#quote"), chats=$("#chats"), form=$("form");
+const dialog=$("#quote"), chats=$("#chats"), form=$("#quote form");
 const photo=$("#photo"), part=$("#part"), reply=$("#reply"), need=$("#need");
 const via=$("#via");
 all("[data-chat]").forEach(btn=>btn.onclick=()=>chats.showModal());
@@ -88,7 +88,7 @@ function suggest() {
   hint.hidden=matches.length>0 || !detected;
   if(!hint.hidden){
     hint.querySelector("span").textContent=detected;
-    const examples=all(".part");
+    const examples=all("[data-kind=estimate]");
     const i=examples.findIndex(el=>el.dataset.car===detected);
     hint.querySelector("strong").textContent=i>=0 && indicative[i].test(rest)
       ? tr("Орієнтир","Ориентир","Estimate")+": "+examples[i].querySelector(".value").textContent.trim() : "";
@@ -149,14 +149,13 @@ need.oninput=()=>{
   }
 };
 part.oninput=()=>{position.value="";syncParts(part.value)};
-need.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing) $(".headline [data-ask]").click()};
 all(".point").forEach(btn=>btn.onclick=()=>{
   const items=list(), name=btn.dataset.name;
   const i=items.findIndex(x=>same(x,name));
   if(i<0)items.push(name);
   else items.splice(i,1);
   const value=items.join(", ");
-  if(value.length>need.maxLength){$(".headline [data-ask]").click();return}
+  if(value.length>need.maxLength){$(".dock [data-ask]").click();return}
   syncParts(value);
   need.scrollLeft=need.scrollWidth;
 });
@@ -178,14 +177,15 @@ via.onchange=()=>setChannel(via.selectedIndex);
 // A price example is a separate request. Keep the visitor's own parts and photos.
 let draft;
 all("[data-ask]").forEach(btn=>btn.onclick=()=>{
-  if(btn.dataset.name){
+  if(btn.dataset.name || btn.closest("#empty")){
     const photos=new DataTransfer();
     for(const file of photo.files)photos.items.add(file);
     draft={autoCar,side:position.value,car:$("#car").value,parts:need.value,vin:$("#vin").value,vinHidden:$("#vin").hidden,photos:photos.files};
     photo.value="";
     reflectPhoto();
     position.value="";
-    syncParts(btn.dataset.name);
+    syncParts(btn.dataset.name || $("#search").value);
+    if(!btn.dataset.car){clearVin();car.value="";autoCar=false;}
   }
   if(btn.dataset.car){
     autoCar=false;
@@ -205,6 +205,7 @@ all("[data-ask]").forEach(btn=>btn.onclick=()=>{
     }
   }
   modelOptions();
+  if(!channel&&!reply.value)reply.value=$("#callback").value;
   dialog.showModal();
   dialog.scrollTop=0;
 });
@@ -233,7 +234,7 @@ form.onsubmit=e=>{
     part.setCustomValidity(tr("Вкажіть деталь або додайте фото","Укажите деталь или добавьте фото","Enter a part or attach a photo"));
   }
   const v=reply.value.trim();
-  if((reply.type==="tel"&&!/^\+?\d{7,15}$/.test(v.replace(/[\s()-]/g,"")))||
+  if((reply.type==="tel"&&!validPhone(v))||
      (channel===1&&!/^@?[a-zA-Z0-9_]{5,32}$/.test(v))){
     reply.setCustomValidity(channel===1?tr("Вкажіть @username","Укажите @username","Enter @username"):tr("Перевірте номер телефону","Проверьте номер телефона","Check the phone number"));
   }
@@ -247,7 +248,7 @@ $(".complete button").onclick=()=>dialog.close();
 dialog.onclose=()=>{
   if(form.hidden){
     autoCar=false;
-    form.reset();clearVin();
+    form.reset();clearVin();if(!draft)$("#fast").reset();
     for(const key of Object.keys(contacts))delete contacts[key];
     reply.value="";setChannel(0);reflectPhoto();syncParts("");
     $(".complete").hidden=true;form.hidden=false;
@@ -264,4 +265,78 @@ dialog.onclose=()=>{
     position.value=draft.side;
     draft=null;
   }
+};
+
+const validPhone=value=>/^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g,""));
+const callback=$("#callback");
+callback.oninput=()=>callback.setCustomValidity("");
+$("#fast").onsubmit=event=>{
+  event.preventDefault();
+  if(!validPhone(callback.value)){
+    callback.setCustomValidity(tr("Перевірте номер телефону","Проверьте номер телефона","Check the phone number"));
+    callback.reportValidity();
+    return;
+  }
+  $(".complete p").textContent=[need.value,photo.files[0]?.name,callback.value].filter(Boolean).join(" · ");
+  form.hidden=true;
+  $(".complete").hidden=false;
+  dialog.showModal();
+  $(".complete button").focus();
+};
+all("[data-topic]").forEach(btn=>btn.onclick=()=>$("#topic"+btn.dataset.topic).showModal());
+
+const rows=all(".part");
+const search=$("#search"),brand=$("#brand"),model=$("#model"),category=$("#category"),kind=$("#kind");
+const more=$("#more"),reset=$("#reset");
+let limit=4;
+function populateModels(){
+  model.length=1;
+  const cars=rows.filter(el=>!brand.value||brand.value===el.dataset.brand).map(el=>el.dataset.car);
+  for(const car of [...new Set(cars)].sort()){
+    const label=brand.value?car.slice(brand.value.length+1):car;
+    model.add(new Option(label,car));
+  }
+}
+function filterCatalog(){
+  const matches=rows.filter(({dataset:d})=>
+    (!brand.value||brand.value===d.brand) && (!model.value||model.value===d.car) &&
+    (!category.value||category.value===d.category) &&
+    (!kind.value || (kind.value==="priced"?d.kind!=="request":kind.value==="stock"?d.kind==="stock":d.kind!=="stock")) &&
+    catalogMatch(search.value,d));
+  const visible=new Set(matches.slice(0,limit));
+  rows.forEach(el=>el.hidden=!visible.has(el));
+  $("#empty").hidden=matches.length>0;
+  const ask=$("#empty button");
+  ask.dataset.car=model.value||brand.value;
+  $("#total").textContent=tr("Знайдено: ","Найдено: ","Found: ")+matches.length;
+  more.hidden=matches.length<=limit;
+  reset.hidden=![search,brand,model,category,kind].some(el=>el.value);
+}
+populateModels();
+filterCatalog();
+for(const el of [search,brand,model,category,kind]){
+  el.addEventListener(el===search?"input":"change",()=>{
+    if(el===brand)populateModels();
+    if(el===model && model.value && !brand.value){
+      const selected=model.value;
+      brand.value=rows.find(el=>el.dataset.car===selected).dataset.brand;
+      populateModels();
+      model.value=selected;
+    }
+    limit=4;
+    filterCatalog();
+  });
+}
+more.onclick=()=>{
+  const next=all(".part:not([hidden])").length;
+  limit+=8;
+  filterCatalog();
+  all(".part:not([hidden])")[next]?.focus({preventScroll:true});
+};
+reset.onclick=()=>{
+  search.value=brand.value=kind.value=category.value="";
+  populateModels();
+  limit=4;
+  filterCatalog();
+  search.focus();
 };

@@ -6,6 +6,9 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 
 const stockItems = JSON.parse(readFileSync(new URL("stock-catalog.json",import.meta.url),"utf8"));
 
+// Curated part names only. Last column: confirmed historical unit price in UAH, or null.
+const history = JSON.parse(readFileSync(new URL("v2-orders.json",import.meta.url),"utf8"));
+
 const locales = ["uk", "ru", "en"];
 const paths = ["/v2/", "/v2/ru/", "/v2/en/"];
 for (const [index, lang] of locales.entries()) {
@@ -21,6 +24,7 @@ const site = "https://evline.com.ua";
 const icon = name => `<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#${name}"></use></svg>`;
 const ext = (path, label) => `<a href="${site + path}" target="_blank" rel="noopener noreferrer">${label} ${icon("ArrowUpRight")}</a>`;
 const logo = '<a class="logo" href="#top" aria-label="EVLine"><img src="/assets/logo.svg" width="128" height="52" alt="EVLine"></a>';
+const inventory=[];
 const products=stockItems.filter(p=>p.inStock && p.price!=null).map(p=>{
   const [family,ru,en]=({
     "UFEC-2905100":["shock","Передний амортизатор","Front shock absorber"],
@@ -31,6 +35,8 @@ const products=stockItems.filter(p=>p.inStock && p.price!=null).map(p=>{
   const slug=[p.brand,p.model,p.sku].join("/").toLowerCase();
   const href=site+(lang==="en"?"/en/in-stock/":"/v-nayavnosti/")+slug+"/";
   const price=p.price.toLocaleString(lang==="uk"?"uk-UA":lang,{minimumFractionDigits:p.price%1?2:0,maximumFractionDigits:2});
+  inventory.push({brand:p.brand,model:p.model,category:family==="lamp"?"light":"chassis",
+    names:[p.name,ru,en],href,sku:p.sku,image:p.thumbnail,price:price+" "+tr("грн","грн","UAH")});
   return `<a hidden data-family="${family}" data-sku="${p.sku}" data-brand="${p.brand}" data-car="${car}" data-cross="${p.cross||""}" href="${href}" target="_blank" rel="noopener noreferrer">
         <img src="${p.thumbnail}" loading="lazy" alt="" width="62" height="54">
         <span><strong>${tr(p.name,ru,en)} · ${car}</strong><span class="code">${p.sku}</span>
@@ -47,7 +53,7 @@ const order = `<button class="primary" data-ask>${quote} ${icon("ArrowRight")}</
 const program = tr("Програмування","Программирование","Programming");
 const contacts = tr("Контакти","Контакты","Contacts");
 const stock = tr("В наявності","В наличии","In stock");
-const priceTitle = tr("Приклади цін","Примеры цен","Price examples");
+const priceTitle = tr("Каталог і ціни","Каталог и цены","Catalog & prices");
 const hours = tr("Пн–Пт, 10:00–18:00","Пн–Пт, 10:00–18:00","Mon–Fri, 10:00–18:00");
 const names = [
   tr("Передня фара","Передняя фара","Headlight"),
@@ -57,6 +63,37 @@ const names = [
   tr("Колісний диск","Колёсный диск","Wheel rim")
 ];
 const prices = [["Zeekr 001",350],["BYD Song Plus",220],["BYD Tang",120],["Li Auto L7",280]];
+const categories = {
+  body:tr("Кузов","Кузов","Body"),
+  light:tr("Оптика","Оптика","Lighting"),
+  glass:tr("Скло","Стёкла","Glass"),
+  chassis:tr("Ходова та гальма","Ходовая и тормоза","Running gear & brakes"),
+  other:tr("Електроніка","Электроника","Electronics")
+};
+const estimates=prices.map(([car,price],i)=>{
+  const brand=car.startsWith("Li Auto")?"Li Auto":car.split(" ")[0];
+  return {brand,model:car.slice(brand.length+1),category:["light","body","chassis","glass"][i],
+    name:names[i],example:i,price:tr("від","от","from")+" $"+price};
+});
+const requests=history.map(([brand,model,category,uk,ru,en,uah])=>{
+  if(!categories[category] || (uah!==null && (!Number.isFinite(uah)||uah<=0)))throw Error("Check v2 order row: "+brand+" "+model);
+  return {brand,model,category,names:[uk,ru,en],price:uah?uah.toLocaleString("uk-UA")+" "+tr("грн","грн","UAH"):""};
+});
+const catalog=[...estimates,...inventory,...requests];
+const options=entries=>Object.entries(entries).map(([key,label])=>`<option value="${key}">${label}</option>`).join("");
+function row({brand,model,category,name,names,example,price,sku,image,href},i){
+  const car=brand+" "+model;
+  const kind=href?"stock":example!=null?"estimate":price?"past":"request";
+  const label={stock,estimate:tr("Орієнтир","Ориентир","Estimate"),past:tr("Ціна в замовленні","Цена в заказе","Past price"),request:tr("Під замовлення","Под заказ","On request")}[kind];
+  const tag=href?"a":"button";
+  name=name||names[index];
+  const action=href?`href="${href}" target="_blank" rel="noopener noreferrer"`:`data-ask data-name="${name}"`;
+  const visual=href?`<img src="${image}" width="80" height="56" loading="lazy" alt="">`:example!=null?`<span class="part-image"></span>`:"";
+  return `<${tag} class="part" ${action} data-brand="${brand}" data-model="${model}" data-car="${car}" data-category="${category}" data-kind="${kind}" data-terms="${names?.join(" ")||name} ${sku||""}" ${i>=4?"hidden":""}>
+    ${visual}<span class="description"><span class="model">${car}</span><strong>${name}</strong>${sku?`<span class="model">${sku}</span>`:""}</span>
+    <span class="amount"><span class="model">${label}</span><span class="value">${price||tr("Дізнатися ціну","Уточнить цену","Get price")}</span></span>${icon(href?"ArrowUpRight":"ChevronRight")}
+  </${tag}>`;
+}
 const brands = [["byd","BYD"],["zeekr","Zeekr"],["xiaomi","Xiaomi"],["lynk-co","Lynk & Co"],["li-auto","Li Auto"],["nio","NIO"],["xpeng","XPeng"],["avatr-wordmark","AVATR"]];
 const steps = [
   [tr("Звіряємо сумісність","Проверяем совместимость","We check the fit"),
@@ -71,6 +108,11 @@ const questions = [
   [tr("Скільки часу займає доставка?","Сколько времени занимает доставка?","How long does shipping take?"),tr("Авіа від 20 днів, морем близько 60 днів з моменту відправлення. На підбір та перевірку в Китаї зазвичай потрібно ще 1–4 дні.","Авиа от 20 дней, морем около 60 дней с момента отправки. На подбор и проверку в Китае обычно нужно ещё 1–4 дня.","Air freight takes at least 20 days and sea freight about 60 days from dispatch. Allow another 1–4 days for sourcing and inspection in China.")],
   [tr("Як відбувається оплата?","Как проходит оплата?","How do I pay?"),tr("Суму передоплати узгоджуємо до викупу. Оплата на рахунок ФОП. Ви отримуєте рахунок, договір зі специфікацією та квитанцію.","Предоплату согласуем до выкупа. Оплата на счёт ФОП. Вы получаете счёт, договор со спецификацией и квитанцию.","We agree on the advance payment before purchase. You pay a business bank account and receive an invoice, a contract with the part specification and a receipt.")],
   [tr("Що як запчастина не підійде?","Что если запчасть не подойдёт?","What if the part doesn’t fit?"),tr("Якщо ми помилилися під час підбору за VIN, вирішимо питання за наш рахунок. Умови гарантії на заводський брак повідомимо до оплати.","Если мы ошиблись при подборе по VIN, решим вопрос за наш счёт. Условия гарантии на заводской брак сообщим до оплаты.","If our VIN match was wrong, we’ll resolve it at our expense. We explain the warranty for manufacturing defects before you pay.")]
+];
+const topics=[
+  [tr("VIN або фото","VIN или фото","VIN or photo"),questions[0]],
+  [tr("Ціна під ключ","Цена под ключ","All-in price"),[tr("Що входить у ціну?","Что входит в цену?","What’s included?"),tr("Для замовлень з Китаю рахуємо деталь, доставку в Україну та розмитнення. До оплати фіксуємо суму в рахунку та договорі.","Для заказов из Китая считаем деталь, доставку в Украину и растаможку. До оплаты фиксируем сумму в счёте и договоре.","For orders from China we include the part, shipping to Ukraine and customs. We confirm the total in your invoice and contract before payment.")]],
+  [tr("Від 20 днів","От 20 дней","From 20 days"),questions[1]]
 ];
 const title = tr("Запчастини для","Запчасти для","Car parts");
 const title2 = tr('авто <em>з Китаю</em>', 'авто <em>из Китая</em>', '<em>from China</em>');
@@ -131,7 +173,8 @@ return `<!doctype html>
     <div class="wrap headline">
       <div class="route">${tr("Китай","Китай","China")} ${icon("MoveRight")} ${tr("Україна","Украина","Ukraine")}</div>
       <h1>${title}<br>${title2}</h1>
-      <p>${tr("Підберемо за VIN або фото. Порахуємо ціну з доставкою та розмитненням.","Подберём по VIN или фото. Рассчитаем цену с доставкой и растаможкой.","We match parts by VIN or photo and quote the full cost, including shipping and customs.")}</p>
+      <div class="topics">${topics.map(([label],i)=>`<button data-topic="${i}">${label}${icon("ChevronDown")}</button>`).join("")}</div>
+      <form id="fast" method="dialog">
       <div class="quick">
         <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="${tr("Потрібні деталі","Нужные детали","Parts needed")}" placeholder="${tr("Деталь, модель або артикул","Деталь, модель или артикул","Part, model or OEM number")}">
         <button class="attach" type="button" title="${upload}" aria-label="${upload}">${icon("Camera")}<span hidden></span></button>
@@ -140,8 +183,13 @@ return `<!doctype html>
         ${products}
         <div id="identified" hidden>${icon("Check")}<span></span><strong></strong></div>
       </div>
-      <div class="actions">${order} ${chat}</div>
-      <div class="time">${icon("Clock3")}${tr("Відповідаємо до 30 хв у робочий час","Отвечаем до 30 минут в рабочее время","We reply within 30 minutes during business hours")}</div>
+      <div class="actions">
+        <input type="tel" id="callback" autocomplete="tel" maxlength="26" required placeholder="${tr("Ваш телефон","Ваш телефон","Phone number")}" aria-label="${tr("Ваш телефон","Ваш телефон","Phone number")}">
+        <button type="submit" class="primary">${tr("Дізнатися ціну","Узнать цену","Get a quote")}${icon("ArrowRight")}</button>
+      </div>
+      <small>${demo}</small>
+      </form>
+      <div class="shortcuts">${chat}<a href="#prices">${priceTitle}${icon("ArrowDown")}</a></div>
     </div>
     <div class="car">
       <img src="/v2/zeekr.webp" width="2022" height="778" fetchpriority="high" alt="Zeekr 001">
@@ -152,21 +200,24 @@ return `<!doctype html>
     ${brands.map(([src,b])=>`<button data-ask data-car="${b}" title="${b}" class="b-${src}"><img src="/assets/brand-logos/${src}.svg" alt="${b}"></button>`).join("")}
   </div></div>
   <section class="prices wrap section" id="prices">
-    <div class="section-title"><h2>${priceTitle}</h2><a href="#delivery">${icon("Truck")}${tr("З доставкою та розмитненням","С доставкой и растаможкой","Shipping and customs included")}</a></div>
-    <div class="parts">
-      ${prices.map(([car,value],i)=>`<button data-ask data-car="${car}" data-name="${names[i]}" class="part">
-        <span class="part-image"></span><span class="model">${car}</span><strong>${names[i]}</strong>
-        <span class="value">${tr("від","от","from")} $${value} ${icon("ArrowUpRight")}</span>
-      </button>`).join("")}
+    <div class="section-title"><h2>${priceTitle}</h2><span id="total" aria-live="polite"></span></div>
+    <div class="filters">
+      <input type="search" id="search" maxlength="100" placeholder="${tr("Деталь, авто, артикул","Деталь, авто, артикул","Part, car, OEM number")}" aria-label="${tr("Пошук","Поиск","Search")}">
+      <select id="brand" aria-label="${tr("Марка","Марка","Brand")}"><option value="">${tr("Усі марки","Все марки","All makes")}</option>${options(Object.fromEntries([...new Set(catalog.map(x=>x.brand))].sort().map(x=>[x,x])))}</select>
+      <select id="model" aria-label="${tr("Модель","Модель","Model")}"><option value="">${tr("Усі моделі","Все модели","All models")}</option></select>
+      <select id="category" aria-label="${tr("Категорія","Категория","Category")}"><option value="">${tr("Усі деталі","Все детали","All parts")}</option>${options(categories)}</select>
+      <select id="kind" aria-label="${tr("Ціна й наявність","Цена и наличие","Price & availability")}"><option value="">${tr("Усі позиції","Все позиции","All listings")}</option><option value="priced">${tr("З ціною","С ценой","With price")}</option><option value="stock">${stock}</option><option value="order">${tr("Під замовлення","Под заказ","To order")}</option></select>
     </div>
-    <p class="fine">${tr("Ціни орієнтовні й залежать від комплектації.","Цены ориентировочные и зависят от комплектации.","Prices are estimates and depend on your trim level.")}</p>
+    <div class="legend"><p>${tr("У доларах: орієнтир з доставкою в Україну й розмитненням.","В долларах: ориентир с доставкой в Украину и растаможкой.","USD estimates include shipping to Ukraine and customs.")}</p><button id="reset" hidden>${tr("Скинути","Сбросить","Reset")}${icon("X")}</button></div>
+    <div class="parts">${catalog.map(row).join("")}</div>
+    <div id="empty" hidden><p>${tr("Збігів немає. Підберемо деталь окремо.","Совпадений нет. Подберём деталь отдельно.","No matches. We can source other parts.")}</p><button data-ask>${tr("Запитати менеджера","Спросить менеджера","Ask our team")}${icon("ArrowRight")}</button></div>
+    <button id="more">${tr("Показати ще","Показать ещё","Show more")} ${icon("ChevronDown")}</button>
     <div class="promise">
       <div>${icon("ShieldCheck")}<p>${tr("Помилилися з підбором за VIN?","Ошиблись при подборе по VIN?","Wrong part after our VIN check?")} <strong>${tr("Вирішимо за наш рахунок.","Решим за наш счёт.","We’ll fix it at our expense.")}</strong></p></div>
       <div>${icon("PackageCheck")}<p>${tr("До оплати фіксуємо ціну та перелік деталей у договорі.","До оплаты фиксируем цену и список деталей в договоре.","Your contract lists all parts and the total before you pay.")}</p></div>
     </div>
   </section>
-  <section id="delivery" class="process"><div class="wrap section">
-    <div class="section-title"><h2>${tr("Від підбору до доставки","От подбора до доставки","From sourcing to delivery")}</h2></div>
+  <details id="delivery" class="process"><summary class="wrap">${tr("Фото замовлень та відгуки","Фото заказов и отзывы","Orders & reviews")}${icon("ChevronDown")}</summary><div class="wrap section">
     <div class="story">
       <div class="steps">${steps.map(([label,text],i)=>`<button aria-pressed="${!i}" data-step="${i}" data-src="/assets/gallery-${steps[i][2]}.jpg"><span>0${i+1}</span><strong>${label}</strong>${icon('ChevronRight')}<span class="explain">${text}</span></button>`).join('')}</div>
       <figure><img id="evidence" src="/assets/gallery-16.jpg" loading="lazy" alt="${steps[0][0]}"><figcaption>${icon("Camera")} ${tr("Фото замовлень EVLine","Фото заказов EVLine","EVLine order photos")}</figcaption></figure>
@@ -175,7 +226,7 @@ return `<!doctype html>
       <div aria-live="polite">${reviews.map(([text,by],i)=>`<blockquote ${i?"hidden":""}><p>«${text}»</p><cite>${by}</cite></blockquote>`).join("")}</div>
       <div class="switch"><button aria-label="${tr("Попередній відгук","Предыдущий отзыв","Previous review")}">${icon("ChevronLeft")}</button><span>1 / ${reviews.length}</span><button aria-label="${tr("Наступний відгук","Следующий отзыв","Next review")}">${icon("ChevronRight")}</button></div>
     </div>
-  </div></section>
+  </div></details>
   <section class="wrap section faq"><h2>${tr("Часті запитання","Частые вопросы","Common questions")}</h2>
     <div>${questions.map(([q,a])=>`<details><summary>${q}${icon("Plus")}</summary><p>${a}</p></details>`).join("")}</div>
   </section>
@@ -190,6 +241,7 @@ return `<!doctype html>
   <div>${ext(index===2?"/en/in-stock/":"/v-nayavnosti/",stock)}${ext(tr("/privacy/","/ru/privacy/","/en/privacy/"),tr("Конфіденційність","Конфиденциальность","Privacy"))}</div>
 </div>
 </footer>
+${topics.map(([, [title,body]],i)=>`<dialog class="topic" id="topic${i}" aria-labelledby="label${i}"><div class="dialog-head"><h2 id="label${i}">${title}</h2><button class="close" aria-label="${close}">${icon("X")}</button></div><p>${body}</p></dialog>`).join("")}
 <dialog id="quote" aria-labelledby="heading">
   <div class="dialog-head"><h2 id="heading">${tr("Підбір запчастин","Подбор запчастей","Find a part")}</h2><button aria-label="${close}" class="close">${icon("X")}</button></div>
   <form method="dialog">
