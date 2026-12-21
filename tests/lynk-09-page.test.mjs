@@ -23,7 +23,7 @@ for (const [lang, route, ...entryPages] of paths) {
       assert.match(document.querySelector("h1").textContent, /Lynk & Co 09/);
       assert.equal(document.querySelector(".hero-price strong").textContent.replace(/[^0-9]/g, ""), "19000");
       const photos = [...document.querySelectorAll("main img")];
-      assert.deepEqual(photos.map(img => img.src.split("/").pop()), ["instrument-map.jpg", "hud-navigation.jpg"]);
+      assert.deepEqual(photos.map(img => img.src.split("/").pop()), ["instrument-map-v2.jpg", "hud-navigation.jpg"]);
       for (const img of photos) {
         assert.match(img.alt, /Lynk & Co 09/);
         assert.equal(img.closest("a").href, img.src);
