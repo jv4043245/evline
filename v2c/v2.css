@@ -159,7 +159,8 @@ h1 em{font-style:normal;color:var(--green)}
 .brands-in::-webkit-scrollbar{display:none}
 .brands-in a{flex:none;display:flex;align-items:center;opacity:.85;text-decoration:none}
 .brands-in a:hover{opacity:1}
-.brands-in img{width:auto;max-width:none}
+.brands-in img{height:18px;width:auto;max-width:none}
+.brands-in img[alt="NIO"]{height:22px}.brands-in img[alt="XPeng"],.brands-in img[alt="Lynk & Co"]{height:13px}.brands-in img[alt="Li Auto"]{height:15px}.brands-in img[alt="BYD"]{height:16px}
 .brands-all{gap:4px;font-size:14px;font-weight:700;color:var(--green);opacity:1!important}
 .brands-all .i{width:16px;height:16px}
 
@@ -295,6 +296,7 @@ h2{font-size:clamp(24px,5.6vw,36px);line-height:1.15;letter-spacing:-.02em;font-
   .final-in{grid-template-columns:1.2fr 1fr;align-items:center}
   .ftr-grid{grid-template-columns:1.2fr 1.4fr 1fr}
   .ftr .footer-contacts{margin:0 28px 28px}
+  .ftr [data-seller-identity]{padding:0 28px}
   .ftr-links div{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
   .ftr-links:last-child div{grid-template-columns:1fr}
 }
