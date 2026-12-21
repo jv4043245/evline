@@ -55,13 +55,14 @@ const contacts = tr("Контакти","Контакты","Contacts");
 const stock = tr("В наявності","В наличии","In stock");
 const priceTitle = tr("Каталог і ціни","Каталог и цены","Catalog & prices");
 const hours = tr("Пн–Пт, 10:00–18:00","Пн–Пт, 10:00–18:00","Mon–Fri, 10:00–18:00");
-const names = [
-  tr("Передня фара","Передняя фара","Headlight"),
-  tr("Передній бампер","Передний бампер","Front bumper"),
-  tr("Амортизатор","Амортизатор","Shock absorber"),
-  tr("Лобове скло","Лобовое стекло","Windscreen"),
-  tr("Колісний диск","Колёсный диск","Wheel rim")
+const partNames = [
+  ["Передня фара","Передняя фара","Headlight"],
+  ["Передній бампер","Передний бампер","Front bumper"],
+  ["Амортизатор","Амортизатор","Shock absorber"],
+  ["Лобове скло","Лобовое стекло","Windscreen"],
+  ["Колісний диск","Колёсный диск","Wheel rim"]
 ];
+const names=partNames.map(row=>row[index]);
 const prices = [["Zeekr 001",350],["BYD Song Plus",220],["BYD Tang",120],["Li Auto L7",280]];
 const categories = {
   body:tr("Кузов","Кузов","Body"),
@@ -73,13 +74,15 @@ const categories = {
 const estimates=prices.map(([car,price],i)=>{
   const brand=car.startsWith("Li Auto")?"Li Auto":car.split(" ")[0];
   return {brand,model:car.slice(brand.length+1),category:["light","body","chassis","glass"][i],
-    name:names[i],example:i,price:tr("від","от","from")+" $"+price};
+    names:partNames[i],example:i,price:tr("від","от","from")+" $"+price};
 });
 const requests=history.map(([brand,model,category,uk,ru,en,uah])=>{
   if(!categories[category] || (uah!==null && (!Number.isFinite(uah)||uah<=0)))throw Error("Check v2 order row: "+brand+" "+model);
   return {brand,model,category,names:[uk,ru,en],price:uah?uah.toLocaleString("uk-UA")+" "+tr("грн","грн","UAH"):""};
 });
-const catalog=[...estimates,...inventory,...requests];
+const catalog=[...estimates,...inventory,...requests.filter(r=>r.price),...requests.filter(r=>!r.price)];
+const priced=catalog.filter(r=>r.price).length;
+const filters=[["",tr("Усі","Все","All"),catalog.length],["priced",tr("З ціною","С ценой","Priced"),priced],["stock",stock,inventory.length]];
 const options=entries=>Object.entries(entries).map(([key,label])=>`<option value="${key}">${label}</option>`).join("");
 function row({brand,model,category,name,names,example,price,sku,image,href},i){
   const car=brand+" "+model;
@@ -88,13 +91,13 @@ function row({brand,model,category,name,names,example,price,sku,image,href},i){
   const tag=href?"a":"button";
   name=name||names[index];
   const action=href?`href="${href}" target="_blank" rel="noopener noreferrer"`:`data-ask data-name="${name}"`;
-  const visual=href?`<img src="${image}" width="80" height="56" loading="lazy" alt="">`:example!=null?`<span class="part-image"></span>`:"";
-  return `<${tag} class="part" ${action} data-brand="${brand}" data-model="${model}" data-car="${car}" data-category="${category}" data-kind="${kind}" data-terms="${names?.join(" ")||name} ${sku||""}" ${i>=4?"hidden":""}>
+  const visual=href?`<img src="${image}" width="80" height="56" alt="">`:example!=null?`<span class="part-image"></span>`:"";
+  return `<${tag} class="part" ${action} data-brand="${brand}" data-model="${model}" data-car="${car}" data-category="${category}" data-kind="${kind}" data-terms="${names?.join(" ")||name} ${sku||""}" ${i>=7?"hidden":""}>
     ${visual}<span class="description"><span class="model">${car}</span><strong>${name}</strong>${sku?`<span class="model">${sku}</span>`:""}</span>
     <span class="amount"><span class="model">${label}</span><span class="value">${price||tr("Дізнатися ціну","Уточнить цену","Get price")}</span></span>${icon(href?"ArrowUpRight":"ChevronRight")}
   </${tag}>`;
 }
-const brands = [["byd","BYD"],["zeekr","Zeekr"],["xiaomi","Xiaomi"],["lynk-co","Lynk & Co"],["li-auto","Li Auto"],["nio","NIO"],["xpeng","XPeng"],["avatr-wordmark","AVATR"]];
+const brands = [["byd","BYD"],["zeekr","Zeekr"],["xiaomi","Xiaomi"],["lynk-co","Lynk & Co"],["li-auto","Li Auto"],["nio","NIO"],["denza","Denza"],["avatr-wordmark","AVATR"]];
 const steps = [
   [tr("Звіряємо сумісність","Проверяем совместимость","We check the fit"),
    tr("Надішліть модель і назву деталі. За VIN або фото маркування перевіримо кріплення, роз’єми та комплектацію.","Пришлите модель и название детали. По VIN или фото маркировки проверим крепления, разъёмы и комплектацию.","Tell us your model and the part you need. We check mounting points, connectors and trim using your VIN or a photo of the label."),16],
@@ -176,7 +179,7 @@ return `<!doctype html>
       <div class="topics">${topics.map(([label],i)=>`<button data-topic="${i}">${label}${icon("ChevronDown")}</button>`).join("")}</div>
       <form id="fast" method="dialog">
       <div class="quick">
-        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="${tr("Потрібні деталі","Нужные детали","Parts needed")}" placeholder="${tr("Деталь, модель або артикул","Деталь, модель или артикул","Part, model or OEM number")}">
+        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="${tr("Потрібні деталі","Нужные детали","Parts needed")}" placeholder="${tr("Деталь чи код (необов’язково)","Деталь или код (необязательно)","Part or code (optional)")}">
         <button class="attach" type="button" title="${upload}" aria-label="${upload}">${icon("Camera")}<span hidden></span></button>
       </div>
       <div id="suggestions" aria-live="polite" hidden>
@@ -187,7 +190,7 @@ return `<!doctype html>
         <input type="tel" id="callback" autocomplete="tel" maxlength="26" required placeholder="${tr("Ваш телефон","Ваш телефон","Phone number")}" aria-label="${tr("Ваш телефон","Ваш телефон","Phone number")}">
         <button type="submit" class="primary">${tr("Дізнатися ціну","Узнать цену","Get a quote")}${icon("ArrowRight")}</button>
       </div>
-      <small>${demo}</small>
+      <small>${tr("Достатньо телефону. Ми передзвонимо.","Достаточно телефона. Мы перезвоним.","A phone number is enough. We’ll call you.")} <span>${tr("Демо: без надсилання.","Демо: без отправки.","Demo only, not sent.")}</span></small>
       </form>
       <div class="shortcuts">${chat}<a href="#prices">${priceTitle}${icon("ArrowDown")}</a></div>
     </div>
@@ -197,21 +200,21 @@ return `<!doctype html>
     </div>
   </section>
   <div class="brands"><div class="wrap brandlist">
-    ${brands.map(([src,b])=>`<button data-ask data-car="${b}" title="${b}" class="b-${src}"><img src="/assets/brand-logos/${src}.svg" alt="${b}"></button>`).join("")}
+    ${brands.map(([src,b])=>`<button data-ask data-car="${b}" title="${b}" class="b-${src}">${src==="denza"?"DENZA":`<img src="/assets/brand-logos/${src}.svg" alt="${b}">`}</button>`).join("")}
   </div></div>
   <section class="prices wrap section" id="prices">
     <div class="section-title"><h2>${priceTitle}</h2><span id="total" aria-live="polite"></span></div>
+    <div class="tabs" role="group" aria-label="${priceTitle}">${filters.map(([key,label,n])=>`<button data-filter="${key}" aria-pressed="${!key}">${label} <span>${n}</span></button>`).join("")}</div>
     <div class="filters">
       <input type="search" id="search" maxlength="100" placeholder="${tr("Деталь, авто, артикул","Деталь, авто, артикул","Part, car, OEM number")}" aria-label="${tr("Пошук","Поиск","Search")}">
       <select id="brand" aria-label="${tr("Марка","Марка","Brand")}"><option value="">${tr("Усі марки","Все марки","All makes")}</option>${options(Object.fromEntries([...new Set(catalog.map(x=>x.brand))].sort().map(x=>[x,x])))}</select>
       <select id="model" aria-label="${tr("Модель","Модель","Model")}"><option value="">${tr("Усі моделі","Все модели","All models")}</option></select>
       <select id="category" aria-label="${tr("Категорія","Категория","Category")}"><option value="">${tr("Усі деталі","Все детали","All parts")}</option>${options(categories)}</select>
-      <select id="kind" aria-label="${tr("Ціна й наявність","Цена и наличие","Price & availability")}"><option value="">${tr("Усі позиції","Все позиции","All listings")}</option><option value="priced">${tr("З ціною","С ценой","With price")}</option><option value="stock">${stock}</option><option value="order">${tr("Під замовлення","Под заказ","To order")}</option></select>
     </div>
-    <div class="legend"><p>${tr("У доларах: орієнтир з доставкою в Україну й розмитненням.","В долларах: ориентир с доставкой в Украину и растаможкой.","USD estimates include shipping to Ukraine and customs.")}</p><button id="reset" hidden>${tr("Скинути","Сбросить","Reset")}${icon("X")}</button></div>
+    <div class="legend"><p>${tr("Ціни в $ включають доставку в Україну й розмитнення.","Цены в $ включают доставку в Украину и растаможку.","USD estimates include shipping to Ukraine and customs.")}</p><button id="reset" hidden>${tr("Скинути","Сбросить","Reset")}${icon("X")}</button></div>
     <div class="parts">${catalog.map(row).join("")}</div>
     <div id="empty" hidden><p>${tr("Збігів немає. Підберемо деталь окремо.","Совпадений нет. Подберём деталь отдельно.","No matches. We can source other parts.")}</p><button data-ask>${tr("Запитати менеджера","Спросить менеджера","Ask our team")}${icon("ArrowRight")}</button></div>
-    <button id="more">${tr("Показати ще","Показать ещё","Show more")} ${icon("ChevronDown")}</button>
+    <button id="more">${tr("Показати ще","Показать ещё","Show more")}<span></span> ${icon("ChevronDown")}</button>
     <div class="promise">
       <div>${icon("ShieldCheck")}<p>${tr("Помилилися з підбором за VIN?","Ошиблись при подборе по VIN?","Wrong part after our VIN check?")} <strong>${tr("Вирішимо за наш рахунок.","Решим за наш счёт.","We’ll fix it at our expense.")}</strong></p></div>
       <div>${icon("PackageCheck")}<p>${tr("До оплати фіксуємо ціну та перелік деталей у договорі.","До оплаты фиксируем цену и список деталей в договоре.","Your contract lists all parts and the total before you pay.")}</p></div>

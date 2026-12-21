@@ -286,9 +286,11 @@ $("#fast").onsubmit=event=>{
 all("[data-topic]").forEach(btn=>btn.onclick=()=>$("#topic"+btn.dataset.topic).showModal());
 
 const rows=all(".part");
-const search=$("#search"),brand=$("#brand"),model=$("#model"),category=$("#category"),kind=$("#kind");
+const search=$("#search"),brand=$("#brand"),model=$("#model"),category=$("#category");
+const tabs=all("[data-filter]");
+let kind="";
 const more=$("#more"),reset=$("#reset");
-let limit=4;
+let limit=7;
 function populateModels(){
   model.length=1;
   const cars=rows.filter(el=>!brand.value||brand.value===el.dataset.brand).map(el=>el.dataset.car);
@@ -301,7 +303,7 @@ function filterCatalog(){
   const matches=rows.filter(({dataset:d})=>
     (!brand.value||brand.value===d.brand) && (!model.value||model.value===d.car) &&
     (!category.value||category.value===d.category) &&
-    (!kind.value || (kind.value==="priced"?d.kind!=="request":kind.value==="stock"?d.kind==="stock":d.kind!=="stock")) &&
+    (!kind || (kind==="priced"?d.kind!=="request":d.kind==="stock")) &&
     catalogMatch(search.value,d));
   const visible=new Set(matches.slice(0,limit));
   rows.forEach(el=>el.hidden=!visible.has(el));
@@ -310,11 +312,27 @@ function filterCatalog(){
   ask.dataset.car=model.value||brand.value;
   $("#total").textContent=tr("Знайдено: ","Найдено: ","Found: ")+matches.length;
   more.hidden=matches.length<=limit;
-  reset.hidden=![search,brand,model,category,kind].some(el=>el.value);
+  more.querySelector("span").textContent=Math.min(8,Math.max(0,matches.length-limit));
+  tabs.forEach(el=>el.setAttribute("aria-pressed",el.dataset.filter===kind));
+  $(".legend p").hidden=kind==="stock";
+  reset.hidden=!kind && ![search,brand,model,category].some(el=>el.value);
 }
 populateModels();
 filterCatalog();
-for(const el of [search,brand,model,category,kind]){
+tabs.forEach(btn=>btn.onclick=()=>{
+  kind=btn.dataset.filter;
+  limit=7;
+  filterCatalog();
+});
+$(".shortcuts a").onclick=()=>{
+  if(!need.value.trim())return;
+  search.value=need.value.slice(0,search.maxLength);
+  brand.value=kind=category.value="";
+  populateModels();
+  limit=7;
+  filterCatalog();
+};
+for(const el of [search,brand,model,category]){
   el.addEventListener(el===search?"input":"change",()=>{
     if(el===brand)populateModels();
     if(el===model && model.value && !brand.value){
@@ -323,7 +341,7 @@ for(const el of [search,brand,model,category,kind]){
       populateModels();
       model.value=selected;
     }
-    limit=4;
+    limit=7;
     filterCatalog();
   });
 }
@@ -334,9 +352,9 @@ more.onclick=()=>{
   all(".part:not([hidden])")[next]?.focus({preventScroll:true});
 };
 reset.onclick=()=>{
-  search.value=brand.value=kind.value=category.value="";
+  search.value=brand.value=kind=category.value="";
   populateModels();
-  limit=4;
+  limit=7;
   filterCatalog();
   search.focus();
 };

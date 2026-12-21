@@ -17,6 +17,11 @@ for (const path of ["","ru/","en/"]) {
     const subset=key=>rows.filter(el=>el.getAttribute("data-kind")===key);
     assert.equal(subset("stock").length,stock.length);
     assert.equal(subset("estimate").length,4);
+    assert.ok(subset("estimate").every(el=>!el.hasAttribute("hidden")));
+    for(const query of ["headlight","передня фара","передняя фара"]){
+      const light=subset("estimate")[0];
+      assert.ok(catalogMatch("Zeekr 001 "+query,{car:light.getAttribute("data-car"),terms:light.getAttribute("data-terms")}));
+    }
     const orders=JSON.parse(read("../scripts/v2-orders.json"));
     assert.equal(subset("request").length,orders.filter(row=>row.at(-1)===null).length);
     assert.equal(subset("past").length,orders.filter(row=>row.at(-1)>0).length);

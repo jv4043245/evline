@@ -50,7 +50,7 @@
       <div class="topics"><button data-topic="0">VIN or photo<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button><button data-topic="1">All-in price<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button><button data-topic="2">From 20 days<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button></div>
       <form id="fast" method="dialog">
       <div class="quick">
-        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="Parts needed" placeholder="Part, model or OEM number">
+        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="Parts needed" placeholder="Part or code (optional)">
         <button class="attach" type="button" title="Attach photo" aria-label="Attach photo"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg><span hidden></span></button>
       </div>
       <div id="suggestions" aria-live="polite" hidden>
@@ -76,7 +76,7 @@
         <input type="tel" id="callback" autocomplete="tel" maxlength="26" required placeholder="Phone number" aria-label="Phone number">
         <button type="submit" class="primary">Get a quote<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button>
       </div>
-      <small>Preview only. No data is sent.</small>
+      <small>A phone number is enough. We’ll call you. <span>Demo only, not sent.</span></small>
       </form>
       <div class="shortcuts"><button class="tg" data-chat><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MessageCircle"></use></svg>Chat</button><a href="#prices">Catalog & prices<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowDown"></use></svg></a></div>
     </div>
@@ -86,38 +86,38 @@
     </div>
   </section>
   <div class="brands"><div class="wrap brandlist">
-    <button data-ask data-car="BYD" title="BYD" class="b-byd"><img src="/assets/brand-logos/byd.svg" alt="BYD"></button><button data-ask data-car="Zeekr" title="Zeekr" class="b-zeekr"><img src="/assets/brand-logos/zeekr.svg" alt="Zeekr"></button><button data-ask data-car="Xiaomi" title="Xiaomi" class="b-xiaomi"><img src="/assets/brand-logos/xiaomi.svg" alt="Xiaomi"></button><button data-ask data-car="Lynk & Co" title="Lynk & Co" class="b-lynk-co"><img src="/assets/brand-logos/lynk-co.svg" alt="Lynk & Co"></button><button data-ask data-car="Li Auto" title="Li Auto" class="b-li-auto"><img src="/assets/brand-logos/li-auto.svg" alt="Li Auto"></button><button data-ask data-car="NIO" title="NIO" class="b-nio"><img src="/assets/brand-logos/nio.svg" alt="NIO"></button><button data-ask data-car="XPeng" title="XPeng" class="b-xpeng"><img src="/assets/brand-logos/xpeng.svg" alt="XPeng"></button><button data-ask data-car="AVATR" title="AVATR" class="b-avatr-wordmark"><img src="/assets/brand-logos/avatr-wordmark.svg" alt="AVATR"></button>
+    <button data-ask data-car="BYD" title="BYD" class="b-byd"><img src="/assets/brand-logos/byd.svg" alt="BYD"></button><button data-ask data-car="Zeekr" title="Zeekr" class="b-zeekr"><img src="/assets/brand-logos/zeekr.svg" alt="Zeekr"></button><button data-ask data-car="Xiaomi" title="Xiaomi" class="b-xiaomi"><img src="/assets/brand-logos/xiaomi.svg" alt="Xiaomi"></button><button data-ask data-car="Lynk & Co" title="Lynk & Co" class="b-lynk-co"><img src="/assets/brand-logos/lynk-co.svg" alt="Lynk & Co"></button><button data-ask data-car="Li Auto" title="Li Auto" class="b-li-auto"><img src="/assets/brand-logos/li-auto.svg" alt="Li Auto"></button><button data-ask data-car="NIO" title="NIO" class="b-nio"><img src="/assets/brand-logos/nio.svg" alt="NIO"></button><button data-ask data-car="Denza" title="Denza" class="b-denza">DENZA</button><button data-ask data-car="AVATR" title="AVATR" class="b-avatr-wordmark"><img src="/assets/brand-logos/avatr-wordmark.svg" alt="AVATR"></button>
   </div></div>
   <section class="prices wrap section" id="prices">
     <div class="section-title"><h2>Catalog & prices</h2><span id="total" aria-live="polite"></span></div>
+    <div class="tabs" role="group" aria-label="Catalog & prices"><button data-filter="" aria-pressed="true">All <span>35</span></button><button data-filter="priced" aria-pressed="false">Priced <span>7</span></button><button data-filter="stock" aria-pressed="false">In stock <span>3</span></button></div>
     <div class="filters">
       <input type="search" id="search" maxlength="100" placeholder="Part, car, OEM number" aria-label="Search">
       <select id="brand" aria-label="Brand"><option value="">All makes</option><option value="AVATR">AVATR</option><option value="BYD">BYD</option><option value="Denza">Denza</option><option value="Li Auto">Li Auto</option><option value="Lynk & Co">Lynk & Co</option><option value="NIO">NIO</option><option value="Xiaomi">Xiaomi</option><option value="Zeekr">Zeekr</option></select>
       <select id="model" aria-label="Model"><option value="">All models</option></select>
       <select id="category" aria-label="Category"><option value="">All parts</option><option value="body">Body</option><option value="light">Lighting</option><option value="glass">Glass</option><option value="chassis">Running gear & brakes</option><option value="other">Electronics</option></select>
-      <select id="kind" aria-label="Price & availability"><option value="">All listings</option><option value="priced">With price</option><option value="stock">In stock</option><option value="order">To order</option></select>
     </div>
     <div class="legend"><p>USD estimates include shipping to Ukraine and customs.</p><button id="reset" hidden>Reset<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div>
-    <div class="parts"><button class="part" data-ask data-name="Headlight" data-brand="Zeekr" data-model="001" data-car="Zeekr 001" data-category="light" data-kind="estimate" data-terms="Headlight " >
+    <div class="parts"><button class="part" data-ask data-name="Headlight" data-brand="Zeekr" data-model="001" data-car="Zeekr 001" data-category="light" data-kind="estimate" data-terms="Передня фара Передняя фара Headlight " >
     <span class="part-image"></span><span class="description"><span class="model">Zeekr 001</span><strong>Headlight</strong></span>
     <span class="amount"><span class="model">Estimate</span><span class="value">from $350</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
-  </button><button class="part" data-ask data-name="Front bumper" data-brand="BYD" data-model="Song Plus" data-car="BYD Song Plus" data-category="body" data-kind="estimate" data-terms="Front bumper " >
+  </button><button class="part" data-ask data-name="Front bumper" data-brand="BYD" data-model="Song Plus" data-car="BYD Song Plus" data-category="body" data-kind="estimate" data-terms="Передній бампер Передний бампер Front bumper " >
     <span class="part-image"></span><span class="description"><span class="model">BYD Song Plus</span><strong>Front bumper</strong></span>
     <span class="amount"><span class="model">Estimate</span><span class="value">from $220</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
-  </button><button class="part" data-ask data-name="Shock absorber" data-brand="BYD" data-model="Tang" data-car="BYD Tang" data-category="chassis" data-kind="estimate" data-terms="Shock absorber " >
+  </button><button class="part" data-ask data-name="Shock absorber" data-brand="BYD" data-model="Tang" data-car="BYD Tang" data-category="chassis" data-kind="estimate" data-terms="Амортизатор Амортизатор Shock absorber " >
     <span class="part-image"></span><span class="description"><span class="model">BYD Tang</span><strong>Shock absorber</strong></span>
     <span class="amount"><span class="model">Estimate</span><span class="value">from $120</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
-  </button><button class="part" data-ask data-name="Windscreen" data-brand="Li Auto" data-model="L7" data-car="Li Auto L7" data-category="glass" data-kind="estimate" data-terms="Windscreen " >
+  </button><button class="part" data-ask data-name="Windscreen" data-brand="Li Auto" data-model="L7" data-car="Li Auto L7" data-category="glass" data-kind="estimate" data-terms="Лобове скло Лобовое стекло Windscreen " >
     <span class="part-image"></span><span class="description"><span class="model">Li Auto L7</span><strong>Windscreen</strong></span>
     <span class="amount"><span class="model">Estimate</span><span class="value">from $280</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
-  </button><a class="part" href="https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Передній амортизатор Передний амортизатор Front shock absorber UFEC-2905100" hidden>
-    <img src="/assets/images/stock/ufec-2905100-thumb.png" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Denza N7</span><strong>Front shock absorber</strong><span class="model">UFEC-2905100</span></span>
+  </button><a class="part" href="https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Передній амортизатор Передний амортизатор Front shock absorber UFEC-2905100" >
+    <img src="/assets/images/stock/ufec-2905100-thumb.png" width="80" height="56" alt=""><span class="description"><span class="model">Denza N7</span><strong>Front shock absorber</strong><span class="model">UFEC-2905100</span></span>
     <span class="amount"><span class="model">In stock</span><span class="value">6,090.30 UAH</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
-  </a><a class="part" href="https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Правий нижній важіль передньої підвіски Правый нижний рычаг передней подвески Front lower right control arm TA70-2904200BF" hidden>
-    <img src="/assets/images/stock/ta70-2904200bf-thumb.png" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Denza N7</span><strong>Front lower right control arm</strong><span class="model">TA70-2904200BF</span></span>
+  </a><a class="part" href="https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/" target="_blank" rel="noopener noreferrer" data-brand="Denza" data-model="N7" data-car="Denza N7" data-category="chassis" data-kind="stock" data-terms="Правий нижній важіль передньої підвіски Правый нижний рычаг передней подвески Front lower right control arm TA70-2904200BF" >
+    <img src="/assets/images/stock/ta70-2904200bf-thumb.png" width="80" height="56" alt=""><span class="description"><span class="model">Denza N7</span><strong>Front lower right control arm</strong><span class="model">TA70-2904200BF</span></span>
     <span class="amount"><span class="model">In stock</span><span class="value">4,409.10 UAH</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
-  </a><a class="part" href="https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/" target="_blank" rel="noopener noreferrer" data-brand="Zeekr" data-model="9X" data-car="Zeekr 9X" data-category="light" data-kind="stock" data-terms="Центральний задній ліхтар кришки багажника Центральный задний фонарь Center tail light 6608238787" hidden>
-    <img src="/assets/images/stock/zeekr-6608238787-display-thumb.webp" width="80" height="56" loading="lazy" alt=""><span class="description"><span class="model">Zeekr 9X</span><strong>Center tail light</strong><span class="model">6608238787</span></span>
+  </a><a class="part" href="https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/" target="_blank" rel="noopener noreferrer" data-brand="Zeekr" data-model="9X" data-car="Zeekr 9X" data-category="light" data-kind="stock" data-terms="Центральний задній ліхтар кришки багажника Центральный задний фонарь Center tail light 6608238787" >
+    <img src="/assets/images/stock/zeekr-6608238787-display-thumb.webp" width="80" height="56" alt=""><span class="description"><span class="model">Zeekr 9X</span><strong>Center tail light</strong><span class="model">6608238787</span></span>
     <span class="amount"><span class="model">In stock</span><span class="value">149,500 UAH</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
   </a><button class="part" data-ask data-name="Left tail light" data-brand="Zeekr" data-model="7X" data-car="Zeekr 7X" data-category="light" data-kind="request" data-terms="Задній лівий ліхтар Задний левый фонарь Left tail light " hidden>
     <span class="description"><span class="model">Zeekr 7X</span><strong>Left tail light</strong></span>
@@ -205,7 +205,7 @@
     <span class="amount"><span class="model">On request</span><span class="value">Get price</span></span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronRight"></use></svg>
   </button></div>
     <div id="empty" hidden><p>No matches. We can source other parts.</p><button data-ask>Ask our team<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button></div>
-    <button id="more">Show more <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button>
+    <button id="more">Show more<span></span> <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ChevronDown"></use></svg></button>
     <div class="promise">
       <div><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ShieldCheck"></use></svg><p>Wrong part after our VIN check? <strong>We’ll fix it at our expense.</strong></p></div>
       <div><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#PackageCheck"></use></svg><p>Your contract lists all parts and the total before you pay.</p></div>
