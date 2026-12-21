@@ -4,7 +4,7 @@ export const copy = {
     description: "Програмування Lynk & Co 09: українська та російська мови, місцевий час і погода, Waze, Google Maps, Telegram, YouTube, карта на приладовій панелі та підказки на HUD.",
     home: "Головна", byd: "Програмування BYD", parts: "Запчастини Lynk & Co", language: "Обрати мову",
     hero: "Мультимедіа українською", lead: "Зрозуміле меню, улюблені застосунки та маршрут перед очима. Налаштуємо мультимедіа вашого Lynk & Co 09 для поїздок Україною.",
-    cta: "Перевірити сумісність", visual: "Ілюстрація можливостей мультимедіа",
+    cta: "Перевірити сумісність", visual: "Ілюстрація можливостей мультимедіа", package: "Повний пакет",
     nav: ["Що входить", "Питання", "Контакти"],
     intro: "Що налаштуємо у вашому авто",
     cards: [
@@ -32,7 +32,7 @@ export const copy = {
     description: "Программирование Lynk & Co 09: русский и украинский языки, местное время и погода, Waze, Google Maps, Telegram, YouTube, карта на приборке и подсказки на HUD.",
     home: "Главная", byd: "Программирование BYD", parts: "Запчасти Lynk & Co", language: "Выбрать язык",
     hero: "Мультимедиа на вашем языке", lead: "Понятное меню, любимые приложения и маршрут перед глазами. Настроим мультимедиа вашего Lynk & Co 09 для поездок по Украине.",
-    cta: "Проверить совместимость", visual: "Иллюстрация возможностей мультимедиа",
+    cta: "Проверить совместимость", visual: "Иллюстрация возможностей мультимедиа", package: "Полный пакет",
     nav: ["Что входит", "Вопросы", "Контакты"],
     intro: "Что настроим в вашей машине",
     cards: [
@@ -60,7 +60,7 @@ export const copy = {
     description: "Lynk & Co 09 programming: Ukrainian and Russian menus, local time and weather, Waze, Google Maps, Telegram, YouTube, instrument-cluster maps and HUD directions.",
     home: "Home", byd: "BYD programming", parts: "Lynk & Co parts", language: "Choose language",
     hero: "Infotainment in your language", lead: "Menus you can read, apps you already use and directions in view. We set up your Lynk & Co 09 infotainment for driving in Ukraine.",
-    cta: "Check compatibility", visual: "Illustration of infotainment features",
+    cta: "Check compatibility", visual: "Illustration of infotainment features", package: "Full package",
     nav: ["What we offer", "Questions", "Contact"],
     intro: "What we can set up",
     cards: [
