@@ -1,4 +1,4 @@
-"use strict";
+import {models,parseNeed,lookup,needsSide} from "./lookup.mjs";
 const locales = ["uk", "ru", "en"];
 const index = locales.indexOf(document.documentElement.lang);
 // Old shared preview links used a query instead of a language directory.
@@ -66,16 +66,89 @@ all("dialog").forEach(modal=>{
   };
 });
 
+const car=$("#car"), position=$("#position"), suggestions=$("#suggestions");
+const products=all("#suggestions a").map(el=>({...el.dataset,el}));
+const status=products[0]?.el.querySelector(".available span").textContent;
+const indicative=[
+  /^(?:передн\S+ |front )?(?:фара|headlight)$/i,
+  /^(?:передн\S+ |front )?(?:бампер|bumper)$/i,
+  /^(?:амортизатор|shock absorber)$/i,
+  /^(?:лобов\S+ (?:скло|стекло)|windscreen|windshield)$/i
+];
+function suggest() {
+  const matches=lookup(need.value,products);
+  const {car:detected,rest}=parseNeed(need.value);
+  for(const {el} of products)el.hidden=true;
+  for(const {item,kind} of matches){
+    item.el.hidden=false;
+    item.el.querySelector(".available span").textContent=kind==="cross"
+      ? tr("Звірити за VIN","Сверить по VIN","Check VIN first") : status;
+  }
+  const hint=$("#identified");
+  hint.hidden=matches.length>0 || !detected;
+  if(!hint.hidden){
+    hint.querySelector("span").textContent=detected;
+    const examples=all(".part");
+    const i=examples.findIndex(el=>el.dataset.car===detected);
+    hint.querySelector("strong").textContent=i>=0 && indicative[i].test(rest)
+      ? tr("Орієнтир","Ориентир","Estimate")+": "+examples[i].querySelector(".value").textContent.trim() : "";
+  }
+  suggestions.hidden=!matches.length && hint.hidden;
+}
+
+function modelOptions(){
+  const menu=$("#model-options");
+  const brand=Object.keys(models).find(name=>same(name,car.value.trim()));
+  menu.replaceChildren();
+  menu.hidden=!brand;
+  if(!brand)return;
+  for(const model of models[brand]){
+    const option=document.createElement("button");
+    option.type="button";
+    option.textContent=model;
+    option.onclick=()=>{
+      car.value=brand+" "+model;
+      car.dispatchEvent(new Event("input"));
+      part.focus();
+    };
+    menu.append(option);
+  }
+}
+let autoCar=false;
+function clearVin(){
+  $("#vin").value="";
+  $("#vin").hidden=true;
+  $("#show-vin").setAttribute("aria-expanded","false");
+}
+car.oninput=()=>{
+  autoCar=false;
+  clearVin();
+  modelOptions();
+};
+
 const list=()=>need.value.split(",").map(x=>x.trim()).filter(Boolean);
 const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
 function syncParts(value) {
-  need.value=part.value=value;
+  if(part.value!==value)part.value=value;
+  if(need.value!==value)need.value=value;
+  $("#side").hidden=!needsSide(value);
+  if($("#side").hidden)position.value="";
+  suggest();
   part.setCustomValidity("");
   const items=list();
   all(".point").forEach(btn=>btn.setAttribute("aria-pressed",items.some(x=>same(x,btn.dataset.name))));
 }
-need.oninput=()=>syncParts(need.value);
-part.oninput=()=>syncParts(part.value);
+need.oninput=()=>{
+  position.value="";
+  syncParts(need.value);
+  const {car:detected}=parseNeed(need.value);
+  if(detected && parseNeed(car.value).car!==detected){
+    clearVin();
+    car.value=detected;
+    autoCar=true;
+  }
+};
+part.oninput=()=>{position.value="";syncParts(part.value)};
 need.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing) $(".headline [data-ask]").click()};
 all(".point").forEach(btn=>btn.onclick=()=>{
   const items=list(), name=btn.dataset.name;
@@ -108,19 +181,30 @@ all("[data-ask]").forEach(btn=>btn.onclick=()=>{
   if(btn.dataset.name){
     const photos=new DataTransfer();
     for(const file of photo.files)photos.items.add(file);
-    draft={car:$("#car").value,parts:need.value,vin:$("#vin").value,vinHidden:$("#vin").hidden,photos:photos.files};
+    draft={autoCar,side:position.value,car:$("#car").value,parts:need.value,vin:$("#vin").value,vinHidden:$("#vin").hidden,photos:photos.files};
     photo.value="";
     reflectPhoto();
+    position.value="";
     syncParts(btn.dataset.name);
   }
   if(btn.dataset.car){
+    autoCar=false;
     if(btn.dataset.name||$("#car").value!==btn.dataset.car){
-      $("#vin").value="";
-      $("#vin").hidden=true;
-      $("#show-vin").setAttribute("aria-expanded","false");
+      clearVin();
     }
     $("#car").value=btn.dataset.car;
   }
+  if(!btn.dataset.car && (autoCar||!car.value.trim())){
+    const {car:detected,rest}=parseNeed(need.value);
+    if(car.value!==detected)clearVin();
+    car.value=detected;
+    autoCar=!!detected;
+    if(detected&&!rest){
+      syncParts("");
+      autoCar=false;
+    }
+  }
+  modelOptions();
   dialog.showModal();
   dialog.scrollTop=0;
 });
@@ -145,7 +229,7 @@ $(".selected button").onclick=()=>{photo.value="";reflectPhoto()};
 reply.oninput=()=>reply.setCustomValidity("");
 form.onsubmit=e=>{
   e.preventDefault();
-  if(!part.value.trim()&&!photo.files.length){
+  if(!parseNeed(part.value).rest&&!photo.files.length){
     part.setCustomValidity(tr("Вкажіть деталь або додайте фото","Укажите деталь или добавьте фото","Enter a part or attach a photo"));
   }
   const v=reply.value.trim();
@@ -154,7 +238,7 @@ form.onsubmit=e=>{
     reply.setCustomValidity(channel===1?tr("Вкажіть @username","Укажите @username","Enter @username"):tr("Перевірте номер телефону","Проверьте номер телефона","Check the phone number"));
   }
   if(!form.reportValidity())return;
-  $(".complete p").textContent=[$("#car").value,part.value||photo.files[0]?.name,via.value].join(" · ");
+  $(".complete p").textContent=[$("#car").value,part.value||photo.files[0]?.name,position.value,via.value].filter(Boolean).join(" · ");
   form.hidden=true;
   $(".complete").hidden=false;
   $(".complete button").focus();
@@ -162,7 +246,8 @@ form.onsubmit=e=>{
 $(".complete button").onclick=()=>dialog.close();
 dialog.onclose=()=>{
   if(form.hidden){
-    form.reset();$("#vin").hidden=true;$("#show-vin").setAttribute("aria-expanded","false");
+    autoCar=false;
+    form.reset();clearVin();
     for(const key of Object.keys(contacts))delete contacts[key];
     reply.value="";setChannel(0);reflectPhoto();syncParts("");
     $(".complete").hidden=true;form.hidden=false;
@@ -175,6 +260,8 @@ dialog.onclose=()=>{
     photo.files=draft.photos;
     reflectPhoto();
     syncParts(draft.parts);
+    autoCar=draft.autoCar;
+    position.value=draft.side;
     draft=null;
   }
 };

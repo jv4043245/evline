@@ -13,7 +13,7 @@
   <link rel="preload" href="/v2/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/v2/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/v2/screen.css">
-  <script defer src="/v2/preview.js"></script>
+  <script type="module" src="/v2/preview.js"></script>
 <link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
 </head>
 <body>
@@ -49,8 +49,27 @@
       <h1>Запчастини для<br>авто <em>з Китаю</em></h1>
       <p>Підберемо за VIN або фото. Порахуємо ціну з доставкою та розмитненням.</p>
       <div class="quick">
-        <input type="text" id="need" maxlength="300" aria-label="Потрібні деталі" placeholder="Що шукаєте? Фара, бампер…">
+        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="Потрібні деталі" placeholder="Деталь, модель або артикул">
         <button class="attach" type="button" title="Додати фото" aria-label="Додати фото"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg><span hidden></span></button>
+      </div>
+      <div id="suggestions" aria-live="polite" hidden>
+        <a hidden data-family="shock" data-sku="UFEC-2905100" data-brand="Denza" data-car="Denza N7" data-cross="15064089-00" href="https://evline.com.ua/v-nayavnosti/denza/n7/ufec-2905100/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/ufec-2905100-thumb.png" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Передній амортизатор · Denza N7</strong><span class="code">UFEC-2905100</span>
+          <span class="available">6 090,30 грн · <span>У наявності</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a><a hidden data-family="arm" data-sku="TA70-2904200BF" data-brand="Denza" data-car="Denza N7" data-cross="15503812-00" href="https://evline.com.ua/v-nayavnosti/denza/n7/ta70-2904200bf/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/ta70-2904200bf-thumb.png" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Правий нижній важіль передньої підвіски · Denza N7</strong><span class="code">TA70-2904200BF</span>
+          <span class="available">4 409,10 грн · <span>У наявності</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a><a hidden data-family="lamp" data-sku="6608238787" data-brand="Zeekr" data-car="Zeekr 9X" data-cross="6608447650 / 6608447651" href="https://evline.com.ua/v-nayavnosti/zeekr/9x/6608238787/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/zeekr-6608238787-display-thumb.webp" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Центральний задній ліхтар кришки багажника · Zeekr 9X</strong><span class="code">6608238787</span>
+          <span class="available">149 500 грн · <span>У наявності</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a>
+        <div id="identified" hidden><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Check"></use></svg><span></span><strong></strong></div>
       </div>
       <div class="actions"><button class="primary" data-ask>Отримати ціну та строк <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button> <button class="tg" data-chat><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MessageCircle"></use></svg>Написати</button></div>
       <div class="time"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Clock3"></use></svg>Відповідаємо до 30 хв у робочий час</div>
@@ -122,8 +141,13 @@
 <dialog id="quote" aria-labelledby="heading">
   <div class="dialog-head"><h2 id="heading">Підбір запчастин</h2><button aria-label="Закрити" class="close"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div>
   <form method="dialog">
-    <label>Марка та модель<input id="car" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\S.*"></label>
+    <label>Марка та модель<input id="car" autocomplete="off" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\S.*"></label>
+    <div id="model-options" hidden></div>
     <label>Що шукаєте?<input id="part" placeholder="Передня фара, передній бампер" maxlength="300"></label>
+    <div id="side" hidden>
+      <label for="position">Сторона за напрямком руху</label>
+      <select id="position"><option value="">Не впевнений</option><option>Ліва</option><option>Права</option><option>Обидві</option></select>
+    </div>
     <div class="extras">
       <button type="button" id="show-vin" aria-expanded="false" aria-controls="vin"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg> VIN</button>
       <button type="button" class="upload"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Paperclip"></use></svg> Додати фото</button>

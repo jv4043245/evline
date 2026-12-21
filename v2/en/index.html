@@ -13,7 +13,7 @@
   <link rel="preload" href="/v2/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/v2/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/v2/screen.css">
-  <script defer src="/v2/preview.js"></script>
+  <script type="module" src="/v2/preview.js"></script>
 <link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
 </head>
 <body>
@@ -49,8 +49,27 @@
       <h1>Car parts<br><em>from China</em></h1>
       <p>We match parts by VIN or photo and quote the full cost, including shipping and customs.</p>
       <div class="quick">
-        <input type="text" id="need" maxlength="300" aria-label="Parts needed" placeholder="What do you need? Headlight, bumper…">
+        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="Parts needed" placeholder="Part, model or OEM number">
         <button class="attach" type="button" title="Attach photo" aria-label="Attach photo"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg><span hidden></span></button>
+      </div>
+      <div id="suggestions" aria-live="polite" hidden>
+        <a hidden data-family="shock" data-sku="UFEC-2905100" data-brand="Denza" data-car="Denza N7" data-cross="15064089-00" href="https://evline.com.ua/en/in-stock/denza/n7/ufec-2905100/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/ufec-2905100-thumb.png" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Front shock absorber · Denza N7</strong><span class="code">UFEC-2905100</span>
+          <span class="available">6,090.30 UAH · <span>In stock</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a><a hidden data-family="arm" data-sku="TA70-2904200BF" data-brand="Denza" data-car="Denza N7" data-cross="15503812-00" href="https://evline.com.ua/en/in-stock/denza/n7/ta70-2904200bf/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/ta70-2904200bf-thumb.png" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Front lower right control arm · Denza N7</strong><span class="code">TA70-2904200BF</span>
+          <span class="available">4,409.10 UAH · <span>In stock</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a><a hidden data-family="lamp" data-sku="6608238787" data-brand="Zeekr" data-car="Zeekr 9X" data-cross="6608447650 / 6608447651" href="https://evline.com.ua/en/in-stock/zeekr/9x/6608238787/" target="_blank" rel="noopener noreferrer">
+        <img src="/assets/images/stock/zeekr-6608238787-display-thumb.webp" loading="lazy" alt="" width="62" height="54">
+        <span><strong>Center tail light · Zeekr 9X</strong><span class="code">6608238787</span>
+          <span class="available">149,500 UAH · <span>In stock</span></span>
+        </span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg>
+      </a>
+        <div id="identified" hidden><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Check"></use></svg><span></span><strong></strong></div>
       </div>
       <div class="actions"><button class="primary" data-ask>Get price and ETA <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button> <button class="tg" data-chat><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#MessageCircle"></use></svg>Chat</button></div>
       <div class="time"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Clock3"></use></svg>We reply within 30 minutes during business hours</div>
@@ -122,8 +141,13 @@
 <dialog id="quote" aria-labelledby="heading">
   <div class="dialog-head"><h2 id="heading">Find a part</h2><button aria-label="Close" class="close"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#X"></use></svg></button></div>
   <form method="dialog">
-    <label>Make and model<input id="car" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\S.*"></label>
+    <label>Make and model<input id="car" autocomplete="off" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\S.*"></label>
+    <div id="model-options" hidden></div>
     <label>Which part do you need?<input id="part" placeholder="Headlight, front bumper" maxlength="300"></label>
+    <div id="side" hidden>
+      <label for="position">Side facing forward</label>
+      <select id="position"><option value="">Not sure</option><option>Left</option><option>Right</option><option>Both</option></select>
+    </div>
     <div class="extras">
       <button type="button" id="show-vin" aria-expanded="false" aria-controls="vin"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Plus"></use></svg> VIN</button>
       <button type="button" class="upload"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Paperclip"></use></svg> Attach photo</button>

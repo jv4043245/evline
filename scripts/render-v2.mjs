@@ -2,7 +2,9 @@
 import { withFooterContacts, footerContactsMarkup } from "./lib/footer-contacts.mjs";
 import { withSellerIdentity } from "./lib/seller-identity.mjs";
 import { protectEmailLinks } from "./lib/email-protection.mjs";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+
+const stockItems = JSON.parse(readFileSync(new URL("stock-catalog.json",import.meta.url),"utf8"));
 
 const locales = ["uk", "ru", "en"];
 const paths = ["/v2/", "/v2/ru/", "/v2/en/"];
@@ -19,6 +21,23 @@ const site = "https://evline.com.ua";
 const icon = name => `<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#${name}"></use></svg>`;
 const ext = (path, label) => `<a href="${site + path}" target="_blank" rel="noopener noreferrer">${label} ${icon("ArrowUpRight")}</a>`;
 const logo = '<a class="logo" href="#top" aria-label="EVLine"><img src="/assets/logo.svg" width="128" height="52" alt="EVLine"></a>';
+const products=stockItems.filter(p=>p.inStock && p.price!=null).map(p=>{
+  const [family,ru,en]=({
+    "UFEC-2905100":["shock","Передний амортизатор","Front shock absorber"],
+    "TA70-2904200BF":["arm","Правый нижний рычаг передней подвески","Front lower right control arm"],
+    "6608238787":["lamp","Центральный задний фонарь","Center tail light"]
+  })[p.sku] || ["",p.name,p.name];
+  const car=p.brand+" "+p.model;
+  const slug=[p.brand,p.model,p.sku].join("/").toLowerCase();
+  const href=site+(lang==="en"?"/en/in-stock/":"/v-nayavnosti/")+slug+"/";
+  const price=p.price.toLocaleString(lang==="uk"?"uk-UA":lang,{minimumFractionDigits:p.price%1?2:0,maximumFractionDigits:2});
+  return `<a hidden data-family="${family}" data-sku="${p.sku}" data-brand="${p.brand}" data-car="${car}" data-cross="${p.cross||""}" href="${href}" target="_blank" rel="noopener noreferrer">
+        <img src="${p.thumbnail}" loading="lazy" alt="" width="62" height="54">
+        <span><strong>${tr(p.name,ru,en)} · ${car}</strong><span class="code">${p.sku}</span>
+          <span class="available">${price} ${tr("грн","грн","UAH")} · <span>${tr("У наявності","В наличии","In stock")}</span></span>
+        </span>${icon("ArrowUpRight")}
+      </a>`;
+}).join("");
 const chatLabel=tr("Написати","Написать","Chat");
 const chat = `<button class="tg" data-chat>${icon("MessageCircle")}${chatLabel}</button>`;
 const phone = '<a class="phone" href="tel:+380935251024" aria-label="+38 (093) 525-10-24">'+icon("Phone")+'<span>+38 (093) 525-10-24</span></a>';
@@ -79,7 +98,7 @@ return `<!doctype html>
   <link rel="preload" href="/v2/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/v2/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/v2/screen.css">
-  <script defer src="/v2/preview.js"></script>
+  <script type="module" src="/v2/preview.js"></script>
 </head>
 <body>
 <header id="top"><div class="wrap bar">
@@ -114,8 +133,12 @@ return `<!doctype html>
       <h1>${title}<br>${title2}</h1>
       <p>${tr("Підберемо за VIN або фото. Порахуємо ціну з доставкою та розмитненням.","Подберём по VIN или фото. Рассчитаем цену с доставкой и растаможкой.","We match parts by VIN or photo and quote the full cost, including shipping and customs.")}</p>
       <div class="quick">
-        <input type="text" id="need" maxlength="300" aria-label="${tr("Потрібні деталі","Нужные детали","Parts needed")}" placeholder="${tr("Що шукаєте? Фара, бампер…","Что ищете? Фара, бампер…","What do you need? Headlight, bumper…")}">
+        <input type="text" id="need" autocomplete="off" aria-controls="suggestions" maxlength="300" aria-label="${tr("Потрібні деталі","Нужные детали","Parts needed")}" placeholder="${tr("Деталь, модель або артикул","Деталь, модель или артикул","Part, model or OEM number")}">
         <button class="attach" type="button" title="${upload}" aria-label="${upload}">${icon("Camera")}<span hidden></span></button>
+      </div>
+      <div id="suggestions" aria-live="polite" hidden>
+        ${products}
+        <div id="identified" hidden>${icon("Check")}<span></span><strong></strong></div>
       </div>
       <div class="actions">${order} ${chat}</div>
       <div class="time">${icon("Clock3")}${tr("Відповідаємо до 30 хв у робочий час","Отвечаем до 30 минут в рабочее время","We reply within 30 minutes during business hours")}</div>
@@ -170,8 +193,13 @@ return `<!doctype html>
 <dialog id="quote" aria-labelledby="heading">
   <div class="dialog-head"><h2 id="heading">${tr("Підбір запчастин","Подбор запчастей","Find a part")}</h2><button aria-label="${close}" class="close">${icon("X")}</button></div>
   <form method="dialog">
-    <label>${tr("Марка та модель","Марка и модель","Make and model")}<input id="car" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\\S.*"></label>
+    <label>${tr("Марка та модель","Марка и модель","Make and model")}<input id="car" autocomplete="off" placeholder="Zeekr 001, 2024" required maxlength="100" pattern=".*\\S.*"></label>
+    <div id="model-options" hidden></div>
     <label>${tr("Що шукаєте?","Что ищете?","Which part do you need?")}<input id="part" placeholder="${names[0]}, ${names[1].toLowerCase()}" maxlength="300"></label>
+    <div id="side" hidden>
+      <label for="position">${tr("Сторона за напрямком руху","Сторона по ходу движения","Side facing forward")}</label>
+      <select id="position"><option value="">${tr("Не впевнений","Не знаю","Not sure")}</option><option>${tr("Ліва","Левая","Left")}</option><option>${tr("Права","Правая","Right")}</option><option>${tr("Обидві","Обе","Both")}</option></select>
+    </div>
     <div class="extras">
       <button type="button" id="show-vin" aria-expanded="false" aria-controls="vin">${icon("Plus")} VIN</button>
       <button type="button" class="upload">${icon("Paperclip")} ${upload}</button>
