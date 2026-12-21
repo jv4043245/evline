@@ -5,7 +5,7 @@ import { leadTrackingVersion } from "./lib/footer-contacts.mjs";
 
 const root = new URL("../", import.meta.url);
 const site = "https://evline.com.ua";
-const hero = "/assets/images/lynk-09/instrument-map.jpg";
+const hero = "/assets/images/lynk-09/instrument-map-v2.jpg";
 const hud = "/assets/images/lynk-09/hud-navigation.jpg";
 const packagePrice = 19000;
 const paths = {
