@@ -16,7 +16,8 @@ function htmlFiles(directory = root) {
   });
 }
 const pages = htmlFiles().map(file => ({ file: path.relative(root, file), html: readFileSync(file, 'utf8') }));
-const standalone = ['byd.html', 'zeekr.html', 'ru/byd.html', 'ru/zeekr.html', 'en/byd/index.html'];
+const standalone = ['byd.html', 'zeekr.html', 'ru/byd.html', 'ru/zeekr.html', 'en/byd/index.html',
+  'lynk-co-09/index.html', 'ru/lynk-co-09/index.html', 'en/lynk-co-09/index.html'];
 const programming = pages.filter(page => standalone.includes(page.file) || parse(page.html).querySelector('form[data-byd-seo-form], form[data-zeekr-setup-form]'));
 
 test('every programming landing page uses the technical phone in calls, visible text and structured data', () => {
