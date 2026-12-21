@@ -21,6 +21,12 @@ for (const [lang, route, ...entryPages] of paths) {
     try {
       assert.equal(document.documentElement.lang, lang);
       assert.match(document.querySelector("h1").textContent, /Lynk & Co 09/);
+      assert.equal(document.querySelector(".hero-price strong").textContent.replace(/[^0-9]/g, ""), "19000");
+      assert.equal(document.querySelector(".lynk-hero img").getAttribute("src"), "/assets/images/lynk-09/cockpit-left-hand-drive.jpg");
+      const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent);
+      const { offers } = schema["@graph"].find(item => item["@type"] === "Service");
+      assert.equal(offers.price, 19000);
+      assert.equal(offers.priceCurrency, "UAH");
       assert.equal(document.querySelector('link[rel=canonical]').href, window.location.href);
       assert.equal(document.querySelectorAll(".feature").length, 3);
       assert.equal(document.querySelectorAll(".faq details").length, 3);

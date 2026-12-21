@@ -5,7 +5,8 @@ import { leadTrackingVersion } from "./lib/footer-contacts.mjs";
 
 const root = new URL("../", import.meta.url);
 const site = "https://evline.com.ua";
-const hero = "/assets/images/lynk-09/cockpit-illustration.jpg";
+const hero = "/assets/images/lynk-09/cockpit-left-hand-drive.jpg";
+const packagePrice = 19000;
 const paths = {
   uk: ["/lynk-co-09/", "/", "/byd", "/zapchastyny-lynk-co/", "/privacy/"],
   ru: ["/ru/lynk-co-09/", "/ru/", "/ru/byd", "/ru/zapchasti-lynk-co/", "/ru/privacy/"],
@@ -35,6 +36,8 @@ function render(language) {
   const t = copy[language];
   const [route, home, byd, parts, privacy] = paths[language];
   const url = site + route;
+  const amount = new Intl.NumberFormat(langs[language]).format(packagePrice);
+  const priceLabel = language === "en" ? `UAH ${amount}` : `${amount} грн`;
   const alt = Object.entries(paths).map(([key, target]) => `  <link rel="alternate" hreflang="${langs[key]}" href="${site + target[0]}">`).join("\n");
   const telegram = `https://t.me/evline_tech?text=${encodeURIComponent(t.tgText)}`;
   const anchor = (href, label) => `<a href="${href}">${escape(label)}</a>`;
@@ -46,6 +49,7 @@ function render(language) {
     "@graph": [
       { "@type": "Service", "@id": url + "#service", name: t.title.split(" | ")[0], description: t.description, url, areaServed: "UA",
         provider: { "@type": "Organization", name: "EVLine", url: site, telephone: "+380630630304" },
+        offers: { "@type": "Offer", name: t.package, price: packagePrice, priceCurrency: "UAH", url },
       },
       { "@type": "WebPage", url, inLanguage: langs[language], about: { "@type": "Car", name: "Lynk & Co 09", alternateName: ["Lynk&Co 09", "Linkenco 09"] } },
       { "@type": "BreadcrumbList", itemListElement: [
@@ -78,7 +82,7 @@ ${alt}
   <meta property="og:image:alt" content="${escape(t.visual)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=1">
+  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=2">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <script defer src="/assets/js/main.js?v=${leadTrackingVersion}"></script>
 </head>
@@ -100,6 +104,7 @@ ${alt}
         <div class="hero-copy">
           <h1>Lynk &amp; Co 09 <span>${t.hero}</span></h1>
           <p>${t.lead}</p>
+          <div class="hero-price"><strong>${priceLabel}</strong><span>${t.package}</span></div>
           <a class="lynk-btn" href="#contact">${t.cta}${arrow}</a>
         </div>
         <span class="visual-note">${t.visual}</span>
