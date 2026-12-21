@@ -38,6 +38,8 @@ function render(language) {
   const url = site + route;
   const amount = new Intl.NumberFormat(langs[language]).format(packagePrice);
   const priceLabel = language === "en" ? `UAH ${amount}` : `${amount} грн`;
+  const description = t.description.replace("{price}", priceLabel);
+  const faq = t.faq.map(([q, a]) => [q, a.replace("{price}", priceLabel)]);
   const alt = Object.entries(paths).map(([key, target]) => `  <link rel="alternate" hreflang="${langs[key]}" href="${site + target[0]}">`).join("\n");
   const telegram = `https://t.me/evline_tech?text=${encodeURIComponent(t.tgText)}`;
   const anchor = (href, label) => `<a href="${href}">${escape(label)}</a>`;
@@ -47,16 +49,19 @@ function render(language) {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Service", "@id": url + "#service", name: t.title.split(" | ")[0], description: t.description, url, areaServed: "UA",
+      { "@type": "Service", "@id": url + "#service", name: t.title.split(" | ")[0], description, url, image: site + hero,
+        serviceType: t.cards.map(([name]) => name), areaServed: { "@type": "Country", name: "Ukraine" },
         provider: { "@type": "Organization", name: "EVLine", url: site, telephone: "+380630630304" },
         offers: { "@type": "Offer", name: t.package, price: packagePrice, priceCurrency: "UAH", url },
       },
-      { "@type": "WebPage", url, inLanguage: langs[language], about: { "@type": "Car", name: "Lynk & Co 09", alternateName: ["Lynk&Co 09", "Linkenco 09"] } },
-      { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "WebPage", "@id": url, url, name: t.title, description, inLanguage: langs[language],
+        mainEntity: { "@id": url + "#service" }, breadcrumb: { "@id": url + "#breadcrumbs" },
+        about: { "@type": "Car", name: "Lynk & Co 09", alternateName: ["Lynk&Co 09", "Linkenco 09"] } },
+      { "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", itemListElement: [
         { "@type": "ListItem", position: 1, name: "EVLine", item: site + home },
         { "@type": "ListItem", position: 2, name: "Lynk & Co 09", item: url },
       ] },
-      { "@type": "FAQPage", inLanguage: langs[language], mainEntity: t.faq.map(([name, text]) => ({
+      { "@type": "FAQPage", "@id": url + "#faq", isPartOf: { "@id": url }, inLanguage: langs[language], mainEntity: faq.map(([name, text]) => ({
         "@type": "Question", name, acceptedAnswer: { "@type": "Answer", text },
       })) },
     ],
@@ -69,7 +74,7 @@ function render(language) {
   <meta name="theme-color" content="#10211e">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <title>${escape(t.title)}</title>
-  <meta name="description" content="${escape(t.description)}">
+  <meta name="description" content="${escape(description)}">
   <link rel="canonical" href="${url}">
 ${alt}
   <link rel="alternate" hreflang="x-default" href="${site + paths.uk[0]}">
@@ -77,12 +82,12 @@ ${alt}
   <meta property="og:locale" content="${social[language]}">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${escape(t.title)}">
-  <meta property="og:description" content="${escape(t.description)}">
+  <meta property="og:description" content="${escape(description)}">
   <meta property="og:image" content="${site + hero}">
   <meta property="og:image:alt" content="${escape(t.visual)}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=2">
+  <link rel="stylesheet" href="/assets/css/lynk-09.css?v=3">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <script defer src="/assets/js/main.js?v=${leadTrackingVersion}"></script>
 </head>
@@ -105,13 +110,16 @@ ${alt}
           <h1>Lynk &amp; Co 09 <span>${t.hero}</span></h1>
           <p>${t.lead}</p>
           <div class="hero-price"><strong>${priceLabel}</strong><span>${t.package}</span></div>
-          <a class="lynk-btn" href="#contact">${t.cta}${arrow}</a>
+          <div class="hero-actions">
+            <a class="lynk-btn" href="#contact">${t.cta}${arrow}</a>
+            <a href="${telegram}" data-contact-intent="byd" target="_blank" rel="noopener noreferrer">Telegram</a>
+          </div>
         </div>
         <span class="visual-note">${t.visual}</span>
       </div>
     </section>
     <section class="wrap feature-section" id="package">
-      <h2>${t.intro}</h2>
+      <h2>${escape(t.intro)}</h2>
       <div class="feature-grid">
         ${t.cards.map(([title, detail], i) => `<article class="feature">
           <div class="mock" aria-hidden="true">${diagrams[i]}</div>
@@ -124,12 +132,12 @@ ${alt}
       <div class="wrap">
         <h2>${t.journey}</h2>
         <p>${t.journeyText}</p>
-        <ol class="flow">${t.devices.map((label, i) => `<li>${flowIcons[i]}<span>${label}</span></li>`).join("")}</ol>
+        <ol class="flow">${t.devices.map(([device, action], i) => `<li><strong>${flowIcons[i]}${escape(device)}</strong>${escape(action)}</li>`).join("")}</ol>
       </div>
     </section>
     <section class="wrap faq" id="faq">
-      <h2>${t.faqTitle}</h2>
-      ${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
+      <h2>${escape(t.faqTitle)}</h2>
+      ${faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join("\n      ")}
     </section>
     <section class="lead-band" id="contact">
       <div class="wrap lead-grid">
