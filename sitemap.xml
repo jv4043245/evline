@@ -1442,6 +1442,12 @@
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/instrument-map-v2.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/hud-navigation.jpg</image:loc>
+    </image:image>
     <lastmod>2026-12-21</lastmod>
   </url>
   <url>
@@ -1450,6 +1456,12 @@
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/instrument-map-v2.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/hud-navigation.jpg</image:loc>
+    </image:image>
     <lastmod>2026-12-21</lastmod>
   </url>
   <url>
@@ -2189,6 +2201,12 @@
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/instrument-map-v2.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://evline.com.ua/assets/images/lynk-09/hud-navigation.jpg</image:loc>
+    </image:image>
     <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

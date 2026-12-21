@@ -40,7 +40,8 @@ for (const [lang, route, ...entryPages] of paths) {
       assert.equal(document.querySelectorAll(".feature").length, 3);
       const faq = schema["@graph"].find(item => item["@type"] === "FAQPage");
       const questions = [...document.querySelectorAll(".faq details")];
-      assert.equal(questions.length, 6);
+      assert.equal(questions.length, 7);
+      assert.ok(questions.some(el => /YouTube.*Telegram.*Viber/.test(el.querySelector("summary").textContent)));
       assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]),
         questions.map(el => [el.querySelector("summary").textContent, el.querySelector("p").textContent]));
       const price = document.querySelector(".hero-price strong").textContent;
@@ -53,6 +54,11 @@ for (const [lang, route, ...entryPages] of paths) {
       assert.match(document.querySelector('meta[name="robots"]').content, /^index,follow/);
       const sitemap = new JSDOM(await read("sitemap.xml"), { contentType: "text/xml" }).window.document;
       const entry = [...sitemap.querySelectorAll("url")].find(el => el.querySelector("loc").textContent === window.location.href);
+      const imageUrls = entry.getElementsByTagNameNS("http://www.google.com/schemas/sitemap-image/1.1", "loc");
+      assert.deepEqual(Array.from(imageUrls, node => node.textContent), photos.map(img => img.src));
+      const page = schema["@graph"].find(item => item["@type"] === "WebPage");
+      assert.equal(page.primaryImageOfPage.contentUrl, photos[0].src);
+      assert.equal(page.primaryImageOfPage.caption, photos[0].alt);
       const alternates = { "uk-UA": paths[0][1], "ru-UA": paths[1][1], en: paths[2][1], "x-default": paths[0][1] };
       for (const [locale, path] of Object.entries(alternates)) {
         const selector = `[rel="alternate"][hreflang="${locale}"]`;
