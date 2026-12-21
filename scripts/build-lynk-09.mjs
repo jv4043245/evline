@@ -51,8 +51,9 @@ function render(language) {
         offers: { "@type": "Offer", name: t.package, price: packagePrice, priceCurrency: "UAH", url },
       },
       { "@type": "WebPage", "@id": url, url, name: t.title, description, inLanguage: langs[language],
+        primaryImageOfPage: { "@type": "ImageObject", contentUrl: site + hero, width: 1600, height: 1200, caption: t.visual },
         mainEntity: { "@id": url + "#service" }, breadcrumb: { "@id": url + "#breadcrumbs" },
-        about: { "@type": "Car", name: "Lynk & Co 09", alternateName: ["Lynk&Co 09", "Linkenco 09"] } },
+        about: { "@type": "Car", name: "Lynk & Co 09", alternateName: ["Lynk&Co 09", "Lynk 09", "Linkenco 09"] } },
       { "@type": "BreadcrumbList", "@id": url + "#breadcrumbs", itemListElement: [
         { "@type": "ListItem", position: 1, name: "EVLine", item: site + home },
         { "@type": "ListItem", position: 2, name: "Lynk & Co 09", item: url },
