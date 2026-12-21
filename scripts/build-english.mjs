@@ -51,6 +51,7 @@ const specialSlugs = {
   "/spivpratsya-sto/": "/en/workshops/", "/zapchastyny-kytajskyh-avto/": "/en/parts/",
   "/zapchastyny-pislya-dtp/": "/en/parts/collision-repair/", "/v-nayavnosti/umovy/": "/en/in-stock/terms/",
   "/zeekr-9x-8x/": "/en/zeekr-9x-8x/",
+  "/lynk-co-09/": "/en/lynk-co-09/",
 };
 function englishRoute(uk) {
   if (specialSlugs[uk]) return specialSlugs[uk];
@@ -248,6 +249,7 @@ function updatedSitemap() {
 let currentRoute;
 const outputs = new Map();
 for (const entry of groups) {
+  if (entry.uk === "/lynk-co-09/") continue; // Built from reviewed locale copy by build-lynk-09.mjs.
   currentRoute = entry.uk;
   let html = translateDocument(await read(fileFor(entry.uk)), entry);
   if (entry.indexable) html = updateAlternateLinks(html, entry);

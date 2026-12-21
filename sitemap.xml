@@ -1437,6 +1437,22 @@
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
+    <loc>https://evline.com.ua/lynk-co-09/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/ru/lynk-co-09/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <lastmod>2026-12-21</lastmod>
+  </url>
+  <url>
     <loc>https://evline.com.ua/en/</loc>
     <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/" />
     <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/" />
@@ -2166,5 +2182,13 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/in-stock/terms/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/v-nayavnosti/umovy/" />
     <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://evline.com.ua/en/lynk-co-09/</loc>
+    <xhtml:link rel="alternate" hreflang="uk-UA" href="https://evline.com.ua/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="ru-UA" href="https://evline.com.ua/ru/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://evline.com.ua/en/lynk-co-09/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://evline.com.ua/lynk-co-09/" />
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

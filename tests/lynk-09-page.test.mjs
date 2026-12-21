@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { JSDOM } from "jsdom";
+
+const read = name => readFile(new URL("../" + name, import.meta.url), "utf8");
+const main = await read("assets/js/main.js");
+const paths = [
+  ["uk", "/lynk-co-09/", "index.html", "byd.html", "zapchastyny-lynk-co/index.html"],
+  ["ru", "/ru/lynk-co-09/", "ru/index.html", "ru/byd.html", "ru/zapchasti-lynk-co/index.html"],
+  ["en", "/en/lynk-co-09/", "en/index.html", "en/byd/index.html", "en/parts/lynk-co/index.html"],
+];
+
+for (const [lang, route, ...entryPages] of paths) {
+  test(`Lynk & Co 09 (${lang}) is discoverable and uses the programming inbox`, async () => {
+    for (const file of entryPages) assert.ok((await read(file)).includes(`href="${route}"`), file);
+    const html = await read(route.slice(1) + "index.html");
+    const dom = new JSDOM(html, { url: "https://evline.com.ua" + route, runScripts: "outside-only" });
+    const { window } = dom;
+    const { document } = window;
+    try {
+      assert.equal(document.documentElement.lang, lang);
+      assert.match(document.querySelector("h1").textContent, /Lynk & Co 09/);
+      assert.equal(document.querySelector('link[rel=canonical]').href, window.location.href);
+      assert.equal(document.querySelectorAll(".feature").length, 3);
+      assert.equal(document.querySelectorAll(".faq details").length, 3);
+      assert.match(document.querySelector(".apps").textContent, /Waze.*Google Maps.*Telegram.*Viber.*YouTube.*ChatGPT.*Claude/s);
+      assert.ok(document.querySelector(".visual-note").textContent.trim());
+      const sent = [];
+      window.fetch = async (url, options) => {
+        sent.push([url, JSON.parse(options.body)]);
+        return { ok: true, json: async () => ({ ok: true, lead_id: "preview-only" }) };
+      };
+      window.eval(main);
+      const form = document.querySelector("form[data-lead-form]");
+      form.elements.phone.value = "+380000000001";
+      form.elements.message.value = "Preview only: 2024, Kyiv, Waze";
+      form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(sent.length, 1);
+      assert.equal(sent[0][0], "/api/leads");
+      assert.equal(sent[0][1].type, "byd");
+      assert.equal(sent[0][1].topic, "programming-lynk-co-09");
+      assert.equal(sent[0][1].car, "Lynk & Co 09");
+      assert.equal(sent[0][1].message, "Preview only: 2024, Kyiv, Waze");
+    } finally {
+      window.close();
+    }
+  });
+}

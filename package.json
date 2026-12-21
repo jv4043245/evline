@@ -8,6 +8,7 @@
     "build:sitemap": "node scripts/build-sitemap.mjs",
     "build:stock-catalog": "node scripts/build-stock-catalog.mjs",
     "build:english": "node scripts/build-english.mjs",
+    "build:lynk-09": "node scripts/build-lynk-09.mjs",
     "build:zeekr-languages": "node scripts/build-zeekr-translations.mjs",
     "audit:forms": "node scripts/audit-public-forms.mjs",
     "audit:links": "node scripts/audit-internal-links.mjs",
