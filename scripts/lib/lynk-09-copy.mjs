@@ -1,9 +1,9 @@
 export const copy = {
   uk: {
     title: "Lynk & Co 09: українізація та встановлення додатків у Києві | EVLine",
-    description: "Українізація та русифікація Lynk & Co 09 у Києві. Waze і Google Maps, карта на приладовій панелі, підказки HUD, київський час і місцева погода. Пакет: {price}.",
+    description: "Lynk & Co 09 у Києві: меню українською, російською, англійською чи будь-якою іншою мовою. Waze, Google Maps, карта на приладовій панелі та HUD. {price}.",
     home: "Головна", byd: "Програмування BYD", parts: "Запчастини Lynk & Co", language: "Обрати мову",
-    hero: "Українізація та додатки", lead: "Перекладемо меню з китайської на українську або російську. Встановимо Waze та Google Maps. Налаштуємо київський час і прогноз погоди для вашого міста.",
+    hero: "Мультимедіа будь-якою мовою", lead: "Меню українською, російською, англійською чи іншою мовою на вибір. Встановимо Waze та Google Maps, налаштуємо київський час і місцеву погоду.",
     cta: "Перевірити сумісність", package: "Повний пакет",
     visual: "Карта маршруту й підказка повороту на приладовій панелі Lynk & Co 09",
     hud: "Лінія маршруту та підказка повороту на лобовому склі Lynk & Co 09",
@@ -11,7 +11,7 @@ export const copy = {
     nav: ["Що входить", "Питання", "Контакти"],
     intro: "Що входить у програмування Lynk & Co 09",
     cards: [
-      ["Переклад меню", "Оберіть українську або російську мову. Якщо автомобілем користується вся родина, налаштуємо обидві мови з перемикачем."],
+      ["Переклад меню", "Українізація, русифікація або переклад із китайської іншою мовою. Якщо за кермом кілька водіїв, налаштуємо перемикання між українською та російською."],
       ["Встановлення додатків", "Винесемо улюблені застосунки на головний екран. Відкривайте навігатор одним дотиком, а на стоянці дивіться YouTube."],
       ["Карта перед водієм", "Виведемо карту на приладову панель, а підказки поворотів на штатну проєкцію HUD. Можливості залежать від версії системи й навігатора."],
     ],
@@ -27,7 +27,7 @@ export const copy = {
     faqTitle: "Запитання про мультимедіа Lynk & Co 09",
     faq: [
       ["Скільки коштує налаштування в Києві?", "Повний пакет коштує {price}. Він охоплює переклад меню, налаштування часу й погоди, встановлення додатків та навігацію. До запису перевіримо, які функції доступні саме у вашій комплектації."],
-      ["Чи можна перемикатися між українською та російською?", "Так. На сумісних версіях можна змінювати мову меню без повторного візиту. За фото екрана з версією ПЗ уточнимо, які меню та дисплеї підтримують переклад."],
+      ["Які мови доступні та чи можна їх перемикати?", "Перекладемо меню будь-якою мовою, зокрема українською, російською або англійською. На сумісних версіях можна перемикатися між українською та російською без повторного візиту. За фото версії ПЗ уточнимо, які екрани підтримують переклад."],
       ["Як встановити Waze або Google Maps на Lynk & Co 09?", "Встановимо вибраний навігатор на мультимедійну систему авто й додамо ярлик на головний екран. Для даних про затори потрібен інтернет."],
       ["Що видно на приладовій панелі, а що на HUD?", "На приладовій панелі можна бачити повну карту сумісного навігатора. Штатний проєкційний дисплей показує підказки поворотів та окремі елементи маршруту, а не всю карту."],
       ["Як змінити китайський час і місто для прогнозу погоди?", "Встановимо український часовий пояс (Київ) і прогноз для вашого міста в Україні. Для оновлення прогнозу потрібне підключення до інтернету."],
@@ -40,9 +40,9 @@ export const copy = {
   },
   ru: {
     title: "Lynk & Co 09: русификация и установка приложений в Киеве | EVLine",
-    description: "Русификация и украинизация Lynk & Co 09 в Киеве. Waze и Google Maps, карта на приборке, подсказки HUD, киевское время и местная погода. Пакет: {price}.",
+    description: "Lynk & Co 09 в Киеве: меню на украинском, русском, английском или любом другом языке. Waze, Google Maps, карта на приборке и подсказки HUD. {price}.",
     home: "Главная", byd: "Программирование BYD", parts: "Запчасти Lynk & Co", language: "Выбрать язык",
-    hero: "Русификация и приложения", lead: "Переведём меню с китайского на русский или украинский, установим Waze и Google Maps. Настроим киевское время и погоду для вашего города.",
+    hero: "Мультимедиа на любом языке", lead: "Меню на русском, украинском, английском или другом языке на выбор. Установим Waze и Google Maps, настроим киевское время и местную погоду.",
     cta: "Проверить совместимость", package: "Полный пакет",
     visual: "Карта маршрута и подсказка поворота на приборной панели Lynk & Co 09",
     hud: "Линия маршрута и подсказка поворота на лобовом стекле Lynk & Co 09",
@@ -50,7 +50,7 @@ export const copy = {
     nav: ["Что входит", "Вопросы", "Контакты"],
     intro: "Что входит в программирование Lynk & Co 09",
     cards: [
-      ["Перевод меню", "Выберите русский или украинский язык. Если у машины несколько водителей, настроим оба языка с переключателем."],
+      ["Перевод меню", "Русификация, украинизация или перевод с китайского на другой язык. Если у машины несколько водителей, настроим переключение между русским и украинским."],
       ["Установка приложений", "Вынесем ваши приложения на главный экран. Открывайте навигатор одним касанием, а на стоянке смотрите YouTube."],
       ["Карта перед водителем", "Выведем карту на приборную панель, а подсказки поворотов на штатную проекцию HUD. Возможности зависят от версии системы и навигатора."],
     ],
@@ -66,7 +66,7 @@ export const copy = {
     faqTitle: "Вопросы о мультимедиа Lynk & Co 09",
     faq: [
       ["Сколько стоит настройка в Киеве?", "Полный пакет стоит {price}. В него входят перевод меню, настройка времени и погоды, установка приложений и навигация. До записи проверим, какие функции доступны именно в вашей комплектации."],
-      ["Можно переключаться между русским и украинским?", "Да. На совместимых версиях вы сможете менять язык меню без повторного визита. По фото экрана с версией ПО уточним, какие меню и дисплеи поддерживают перевод."],
+      ["Какие языки доступны и можно ли их переключать?", "Переведём меню на любой язык, в том числе на русский, украинский или английский. На совместимых версиях можно переключаться между русским и украинским без повторного визита. По фото версии ПО уточним, какие экраны поддерживают перевод."],
       ["Как установить Waze или Google Maps на Lynk & Co 09?", "Установим выбранный навигатор на мультимедийную систему автомобиля и добавим ярлык на главный экран. Для данных о пробках нужен интернет."],
       ["Чем отличается карта на приборке от подсказок на HUD?", "На приборную панель можно вывести полную карту совместимого навигатора. Штатный проекционный дисплей показывает подсказки поворотов и отдельные элементы маршрута, а не всю карту."],
       ["Как сменить китайское время и город для прогноза погоды?", "Настроим украинское время по Киеву и прогноз для вашего города в Украине. Для обновления прогноза нужен интернет."],
@@ -79,9 +79,9 @@ export const copy = {
   },
   en: {
     title: "Lynk & Co 09 Localization and App Installation in Kyiv | EVLine",
-    description: "Ukrainian and Russian menus for Lynk & Co 09 in Kyiv. Get Waze, Google Maps, cluster navigation, HUD directions, local time and weather for {price}.",
+    description: "Lynk & Co 09 in Kyiv: menus in Ukrainian, Russian, English or any other language. Waze, Google Maps, instrument cluster maps and HUD directions. {price}.",
     home: "Home", byd: "BYD programming", parts: "Lynk & Co parts", language: "Choose language",
-    hero: "Menu translation and apps", lead: "Switch from Chinese to Ukrainian or Russian. Get Waze and Google Maps on the centre display, plus Kyiv time and weather for your city.",
+    hero: "Infotainment in any language", lead: "We translate the Chinese menus into Ukrainian, Russian, English or any other language you choose. Get Waze and Google Maps, Kyiv time and local weather.",
     cta: "Check compatibility", package: "Full package",
     visual: "Route map and turn instructions on the Lynk & Co 09 instrument cluster",
     hud: "Route line and turn arrow projected onto the Lynk & Co 09 windscreen",
@@ -89,7 +89,7 @@ export const copy = {
     nav: ["What we offer", "Questions", "Contact"],
     intro: "What’s included in Lynk & Co 09 programming",
     cards: [
-      ["Menu translation", "Choose Ukrainian or Russian. If you share the car with family, we can set up both languages so each driver can switch to their own."],
+      ["Menu translation", "Tell us your preferred language when you book. If you share the car, we can set up a switch between Ukrainian and Russian."],
       ["App installation", "Keep your favourite apps on the home screen. Start navigation with a tap or watch YouTube while parked."],
       ["Maps behind the wheel", "See the map on the instrument cluster and turn cues on the factory head-up display (HUD). Support varies by system version and navigation app."],
     ],
@@ -105,7 +105,7 @@ export const copy = {
     faqTitle: "Lynk & Co 09 infotainment questions",
     faq: [
       ["How much does setup cost in Kyiv?", "The full package costs {price}. It covers menu translation, time and weather settings, app installation and navigation setup. We confirm which features your car supports before you book."],
-      ["Can I switch between Ukrainian and Russian?", "Yes. On compatible versions, you can switch languages without a return visit. A photo of the software version helps us check which menus and displays support translation."],
+      ["Which languages are available, and can I switch between them?", "We can translate the menus into any language, including Ukrainian, Russian and English. On compatible systems, you can switch between Ukrainian and Russian without a return visit. A photo of the software version helps us check which displays support translation."],
       ["How do I get Waze or Google Maps on my Lynk & Co 09?", "We install your chosen app on the car’s infotainment system and add a home screen shortcut. Live traffic updates require an internet connection."],
       ["Does the HUD show the same map as the instrument cluster?", "No. The cluster can show the full map from a compatible navigation app. The factory head-up display shows turn prompts and selected route details instead."],
       ["Can you fix the time zone and weather location?", "Yes. We set the clock to Kyiv time and configure the forecast for your city in Ukraine. Weather updates require internet access."],
