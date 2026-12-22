@@ -170,3 +170,5 @@ footer .footer-contacts{color:#fff}
   .item img{width:72px}.row strong,.item strong{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* Заявка собрана: нижняя кнопка «Узнать цену» больше не нужна */
+body:has(#done:not([hidden])) .dock{display:none}

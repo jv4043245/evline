@@ -7,7 +7,7 @@ import { PARTS, MODELS, BRANDS, GUIDES, STOCK_NAMES, PHOTOS } from "./v3-data.mj
 
 const stock = JSON.parse(readFileSync(new URL("stock-catalog.json", import.meta.url), "utf8"))
   .filter(p => p.inStock && STOCK_NAMES[p.sku]);
-const V = "20261222-1";
+const V = "20261222-2";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const seo = n => `/assets/images/seo-photos/${n}.jpg`;
