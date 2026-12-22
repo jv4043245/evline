@@ -707,9 +707,9 @@ header{border-bottom:1px solid #dfebe5}
  .intro:lang(uk) h1{font-size:max(2rem,3.92cqi)}
  .intro:lang(en) h1{font-size:max(2rem,4.33cqi)}
  .benefits{grid-area:2/1;align-self:stretch;display:grid;grid-auto-rows:auto;margin:0;padding:0;list-style:none}
- .benefits li{gap:clamp(8px,.8vw,12px);font-size:clamp(14px,1.12vw,17px);min-height:38px;padding-block:3px;line-height:1.24;text-wrap:pretty}
+ .benefits li{gap:clamp(8px,.8vw,12px);font-size:clamp(14px,1.12vw,17px);min-height:41px;padding-block:5px;line-height:1.31;text-wrap:balance}
  .benefits li+li{border-top:1px solid #d6dfd8}
- .benefits .i{width:clamp(27px,2.15vw,32px);height:auto;aspect-ratio:1;padding:clamp(5px,.4vw,6px)}
+ .benefits .i{width:clamp(29px,2.46vw,36px);height:auto;aspect-ratio:1;padding:clamp(5px,.5vw,7px)}
  #fast{grid-area:2/2;align-self:stretch;padding:clamp(20px,1.9vw,28px) clamp(20px,1.9vw,28px) 18px}
  #fast label{font-size:clamp(18px,1.54vw,22px)}
  #need{min-height:56px}
@@ -738,7 +738,7 @@ header{border-bottom:1px solid #dfebe5}
  .intro:lang(uk) h1,.intro:lang(en) h1{font-size:clamp(20px,7.25cqi,39px)}
  .benefits{display:grid;grid-template-columns:1fr 1fr;order:1;gap:0 10px;list-style:none;margin:12px 0 0;padding:0}
  .benefits li:nth-child(n+3){border-top:1px solid #d6dfd8}
- .benefits li:nth-child(7){grid-column:1/-1;justify-content:center}
+ .benefits .fit-guarantee{grid-column:1/-1}
  .benefits li{gap:7px;padding:10px 0;font-size:clamp(12px,3.38vw,16px);text-wrap:balance}
  .benefits .i{width:32px;height:32px;padding:6px;color:#096946;background:#d8eee2;border-radius:50%}
  #fast label{text-align:center}
