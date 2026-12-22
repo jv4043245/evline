@@ -686,7 +686,7 @@ header{border-bottom:1px solid #dfebe5}
 
 @media(hover:hover){.process .steps button:hover{color:var(--mint)}}
 
-/* Six benefits beside the quote on wide screens and below the gallery on phones. */
+/* Benefits beside the quote on wide screens and below the gallery on phones. */
 .benefits{display:none}
 .intro{text-align:center;container-type:inline-size}
 .benefits .i{color:#086744;background:#d8eee2;border-radius:50%;stroke-width:1.85}
@@ -706,10 +706,10 @@ header{border-bottom:1px solid #dfebe5}
  .intro h1{font-size:max(2rem,4.04cqi);line-height:1.16;margin:0;text-wrap:balance}
  .intro:lang(uk) h1{font-size:max(2rem,3.92cqi)}
  .intro:lang(en) h1{font-size:max(2rem,4.33cqi)}
- .benefits{grid-area:2/1;align-self:stretch;display:grid;grid-auto-rows:1fr;margin:0;padding:0;list-style:none}
- .benefits li{gap:clamp(10px,.93vw,14px);font-size:clamp(15px,1.19vw,18px);min-height:50px}
+ .benefits{grid-area:2/1;align-self:stretch;display:grid;grid-auto-rows:auto;margin:0;padding:0;list-style:none}
+ .benefits li{gap:clamp(8px,.8vw,12px);font-size:clamp(14px,1.12vw,17px);min-height:38px;padding-block:3px;line-height:1.24;text-wrap:pretty}
  .benefits li+li{border-top:1px solid #d6dfd8}
- .benefits .i{width:clamp(35px,3.05vw,46px);height:auto;aspect-ratio:1;padding:clamp(7px,.65vw,10px)}
+ .benefits .i{width:clamp(27px,2.15vw,32px);height:auto;aspect-ratio:1;padding:clamp(5px,.4vw,6px)}
  #fast{grid-area:2/2;align-self:stretch;padding:clamp(20px,1.9vw,28px) clamp(20px,1.9vw,28px) 18px}
  #fast label{font-size:clamp(18px,1.54vw,22px)}
  #need{min-height:56px}
@@ -730,7 +730,7 @@ header{border-bottom:1px solid #dfebe5}
 }
 @media(min-width:980px) and (max-width:1120px){
  .headline{column-gap:2%}
- .benefits li{padding-block:4px;text-wrap:balance}
+ .benefits li{padding-block:3px;min-height:34px;text-wrap:balance}
  .shots span{bottom:7px;left:6px;font-size:12px;padding:6px 7px;gap:4px}
 }
 @media(max-width:979px){
@@ -738,6 +738,7 @@ header{border-bottom:1px solid #dfebe5}
  .intro:lang(uk) h1,.intro:lang(en) h1{font-size:clamp(20px,7.25cqi,39px)}
  .benefits{display:grid;grid-template-columns:1fr 1fr;order:1;gap:0 10px;list-style:none;margin:12px 0 0;padding:0}
  .benefits li:nth-child(n+3){border-top:1px solid #d6dfd8}
+ .benefits li:nth-child(7){grid-column:1/-1;justify-content:center}
  .benefits li{gap:7px;padding:10px 0;font-size:clamp(12px,3.38vw,16px);text-wrap:balance}
  .benefits .i{width:32px;height:32px;padding:6px;color:#096946;background:#d8eee2;border-radius:50%}
  #fast label{text-align:center}
@@ -759,7 +760,7 @@ header{border-bottom:1px solid #dfebe5}
  .headline{padding-top:16px}
  .intro{margin-bottom:16px}
  .benefits{margin-top:6px}
- .benefits li{padding-block:8px}
+ .benefits li{padding-block:6px}
  #fast{padding-block:14px 11px}
  #fast .actions{padding-top:8px;gap:8px}
  .proof{margin-top:9px}
