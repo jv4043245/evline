@@ -4,6 +4,7 @@ import { adminApiError } from "../assets/js/admin-api-errors.js";
 import { recommendShipping, renderShippingRecommendation, classifyShipping, shippingCategories } from "../assets/js/shipping-recommendation.js?v=20260930";
 import { finishMarketWork, marketProgressText } from "../assets/js/market-progress.js?v=20260914-vin";
 import { icon as documentIcon } from "./documents/icons.js";
+import { openCatalog } from "./order-catalog.js?v=20261222";
 import { mountSupplierDocuments } from './supplier-documents.js?v=20261122-invoice-menu';
 import { readOrderFilters, orderQuery, selectOrderFilter, syncPaymentSource, resetOrderFilters, createOrderLoader } from "./order-filters.js?v=20261005-payment-source";
 import { createAccountingView, createAccountingPeriodState } from "./accounting.js?v=20261010-calendar";
@@ -3519,6 +3520,7 @@ function renderOrderEditor(order, preserveDraft = true) {
         <div class="order-editor__tools">
           <button class="admin-btn admin-btn--small" type="button" data-repeat-order>${documentIcon('Copy')}Повторити замовлення</button>
           ${order.type === 'parts' ? `<button class="admin-btn admin-btn--small" type="button" data-order-documents="invoice">${documentIcon('FileText')}Рахунок</button><button class="admin-btn admin-btn--small" type="button" data-order-documents="agreement">${documentIcon('FileText')}Договір</button>` : ''}
+          ${order.type === 'parts' ? `<button class="admin-btn admin-btn--small" type="button" data-order-catalog>${documentIcon('Eye')}Каталог</button>` : ''}
           <button class="admin-btn admin-btn--small" type="button" data-order-tab="history">Історія</button>
         </div>
       </div>
@@ -5488,6 +5490,12 @@ document.addEventListener("click", event => {
 });
 
 document.querySelector("[data-order-editor]")?.addEventListener("click", async (event) => {
+  if (event.target.closest("[data-order-catalog]")) {
+    if (orderSaving || orderDocumentsController?.isBusy()) return;
+    if (orderIsDirty()) { alert("Спочатку збережіть зміни замовлення."); return; }
+    if (state.selectedOrder?.type === "parts") openCatalog(state.selectedOrder, api);
+    return;
+  }
   const documentButton = event.target.closest("[data-order-documents]");
   if (documentButton) {
     if (orderSaving || orderDocumentsController?.isBusy()) return;
