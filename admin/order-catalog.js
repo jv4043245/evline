@@ -1,7 +1,7 @@
 import { icon } from './documents/icons.js';
 
 const categories={body:'Кузов',light:'Оптика',glass:'Скло',chassis:'Ходова та гальма',other:'Інше'};
-const format=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+const money=amount=>amount.toLocaleString('uk-UA',{minimumFractionDigits:amount%1?2:0,maximumFractionDigits:2});
 const blank={title:'',price:'',category:'other',published:false,ru:'',en:''};
 
 export async function openCatalog(order,api) {
@@ -36,6 +36,7 @@ export async function openCatalog(order,api) {
   window.addEventListener('beforeunload',guard);
   dialog.onclose=()=>{window.removeEventListener('beforeunload',guard);dialog.remove()};
   const canClose=()=>!busy&&(!dirty||confirm('Вийти без збереження змін каталогу?'));
+  dialog.onkeydown=e=>{if(e.key==='Escape')e.stopPropagation()};
   dialog.oncancel=e=>{if(!canClose())e.preventDefault()};
   find('[data-back]').onclick=()=>{if(canClose())dialog.close()};
   document.body.append(dialog);
@@ -60,7 +61,7 @@ export async function openCatalog(order,api) {
     for(const item of visible){
       const line=document.createElement('p');
       const price=Number(item.price.replace(',','.'));
-      line.textContent=[data.brand,data.model,item.title,'·',price>0?format.format(price)+' грн':'Вкажіть ціну'].join(' ');
+      line.textContent=[data.brand,data.model,item.title,'·',price>0?money(price)+' грн':'Вкажіть ціну'].join(' ');
       output.append(line);
     }
     status.textContent='На сайті: '+visible.length+' з '+data.items.length;
@@ -93,12 +94,14 @@ export async function openCatalog(order,api) {
   }
   find('[data-add]').onclick=()=>{add(blank).querySelector('input').focus();changed()};
   form.oninput=changed;
+  form.onchange=changed;
   form.onsubmit=async event=>{
     event.preventDefault();
     if(!dirty||busy||revision==null)return;
     const data=values();
     const selected=data.items.filter(item=>item.published);
-    if(selected.length&&!confirm('Показати на сайті: '+selected.length+' поз. Перевірте назви, переклади та ціни. Не вказуйте контакти або VIN.'))return;
+    const summary=selected.map(item=>[item.title,item.ru,item.en].filter(Boolean).join(' / ')+' · '+item.price+' грн');
+    if(selected.length&&!confirm('На сайт: '+data.brand+' '+data.model+'\n'+summary.join('\n')+'\n\nПеревірте ціни та відсутність особистих даних. Опублікувати?'))return;
     busy=true;save.disabled=true;
     find('.oc-body').inert=true;
     status.textContent='Збереження…';error.textContent='';
