@@ -61,13 +61,15 @@ export async function loadCatalog(db,id) {
   await db.prepare(schema).run();
   const existing=await db.prepare('SELECT revision,data_json FROM order_catalog WHERE order_id=?').bind(id).first();
   if (existing) return {...JSON.parse(existing.data_json),revision:existing.revision};
-  const car=suggested(source.car).match(/^(Li Auto|Lynk\s*&\s*Co|\S+)\s+(.+)$/i);
-  const brand=car?.[1]?.slice(0,36)||'', model=car?.[2]?.slice(0,55)||'';
+  const vehicle=suggested(source.car);
+  const car=vehicle.match(/^(Li Auto|Lynk\s*&\s*Co|\S+)\s+(.+)$/i);
+  const brand=(car?.[1]||vehicle).slice(0,36), model=car?.[2]?.slice(0,55)||'';
   // Never fall back to an order total, payment, supplier cost or CRM notes.
   const lines=(await db.prepare('SELECT title,unit_price_uah FROM order_items WHERE order_id=? ORDER BY created_at,id').bind(id).all()).results;
   let parts=lines.map(r=>({title:r.title,price:r.unit_price_uah}));
   if (!parts.length) {
-    const ready=await db.prepare("SELECT data_json FROM order_documents WHERE order_id=? AND status='ready' ORDER BY revision DESC LIMIT 1").bind(id).first();
+    const documents=await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='order_documents'").first();
+    const ready=documents && await db.prepare("SELECT data_json FROM order_documents WHERE order_id=? AND status='ready' ORDER BY revision DESC LIMIT 1").bind(id).first();
     parts=ready?JSON.parse(ready.data_json).items||[]:[];
   }
   if (!parts.length) parts=String(source.item_name||'').split(/[\n;]+|,\s+|\s+\+\s+/).filter(Boolean).map(title=>({title}));
