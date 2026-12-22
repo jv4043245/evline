@@ -51,11 +51,12 @@ em{font-style:normal;color:var(--mint)}
 .tg .i{width:19px}
 .time{gap:8px;font-size:13px;font-weight:550;color:#c0cac7;margin-top:19px}
 .time .i{width:16px;height:16px}
-.brands{border-bottom:1px solid var(--line)}
-.brandlist{min-height:100px;justify-content:space-between;gap:25px}
+.brandlist{justify-content:space-between;gap:25px}
 .brandlist button{display:grid;place-items:center;min-height:48px;flex-shrink:1;flex-basis:106px}
 .brandlist img{display:block;width:100%;max-width:104px;height:28px;object-fit:contain;filter:brightness(0);opacity:.67;transition:.18s}
-.brandlist .b-nio{flex-basis:72px}.brandlist .b-li-auto{flex-basis:74px}
+.brandlist .b-nio{flex-basis:62px}
+.brandlist .b-li-auto{flex-basis:96px}
+.brandlist .b-xiaomi img{filter:grayscale(1) brightness(.72) contrast(1.6);opacity:1}
 .b-lynk-co img{height:36px}
 .section{padding-block:42px}
 h2{font-size:38px;line-height:1.18}
@@ -232,11 +233,19 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   .tg:hover{border-color:white;background:#ffffff17}
   .brandlist button:hover img{opacity:1}
 }
+@media(min-width:980px){
+  .brandlist{grid-column:1/-1;margin-top:clamp(16px,1.45vw,24px);border-top:1px solid #d6dfd8;min-height:82px}
+}
+@media(max-width:979px){
+  .brandlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 22px;margin-top:10px;padding-block:3px;border-bottom:1px solid #d6dfd8}
+  .brandlist button{min-height:44px}
+  .brandlist img{height:23px}
+  .b-lynk-co img{height:27px}
+}
 @media(max-width:1330px){
   :root{--gap:5%}
   h1{font-size:57px}
   nav{gap:24px}
-  .brandlist{min-height:92px;gap:36px}
 }
 @media(max-width:1170px){
   :root{--gap:4%}
@@ -259,7 +268,6 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   nav.expanded summary{justify-content:space-between}
   nav.expanded .drop{position:static;width:100%;box-shadow:none}
   .bar{height:68px}
-  .brandlist{gap:26px;min-height:82px}
   h1{font-size:43px;margin:15px 0 18px}
   .primary,.tg{font-size:14px;gap:8px;padding-inline:14px;height:48px}
   .actions{gap:10px;margin-top:24px}
@@ -292,10 +300,6 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   .explain{min-height:0}
   .last .wrap{flex-direction:column;text-align:center;padding-block:38px}
   figure img{height:284px}
-  .brandlist{display:grid;grid-template-columns:repeat(4,1fr);padding-block:13px;gap:2px 22px}
-  .brandlist button{min-height:44px}
-  .brandlist img{height:23px}
-  .b-lynk-co img{height:27px}
 }
 @media(max-width:580px){
   .bar{height:64px}
@@ -311,10 +315,11 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   .actions{display:grid;grid-template-columns:1fr auto;margin-top:22px}
   .last .actions{margin:0;width:100%}
   .time{margin-top:14px}
-  .brandlist{gap:0 19px;padding-block:10px}
+  .brandlist{gap:0 17px}
   .brandlist img{height:19px}
   .b-lynk-co img{height:23px}
-  .b-li-auto img,.b-nio img{max-width:55px}
+  .b-li-auto img{max-width:72px}
+  .b-nio img{max-width:42px}
   .section{padding-block:28px}
   h2{font-size:28px}
   blockquote p{font-size:16px}
@@ -350,7 +355,6 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   #fast,.quick,#suggestions,.headline .actions{width:100%;max-width:none}
   h1{margin-bottom:6px}
   .b-denza{font-size:13px}
-  .brandlist{padding-block:4px}
 }
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
@@ -672,7 +676,7 @@ header{border-bottom:1px solid #dfebe5}
  .headline{
    grid-template-columns:minmax(0,1fr) clamp(376px,35vw,510px) minmax(0,1fr);
    grid-template-rows:auto auto auto;column-gap:clamp(22px,2.8vw,46px);
-   padding-block:clamp(28px,2.5vw,42px) clamp(24px,2.2vw,38px)
+   padding-block:clamp(28px,2.5vw,42px) 0
  }
  .intro{grid-area:1/1/2/-1;margin:0 0 clamp(26px,2.4vw,38px)}
  .intro h1{font-size:max(2rem,4.04cqi);line-height:1.16;margin:0;text-wrap:balance}
@@ -744,4 +748,20 @@ header{border-bottom:1px solid #dfebe5}
  #fast .actions{gap:6px;padding-top:6px}
  #fast .primary,#fast #callback{height:44px}
  .proof{margin-top:5px}
+}
+
+/* Delivered parts use their own inspection photos and exact historic prices. */
+.deliveries .part{grid-template-rows:auto auto 1fr auto auto;min-width:0;overflow-wrap:anywhere}
+.delivered-photo{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.deliveries time{margin-top:5px;color:#52655c;font-size:13px}
+@media(min-width:821px){
+ .deliveries{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(180px,23%)),1fr))}
+ .deliveries:has(.part:only-child){grid-template-columns:1fr}
+ .deliveries .part:only-child{grid-template-columns:minmax(160px,30%) 1fr;grid-template-rows:auto auto auto auto;column-gap:28px;align-content:center}
+ .deliveries .part:only-child img{grid-row:1/5;max-height:195px}
+ .deliveries .part:only-child .model{align-self:end}
+}
+@media(max-width:820px){
+ .deliveries .part:only-child{grid-column:1/-1}
+ .deliveries time{font-size:12px}
 }
