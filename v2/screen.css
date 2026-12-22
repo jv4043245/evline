@@ -476,6 +476,14 @@ footer [data-seller-identity] a{display:inline;text-decoration:underline}
   .model{font-size:11px}
   .part strong,.value{font-size:13px}
 }
+.part .description{min-width:0;overflow-wrap:anywhere}
+.part[data-kind=past] .value{font-size:15px}
+#price-error{color:var(--muted);font-size:14px;margin-top:16px}
+@media(max-width:420px){
+  .prices .tabs{font-size:12px;gap:6px}
+  .prices .tabs span{font-size:11px;margin-left:0}
+  .part[data-kind=past] .value{font-size:13px}
+}
 @media(prefers-reduced-motion:reduce){
   :root{scroll-behavior:auto}
   *{transition:none!important}

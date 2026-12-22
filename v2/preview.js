@@ -176,7 +176,9 @@ setChannel(0);
 via.onchange=()=>setChannel(via.selectedIndex);
 // A price example is a separate request. Keep the visitor's own parts and photos.
 let draft;
-all("[data-ask]").forEach(btn=>btn.onclick=()=>{
+document.addEventListener("click",event=>{
+  const btn=event.target.closest("[data-ask]");
+  if(!btn)return;
   if(btn.dataset.name || btn.closest("#empty")){
     const photos=new DataTransfer();
     for(const file of photo.files)photos.items.add(file);
@@ -303,7 +305,7 @@ function filterCatalog(){
   const matches=rows.filter(({dataset:d})=>
     (!brand.value||brand.value===d.brand) && (!model.value||model.value===d.car) &&
     (!category.value||category.value===d.category) &&
-    (!kind || (kind==="priced"?d.kind!=="request":d.kind==="stock")) &&
+    (!kind || d.kind===kind) &&
     catalogMatch(search.value,d));
   const visible=new Set(matches.slice(0,limit));
   rows.forEach(el=>el.hidden=!visible.has(el));
@@ -314,11 +316,48 @@ function filterCatalog(){
   more.hidden=matches.length<=limit;
   more.querySelector("span").textContent=Math.min(8,Math.max(0,matches.length-limit));
   tabs.forEach(el=>el.setAttribute("aria-pressed",el.dataset.filter===kind));
-  $(".legend p").hidden=kind==="stock";
+  $(".legend p").hidden=!!kind;
   reset.hidden=!kind && ![search,brand,model,category].some(el=>el.value);
 }
 populateModels();
 filterCatalog();
+const pastTab=$('[data-filter=past]');
+pastTab.hidden=true;
+async function loadPastPrices(){
+  const response=await fetch("/api/parts-catalog",{cache:"no-store",credentials:"omit"});
+  if(!response.ok)throw Error("Catalog unavailable");
+  const {items}=await response.json();
+  if(!items.length)return;
+  const brands=new Map([...brand.options].map(option=>[option.value.toLowerCase(),option.value]));
+  const fragment=document.createDocumentFragment();
+  const added=[];
+  for(const item of items){
+    const el=$("#catalog-part").content.firstElementChild.cloneNode(true);
+    const make=brands.get(item.brand.toLowerCase())||item.brand;
+    brands.set(make.toLowerCase(),make);
+    const car=make+" "+item.model;
+    Object.assign(el.dataset,{car,brand:make,model:item.model,category:item.category,
+      name:item.names[index],terms:item.names.join(" ")});
+    el.querySelector(".description .model").textContent=car;
+    el.querySelector("strong").textContent=item.names[index];
+    el.querySelector(".value").textContent=item.uah.toLocaleString("uk-UA",{minimumFractionDigits:item.uah%1?2:0,maximumFractionDigits:2})+(index===2?" UAH":" грн");
+    added.push(el);
+    fragment.append(el);
+  }
+  $(".parts").append(fragment);
+  rows.push(...added);
+  const selectedBrand=brand.value, selectedModel=model.value;
+  brand.length=1;
+  for(const make of [...brands.values()].filter(Boolean).sort())brand.add(new Option(make,make));
+  brand.value=selectedBrand;
+  populateModels();
+  model.value=selectedModel;
+  pastTab.hidden=false;
+  pastTab.querySelector("span").textContent=added.length;
+  $('[data-filter=""] span').textContent=rows.length;
+  filterCatalog();
+}
+loadPastPrices().catch(()=>{$("#price-error").hidden=false});
 tabs.forEach(btn=>btn.onclick=()=>{
   kind=btn.dataset.filter;
   limit=7;

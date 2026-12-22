@@ -13,7 +13,7 @@ for (const path of ["","ru/","en/"]) {
     cross:el.getAttribute("data-cross"),family:el.getAttribute("data-family")
   }));
   test("v2/"+path+" order examples do not imply availability or invented prices",()=>{
-    const rows=page.querySelectorAll("#prices .part");
+    const rows=page.querySelectorAll("#prices .parts .part");
     const subset=key=>rows.filter(el=>el.getAttribute("data-kind")===key);
     assert.equal(subset("stock").length,stock.length);
     assert.equal(subset("estimate").length,4);
@@ -22,15 +22,9 @@ for (const path of ["","ru/","en/"]) {
       const light=subset("estimate")[0];
       assert.ok(catalogMatch("Zeekr 001 "+query,{car:light.getAttribute("data-car"),terms:light.getAttribute("data-terms")}));
     }
-    const orders=JSON.parse(read("../scripts/v2-orders.json"));
-    assert.equal(subset("request").length,orders.filter(row=>row.at(-1)===null).length);
-    assert.equal(subset("past").length,orders.filter(row=>row.at(-1)>0).length);
-    for(const el of subset("request")){
-      assert.ok(el.hasAttribute("data-ask"));
-      assert.doesNotMatch(el.querySelector(".value").text,/\d/);
-      assert.ok(el.getAttribute("data-name"));
-      assert.ok(el.getAttribute("data-car"));
-    }
+    assert.equal(rows.length,stock.length+4);
+    assert.equal(subset("request").length,0);
+    assert.ok(page.querySelector("#catalog-part [data-ask]"));
     assert.equal(page.querySelector("#fast").getAttribute("method"),"dialog");
     assert.equal(page.querySelector("#fast input[required]").getAttribute("id"),"callback");
   });

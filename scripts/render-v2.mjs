@@ -6,8 +6,6 @@ import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 
 const stockItems = JSON.parse(readFileSync(new URL("stock-catalog.json",import.meta.url),"utf8"));
 
-// Curated part names only. Last column: confirmed historical unit price in UAH, or null.
-const history = JSON.parse(readFileSync(new URL("v2-orders.json",import.meta.url),"utf8"));
 
 const locales = ["uk", "ru", "en"];
 const paths = ["/v2/", "/v2/ru/", "/v2/en/"];
@@ -69,20 +67,16 @@ const categories = {
   light:tr("Оптика","Оптика","Lighting"),
   glass:tr("Скло","Стёкла","Glass"),
   chassis:tr("Ходова та гальма","Ходовая и тормоза","Running gear & brakes"),
-  other:tr("Електроніка","Электроника","Electronics")
+  other:tr("Інше","Другое","Other")
 };
 const estimates=prices.map(([car,price],i)=>{
   const brand=car.startsWith("Li Auto")?"Li Auto":car.split(" ")[0];
   return {brand,model:car.slice(brand.length+1),category:["light","body","chassis","glass"][i],
     names:partNames[i],example:i,price:tr("від","от","from")+" $"+price};
 });
-const requests=history.map(([brand,model,category,uk,ru,en,uah])=>{
-  if(!categories[category] || (uah!==null && (!Number.isFinite(uah)||uah<=0)))throw Error("Check v2 order row: "+brand+" "+model);
-  return {brand,model,category,names:[uk,ru,en],price:uah?uah.toLocaleString("uk-UA")+" "+tr("грн","грн","UAH"):""};
-});
-const catalog=[...estimates,...inventory,...requests.filter(r=>r.price),...requests.filter(r=>!r.price)];
-const priced=catalog.filter(r=>r.price).length;
-const filters=[["",tr("Усі","Все","All"),catalog.length],["priced",tr("З ціною","С ценой","Priced"),priced],["stock",stock,inventory.length]];
+const catalog=[...estimates,...inventory];
+const past=tr("Ціни замовлень","Цены заказов","Past prices");
+const filters=[["",tr("Усі","Все","All"),catalog.length],["past",past,0],["stock",stock,inventory.length]];
 const options=entries=>Object.entries(entries).map(([key,label])=>`<option value="${key}">${label}</option>`).join("");
 function row({brand,model,category,name,names,example,price,sku,image,href},i){
   const car=brand+" "+model;
@@ -136,7 +130,7 @@ return `<!doctype html>
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' blob:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' blob:;">
   <title>${pageTitle}</title>
   <link rel="icon" href="/assets/logo.svg">
   <link rel="preload" href="/v2/zeekr.webp" as="image">
@@ -213,6 +207,11 @@ return `<!doctype html>
     </div>
     <div class="legend"><p>${tr("Ціни в $ включають доставку в Україну й розмитнення.","Цены в $ включают доставку в Украину и растаможку.","USD estimates include shipping to Ukraine and customs.")}</p><button id="reset" hidden>${tr("Скинути","Сбросить","Reset")}${icon("X")}</button></div>
     <div class="parts">${catalog.map(row).join("")}</div>
+    <template id="catalog-part"><button class="part" data-ask data-kind="past">
+      <span class="description"><span class="model"></span><strong></strong></span>
+      <span class="amount"><span class="model">${tr("Ціна в замовленні","Цена в заказе","Past price")}</span><span class="value"></span></span>${icon("ChevronRight")}
+    </button></template>
+    <p id="price-error" role="status" hidden>${tr("Ціни замовлень тимчасово недоступні.","Цены заказов временно недоступны.","Past prices are temporarily unavailable.")}</p>
     <div id="empty" hidden><p>${tr("Збігів немає. Підберемо деталь окремо.","Совпадений нет. Подберём деталь отдельно.","No matches. We can source other parts.")}</p><button data-ask>${tr("Запитати менеджера","Спросить менеджера","Ask our team")}${icon("ArrowRight")}</button></div>
     <button id="more">${tr("Показати ще","Показать ещё","Show more")}<span></span> ${icon("ChevronDown")}</button>
     <div class="promise">
