@@ -1,4 +1,4 @@
-import {parseNeed,lookup,catalogMatch} from "./lookup.mjs";
+import {parseNeed,lookup} from "./lookup.mjs";
 const locales = ["uk", "ru", "en"];
 const index = locales.indexOf(document.documentElement.lang);
 // Old shared preview links used a query instead of a language directory.
@@ -175,9 +175,7 @@ document.addEventListener("click",e=>{
   const btn=e.target.closest("[data-ask]");
   if(!btn)return;
   const {car="",name=""}=btn.dataset;
-  const query=btn.closest("#empty")?search.value.trim():"";
-  const make=query && query.toLowerCase().includes(car.toLowerCase())?"":car;
-  const text=[make,query||name].filter(Boolean).join(" ");
+  const text=[car,name].filter(Boolean).join(" ");
   showRequest(text,btn.closest(".brandlist")!==null);
 });
 $(".complete button").onclick=()=>dialog.close();
@@ -194,82 +192,4 @@ $("#fast").onsubmit=event=>{
   $(".complete p").textContent=[need.value,...files.map(f=>f.name),callback.value].filter(Boolean).join(" · ");
   dialog.showModal();
   $(".complete button").focus();
-};
-const rows=all(".part");
-const search=$("#search"),brand=$("#brand"),model=$("#model"),category=$("#category");
-const refine=$("#refine");
-refine.onclick=()=>refine.setAttribute("aria-expanded",refine.getAttribute("aria-expanded")!=="true");
-const tabs=all("[data-filter]");
-let kind="";
-const more=$("#more"),reset=$("#reset");
-let limit=7;
-function populateModels(){
-  model.length=1;
-  const cars=rows.filter(el=>!brand.value||brand.value===el.dataset.brand).map(el=>el.dataset.car);
-  for(const car of [...new Set(cars)].sort()){
-    const label=brand.value?car.slice(brand.value.length+1):car;
-    model.add(new Option(label,car));
-  }
-}
-function filterCatalog(){
-  const active=[brand,model,category].filter(el=>el.value).length;
-  refine.querySelector("span").textContent=active?String(active):"";
-  const matches=rows.filter(({dataset:d})=>
-    (!brand.value||brand.value===d.brand) && (!model.value||model.value===d.car) &&
-    (!category.value||category.value===d.category) &&
-    (!kind || d.kind===kind) &&
-    catalogMatch(search.value,d));
-  const visible=new Set(matches.slice(0,limit));
-  rows.forEach(el=>el.hidden=!visible.has(el));
-  $("#empty").hidden=matches.length>0;
-  const ask=$("#empty button");
-  ask.dataset.car=model.value||brand.value;
-  $("#total").textContent=tr("Знайдено: ","Найдено: ","Found: ")+matches.length;
-  more.hidden=matches.length<=limit;
-  more.querySelector("span").textContent=Math.min(8,Math.max(0,matches.length-limit));
-  tabs.forEach(el=>el.setAttribute("aria-pressed",el.dataset.filter===kind));
-  $(".legend p").hidden=kind==="stock";
-  reset.hidden=!kind && ![search,brand,model,category].some(el=>el.value);
-}
-populateModels();
-filterCatalog();
-const pastTab=$('[data-filter=past]');
-pastTab.hidden=true;
-tabs.forEach(btn=>btn.onclick=()=>{
-  kind=btn.dataset.filter;
-  limit=7;
-  filterCatalog();
-});
-all('a[href="#prices"]').forEach(link=>link.onclick=()=>{
-  search.value=need.value.trim().replace(/\s+/g," ").slice(0,search.maxLength);
-  brand.value=kind=category.value="";
-  populateModels();
-  limit=7;
-  filterCatalog();
-});
-for(const el of [search,brand,model,category]){
-  el.addEventListener(el===search?"input":"change",()=>{
-    if(el===brand)populateModels();
-    if(el===model && model.value && !brand.value){
-      const selected=model.value;
-      brand.value=rows.find(el=>el.dataset.car===selected).dataset.brand;
-      populateModels();
-      model.value=selected;
-    }
-    limit=7;
-    filterCatalog();
-  });
-}
-more.onclick=()=>{
-  const next=all(".part:not([hidden])").length;
-  limit+=8;
-  filterCatalog();
-  all(".part:not([hidden])")[next]?.focus({preventScroll:true});
-};
-reset.onclick=()=>{
-  search.value=brand.value=kind=category.value="";
-  populateModels();
-  limit=7;
-  filterCatalog();
-  search.focus();
 };
