@@ -49,31 +49,16 @@
       <div class="intro">
         <div class="since"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#PackageCheck"></use></svg>Працюємо з Китаєм з 2021 року</div>
         <h1>Запчастини з Китаю <em>для BYD, Zeekr, Xiaomi та інших авто</em></h1>
-        <p>Підберемо за описом або фото. Розрахуємо ціну з доставкою в Україну й розмитненням.</p>
-      </div>
-      <div class="proof">
-        <div class="shots" role="group" aria-label="Фото замовлень EVLine">
-          <button type="button" data-shot="0" aria-haspopup="dialog">
-            <img src="/assets/hero-gallery-5.webp" alt="Пневмостійка в захисній упаковці" fetchpriority="high"><span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg>Фото замовлень</span>
-          </button><button type="button" data-shot="1" aria-haspopup="dialog">
-            <img src="/assets/gallery-16.jpg" alt="Дзеркало з проводкою" fetchpriority="auto">
-          </button><button type="button" data-shot="2" aria-haspopup="dialog">
-            <img src="/assets/gallery-4.jpg" alt="Камера та роз’єм" fetchpriority="auto">
-          </button>
-        </div>
-        <div class="inspection">
-          <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ShieldCheck"></use></svg>
-          <div><strong>Перевіряємо перед відправленням</strong>
-          <span>Покажемо деталь і пакування</span></div>
-          <button type="button" data-shot="0" aria-haspopup="dialog">Усі фото<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></button>
-        </div>
+        <p>Підберемо за описом або фото. У ціну включимо доставку в Україну й розмитнення.</p>
       </div>
       <form id="fast" method="dialog">
         <label for="need">Яке у вас авто і що потрібно?</label>
-        <textarea rows="1" id="need" autocomplete="off" aria-controls="suggestions" maxlength="2000" placeholder="Наприклад, Зікр 001, ліва фара"></textarea>
-        <div class="files">
-          <button class="attach" type="button"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Paperclip"></use></svg>Додати фото або список</button>
-          <input hidden type="file" multiple id="photo" accept="image/*,.pdf,.xlsx,.xls,.txt,.csv,.doc,.docx">
+        <div class="message-entry">
+          <textarea rows="1" id="need" autocomplete="off" aria-controls="suggestions" maxlength="2000" placeholder="Наприклад, Зікр 001, ліва фара"></textarea>
+          <div class="files">
+            <button class="attach" type="button"><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Paperclip"></use></svg>Додати фото або список</button>
+            <input hidden type="file" multiple id="photo" accept="image/*,.pdf,.xlsx,.xls,.txt,.csv,.doc,.docx">
+          </div>
         </div>
         <div id="attachments" aria-live="polite"></div>
       <div id="suggestions" aria-live="polite" hidden>
@@ -99,9 +84,26 @@
         <input type="tel" id="callback" autocomplete="tel" maxlength="26" required placeholder="Ваш телефон" aria-label="Ваш телефон">
         <button type="submit" class="primary">Ціна та строк<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowRight"></use></svg></button>
       </div>
-      <small>Можна залишити лише телефон. Ми передзвонимо.</small>
+      <small>Можна залишити лише телефон. Передзвонимо.</small>
       </form>
       <div class="shortcuts"><div class="direct"><a href="https://t.me/evline_support" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><img src="/assets/icons/telegram.svg" width="24" height="24" alt=""><span>Telegram</span></a><a href="https://wa.me/380935251024" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><img src="/assets/icons/whatsapp.svg" width="24" height="24" alt=""><span>WhatsApp</span></a><a href="viber://chat?number=%2B380935251024" target="_blank" rel="noopener noreferrer" aria-label="Viber"><img src="/assets/icons/viber.svg" width="24" height="24" alt=""><span>Viber</span></a></div><a href="#prices">Каталог і ціни<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowDown"></use></svg></a></div>
+      <div class="proof">
+        <div class="shots" role="group" aria-label="Фото замовлень EVLine">
+          <button type="button" data-shot="0" aria-haspopup="dialog">
+            <img src="/assets/hero-gallery-5.webp" alt="Пневмостійка в захисній упаковці" fetchpriority="high"><span><svg aria-hidden="true" class="i"><use href="/v2/icons.svg#Camera"></use></svg>Фото замовлень</span>
+          </button><button type="button" data-shot="1" aria-haspopup="dialog">
+            <img src="/assets/gallery-16.jpg" alt="Дзеркало з проводкою" fetchpriority="auto">
+          </button><button type="button" data-shot="2" aria-haspopup="dialog">
+            <img src="/assets/gallery-4.jpg" alt="Камера та роз’єм" fetchpriority="auto">
+          </button>
+        </div>
+        <div class="inspection">
+          <svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ShieldCheck"></use></svg>
+          <div><strong>Перевіряємо перед відправленням</strong>
+          <span>Покажемо деталь і пакування</span></div>
+          <button type="button" data-shot="0" aria-haspopup="dialog">Усі фото<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#ArrowUpRight"></use></svg></button>
+        </div>
+      </div>
     </div>
   </section>
   <section class="prices wrap section" id="prices">
