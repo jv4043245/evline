@@ -116,3 +116,8 @@ await callAdmin({id:s.id,action:"rotate"});
 assert.equal(await p.loadSupplierRequestByToken(env,t),null);
 await assert.rejects(h.dashboardSupplier(env,d));
 console.log("PASS: refund, pagination, privacy, revocation");
+
+const {translateSupplierText}=await import('../functions/_lib/supplier-translation.js');
+const fallback={AI:{run:async(model,args)=>args.messages?{response:'Неверный ответ'}:{translated_text:'请发 2 张照片'}},SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:"1"};
+assert.equal(await translateSupplierText(fallback,'Пришлите 2 фото'),'请发 2 张照片');
+assert.equal(await translateSupplierText(fallback,'Пришлите 3 фото'),'Пришлите 3 фото');

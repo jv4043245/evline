@@ -1946,7 +1946,8 @@ function chinaTelegramSettingsMessage(settings = {}) {
     "",
     `Карта поставщиков: ${settings.supplier_chat_map?.count || 0}`,
     `Reply-мост: ${settings.reply_bridge?.configured ? "готов" : "нет таблицы"}`,
-    `AI-перевод: ${settings.translation?.ai_binding ? "готов" : "нет AI binding"}`,
+    `Cloudflare AI · ${settings.translation?.ai_binding ? "подключён" : "не подключён"}`,
+    ...(settings.translation?.probes||[]).map(p=>p.from+" → "+p.to+" · "+p.result),
     "",
     "Постачальники:",
   ];
@@ -1971,7 +1972,11 @@ async function showChinaTelegramSettings(button) {
   }
   try {
     const data = await api("/api/admin/supplier-telegram-settings");
-    alert(chinaTelegramSettingsMessage(data.settings || {}));
+    const dialog=dialogShell();
+    dialog.innerHTML='<h2>Проверка перевода и Telegram</h2><p style="white-space:pre-wrap"></p><button class="admin-btn">Закрыть</button>';
+    dialog.querySelector("p").textContent=chinaTelegramSettingsMessage(data.settings||{});
+    dialog.querySelector("button").onclick=()=>dialog.close();
+    dialog.showModal();
   } catch (error) {
     alert(error.message);
   } finally {
