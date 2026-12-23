@@ -121,3 +121,8 @@ const {translateSupplierText}=await import('../functions/_lib/supplier-translati
 const fallback={AI:{run:async(model,args)=>args.messages?{response:'Неверный ответ'}:{translated_text:'请发 2 张照片'}},SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:"1"};
 assert.equal(await translateSupplierText(fallback,'Пришлите 2 фото'),'请发 2 张照片');
 assert.equal(await translateSupplierText(fallback,'Пришлите 3 фото'),'Пришлите 3 фото');
+
+assert.equal(await translateSupplierText({},'ТО'),'车辆保养');
+assert.equal(await translateSupplierText({},'передняя панель «телевизор»'),'前端框架（水箱框架）');
+assert.equal(await translateSupplierText({},'Пыльник ШРУСа'),'等速万向节防尘套');
+assert.equal(await translateSupplierText({},'Шлейф рульової колонки - 9988-00'),'方向盘游丝 - 9988-00');
