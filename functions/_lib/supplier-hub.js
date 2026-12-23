@@ -1,3 +1,4 @@
+import {prepareMedia} from "./supplier-media.js";
 import {text} from "./http.js";
 import {sendTelegramMessageDetailed} from "./crm.js";
 import {dictionaryRuToZh,translateSupplierText, supplierTranslationLooksMissing} from "./supplier-translation.js";
@@ -35,7 +36,10 @@ export async function dashboard(env,supplier,params) {
   if(history)return historyPage(env,supplier,q,offset);
   const where= chats ? "r.status!='draft'" :
     "r.status NOT IN ('draft','closed','canceled','china_warehouse') AND COALESCE(f.resolution,'')=''";
-  const sql=`SELECT r.public_number,r.car,r.car_year,r.item_name_cn,r.item_name_ru,r.quantity,r.access_token,
+  const sql=`SELECT CASE
+    WHEN r.status IN ('sent','viewed') AND p.id IS NULL THEN 1
+    WHEN p.status='paid' AND r.status IN ('accepted','purchased','problem') THEN 2
+    ELSE 4 END AS priority,r.public_number,r.car,r.car_year,r.item_name_cn,r.item_name_ru,r.quantity,r.access_token,
     r.status,r.updated_at,r.created_at,r.item_name,r.vin,f.received_at,
     p.status AS payment_status,p.paid_at,p.requested_amount,p.requested_currency,p.paid_amount,p.paid_currency,
     a.unit_cny,a.freight_cny, qt.part_number,
@@ -50,7 +54,8 @@ export async function dashboard(env,supplier,params) {
     WHERE r.supplier_id=? AND r.public_number NOT LIKE 'SR-QA-%' AND ${where} AND (?='' OR instr(lower(
     COALESCE(r.item_name_cn,'')||' '||COALESCE(r.item_name,'')||' '||COALESCE(r.car,'')||' '||
     COALESCE(r.vin,'')||' '||COALESCE(qt.part_number,'')||' '||r.public_number),lower(?))>0)
-    ORDER BY r.updated_at DESC,r.id LIMIT 31 OFFSET ?`;
+    ORDER BY ${chats?"(last_reply>seen) DESC,":"CASE WHEN priority<4 THEN priority WHEN last_reply>seen THEN 3 ELSE 4 END,"}
+      r.updated_at DESC,r.id LIMIT 31 OFFSET ?`;
   const {results}=await env.DB.prepare(sql).bind(supplier.id,q,q,offset).all();
   const unread=await env.DB.prepare(`SELECT
     (SELECT COUNT(*) FROM supplier_room m WHERE supplier_id=? AND sender='manager' AND created_at>
@@ -62,11 +67,11 @@ export async function dashboard(env,supplier,params) {
 }
 export async function room(env,supplier,reader,before) {
   await ensureHub(env);
-  const rows=await env.DB.prepare(`SELECT id,sender,ru,cn,attachment,created_at FROM supplier_room
+  const rows=await env.DB.prepare(`SELECT id,sender,ru,cn,json_remove(attachment,'$.url') AS attachment,created_at FROM supplier_room
     WHERE supplier_id=? AND id<? ORDER BY id DESC LIMIT 21`).bind(supplier.id,Number(before)||Number.MAX_SAFE_INTEGER).all();
   const other=await env.DB.prepare("SELECT seen FROM supplier_reads WHERE supplier_id=? AND thread='' AND reader=?")
     .bind(supplier.id,reader==="manager"?"supplier":"manager").first();
-  return {messages:rows.results.slice(0,20).reverse().map(m=>({...m,attachment:m.attachment?JSON.parse(m.attachment):null})),more:rows.results.length>20,seen:other?.seen||""};
+  return {messages:rows.results.slice(0,20).reverse().map(m=>({...m,attachment:m.attachment?{...JSON.parse(m.attachment),url:"/api/supplier/dashboard/"+encodeURIComponent(supplier.dashboard_access_token)+"?media="+m.id}:null})),more:rows.results.length>20,seen:other?.seen||""};
 }
 export async function sendRoom(env,supplier,sender,payload,telegram=null) {
   await ensureHub(env);
@@ -83,9 +88,10 @@ export async function sendRoom(env,supplier,sender,payload,telegram=null) {
   const missing=supplierTranslationLooksMissing(input,translated,direction);
   check(incoming||!missing,"Перевод недоступен. Повторите отправку или напишите по-китайски.",503);
   const ru=incoming?translated:input,cn=incoming?input:translated;
-  const result=await env.DB.prepare(`INSERT INTO supplier_room(supplier_id,sender,ru,cn,attachment,created_at,telegram_chat,telegram_message)
+  const file=await prepareMedia(env,attachment?.url);
+  const [result]=await env.DB.batch([env.DB.prepare(`INSERT INTO supplier_room(supplier_id,sender,ru,cn,attachment,created_at,telegram_chat,telegram_message)
     VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(telegram_chat,telegram_message) DO NOTHING`)
-    .bind(supplier.id,sender,ru,cn,attachment?JSON.stringify(attachment):null,new Date().toISOString(),telegram?.chat||null,telegram?.id||null).run();
+    .bind(supplier.id,sender,ru,cn,attachment?JSON.stringify({...attachment,url:file.url}):null,new Date().toISOString(),telegram?.chat||null,telegram?.id||null),...file.writes]);
   const chat=supplierSpecificChatId(env,{supplier_id:supplier.id,supplier_name:supplier.display_name});
   if(incoming && chat){
     try {
@@ -137,60 +143,52 @@ const ledgerJoin=`FROM supplier_payments p
     AND (r.id IS NULL OR r.status NOT IN ('draft','canceled','no_stock'))
     AND COALESCE(r.public_number,'') NOT LIKE 'SR-QA-%'
     AND (trim(COALESCE(p.supplier_name,''))='' OR s.id IS NULL OR lower(trim(s.display_name))=lower(trim(p.supplier_name)))`;
-function historicalText(value){
-  const v=text(value);
-  if(v.length>120||/[@+:;\n\r₴$]|\d{9,}|https?|wechat|вайбер|клиент|замовник|продаж|ціна|цена|[€¥]/iu.test(v))return "";
-  try{assertSupplierTextSafe(v);return v}catch{return ""}
+// Legacy orders were written for internal use. Only publish catalog terms and
+// recognized vehicle names. Apply search after projection, including on old pages.
+function legacyLabel(value){
+  const source=text(value);
+  if(!/^[а-яёіїєґ ()«»,.-]{1,90}$/iu.test(source))return "";
+  const cn=dictionaryRuToZh(source);
+  return /^[\p{Script=Han}（）()«»,. -]+$/u.test(cn)?cn:"";
+}
+function legacyCar(value){
+  const v=text(value).replace(/\s+/g," ");
+  const match=v.match(/^(BYD|Zeekr|Toyota|Lexus|Geely|Honda|Volkswagen|VW|Audi|Tesla|Nissan|Xpeng|Avatr|Denza|Chery|Li Auto|Lixiang|Nio|Xiaomi|Hyundai|Kia|BMW|Mazda|Ford|Volvo)(?= |$)/i);
+  if(!match)return "";
+  return /^( (?:001|007|009|7X|X|Mix|FR|GT|DM-i|EV|Plus|Pro|Max|Yuan|Song|Qin|Han|Tang|Seal|Dolphin|Seagull|Atto|Ocean|Champion|Camry|Corolla|RAV4|bZ4X|Prius|Highlander|Model|Y|S|3|[A-Z]{1,2}[-.]?\d{1,2}|20[12]\d)){0,4}$/i.test(v.slice(match[0].length))?v:match[0];
 }
 export async function historyCounts(env){
   const {results}=await env.DB.prepare(`SELECT s.id,count(*) AS n ${ledgerJoin} GROUP BY s.id`).all();
   return Object.fromEntries(results.map(v=>[v.id||"unassigned",v.n]));
 }
 async function historyPage(env,supplier,q,offset){
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS supplier_history_labels(supplier_id TEXT,source TEXT,cn TEXT,PRIMARY KEY(supplier_id,source))").run();
-  const {results}=await env.DB.prepare(`SELECT COALESCE(r.public_number,p.payment_number) AS public_number,
-    r.access_token, r.quantity,r.status,r.item_name_cn, COALESCE(r.item_name_ru,r.item_name,o.item_name) AS item_name,
+  const sql=`SELECT COALESCE(r.public_number,p.payment_number) AS public_number,
+    r.access_token,r.quantity,r.status,r.item_name_cn,r.vin,
+    CASE WHEN r.id IS NULL THEN o.item_name ELSE COALESCE(r.item_name_ru,r.item_name) END AS item_name,
     CASE WHEN r.id IS NULL AND EXISTS(SELECT 1 FROM supplier_payments p2 WHERE p2.order_id=p.order_id AND p2.status='paid'
       AND lower(trim(p2.supplier_name))<>lower(trim(p.supplier_name))) THEN 1 ELSE 0 END AS mixed,
-    COALESCE(r.car,o.car) AS car,r.car_year,qt.part_number,a.unit_cny,a.freight_cny,
-    p.paid_at,p.requested_amount,p.requested_currency,p.paid_amount,p.paid_currency,
-    p.created_at AS recorded_at
+    CASE WHEN r.id IS NULL THEN o.car ELSE r.car END AS car,r.car_year,qt.part_number,a.unit_cny,a.freight_cny,
+    p.paid_at,p.requested_amount,p.requested_currency,p.paid_amount,p.paid_currency,p.created_at AS recorded_at
     ${ledgerJoin} AND s.id=?
-    AND (?='' OR instr(lower(COALESCE(r.item_name_cn,'')||' '||COALESCE(r.item_name,o.item_name,'')||
-      ' '||COALESCE((SELECT l.cn FROM supplier_history_labels l WHERE l.source=o.item_name AND l.supplier_id=s.id),'')||
-      ' '||COALESCE(r.car,o.car,'')||' '||COALESCE(qt.part_number,'')||' '||COALESCE(r.vin,'')||' '||
-      COALESCE(r.public_number,p.payment_number,'')),lower(?))>0)
-    ORDER BY COALESCE(NULLIF(p.paid_at,''),p.created_at) DESC,p.id LIMIT 31 OFFSET ?`)
-    .bind(supplier.id,q,q,offset).all();
-  const requests=results.slice(0,30).map(r=>{
-    if(!r.access_token){
-      r.item_name=r.mixed?"":historicalText(r.item_name);
-      r.car=historicalText(r.car);
-      const cn=/[а-яёіїєґ]/iu.test(r.item_name)?dictionaryRuToZh(r.item_name):r.item_name;
-      if(cn&&!supplierTranslationLooksMissing(r.item_name,cn))r.item_name_cn=cn;
-    }
-    delete r.mixed;
-    return r;
-  });
-  // Translate legacy labels only. Do not send archived customer descriptions or payment data to translation services.
-  if(env.AI?.run){
-    const pending=[...new Set(requests.filter(r=>!r.access_token&&r.item_name&&!r.item_name_cn).map(r=>r.item_name))];
-    if(pending.length){
-
-      const cached=await env.DB.prepare("SELECT source,cn FROM supplier_history_labels WHERE supplier_id=? AND source IN ("+pending.map(()=>"?").join(",")+")").bind(supplier.id,...pending).all();
-      const labels=new Map(cached.results.filter(x=>!supplierTranslationLooksMissing(x.source,x.cn)).map(x=>[x.source,x.cn]));
-      const missing=pending.filter(v=>!labels.has(v)).slice(0,10);
-      for(let i=0;i<missing.length;i+=5){
-        await Promise.all(missing.slice(i,i+5).map(async source=>{
-          const cn=await translateSupplierText({AI:env.AI,SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:"1"},source);
-          if(!supplierTranslationLooksMissing(source,cn)&&cn.length<180&&/[一-鿿]/.test(cn)){
-            labels.set(source,cn);
-            await env.DB.prepare("INSERT OR REPLACE INTO supplier_history_labels VALUES (?,?,?)").bind(supplier.id,source,cn).run();
-          }
-        }));
+    ORDER BY COALESCE(NULLIF(p.paid_at,''),p.created_at) DESC,p.id LIMIT ? OFFSET ?`;
+  const requests=[];
+  const limit=q?200:31;
+  let skip=q?offset:0;
+  for(let cursor=q?0:offset;requests.length<31;cursor+=limit){
+    const {results}=await env.DB.prepare(sql).bind(supplier.id,limit,cursor).all();
+    for(const {mixed,vin,...r} of results){
+      if(!r.access_token){
+        r.item_name_cn=(!mixed&&legacyLabel(r.item_name))||"配件";
+        r.item_name="";
+        r.car=mixed?"":legacyCar(r.car);
       }
-      for(const r of requests)if(!r.access_token&&!r.item_name_cn)r.item_name_cn=labels.get(r.item_name)||"";
+      const fields=[r.item_name_cn,r.item_name,r.car,r.part_number,vin,r.public_number];
+      if(q&&!fields.join(" ").toLowerCase().includes(q.toLowerCase()))continue;
+      if(skip){skip--;continue;}
+      requests.push(r);
+      if(requests.length===31)break;
     }
+    if(results.length<limit)break;
   }
-  return {requests,more:results.length>30,supplier:{display_name:supplier.display_name}};
+  return {requests:requests.slice(0,30),more:requests.length>30,supplier:{display_name:supplier.display_name}};
 }

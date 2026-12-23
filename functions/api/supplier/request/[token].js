@@ -1,3 +1,4 @@
+import {serveMedia} from "../../../_lib/supplier-media.js";
 import { json, readPayload } from "../../../_lib/http.js";
 import { recordAuditEvent } from "../../../_lib/audit-log.js";
 import {
@@ -36,8 +37,10 @@ async function recordSupplierAudit(env, action, bundle, payload = {}) {
   });
 }
 
-export async function onRequestGet({ params, env }) {
+export async function onRequestGet({ params, env, request }) {
   try {
+    const id=request && new URL(request.url).searchParams.get("media");
+    if(id)return await serveMedia(env,id,{token:params.token});
     const bundle = await loadSupplierRequestByToken(env, params.token, { markViewed: false });
     if (!bundle) return json({ error: "Supplier request not found" }, { status: 404 });
     return json({ ok: true, ...publicSupplierBundle(bundle) });

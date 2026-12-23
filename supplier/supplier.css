@@ -1460,3 +1460,5 @@ body.supplier-shell {
 .supplier-message-form textarea{font-size:16px}
 .supplier-topbar strong{overflow-wrap:anywhere}
 @media(max-width:640px){.supplier-app{width:calc(100% - 24px)}.supplier-topbar{flex-wrap:wrap}}
+
+.hub-group { margin: 18px 0 8px; font-size: 15px; font-weight: 650; color: inherit; }

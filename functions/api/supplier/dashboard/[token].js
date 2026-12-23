@@ -1,3 +1,4 @@
+import {serveMedia} from "../../../_lib/supplier-media.js";
 import {json,readPayload} from "../../../_lib/http.js";
 import {dashboardSupplier,dashboard,room,sendRoom,markRead} from "../../../_lib/supplier-hub.js";
 
@@ -6,7 +7,8 @@ export async function onRequest({env,params,request}){
     const s=await dashboardSupplier(env,params.token);
     const query=new URL(request.url).searchParams;
     if(request.method==="GET"){
-      if(query.get("tab")==="general")return json(await room(env,s,"supplier",query.get("before")));
+      if(query.has("media"))return await serveMedia(env,query.get("media"),{supplierId:s.id});
+      if(query.get("tab")==="general")return json(await room(env,{...s,dashboard_access_token:params.token},"supplier",query.get("before")));
       return json(await dashboard(env,s,query));
     }
     if(request.method!=="POST")return json({}, {status:405});

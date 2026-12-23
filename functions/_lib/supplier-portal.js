@@ -1,3 +1,4 @@
+import {prepareMedia,linkImages,imageQuery} from "./supplier-media.js";
 import {ensureHub,replyRoom,markRead} from "./supplier-hub.js";
 import { integer, number, text } from "./http.js";
 import { insertStatusEvent, loadOrder, nextPublicNumber, sendTelegramMessageDetailed, tableHasColumn } from "./crm.js";
@@ -419,7 +420,7 @@ async function safeDelete(env, sql, ...binds) {
 
 async function insertSupplierEvent(env, supplierRequest, payload = {}) {
   const status = normalizeStatus(payload.status, supplierRequest.status);
-  const now = new Date().toISOString();
+  const now = payload.created_at || new Date().toISOString();
   const event = {
     id: crypto.randomUUID(),
     supplier_request_id: supplierRequest.id,
@@ -431,7 +432,7 @@ async function insertSupplierEvent(env, supplierRequest, payload = {}) {
     comment_translated: text(payload.comment_translated),
     created_at: now,
   };
-  await env.DB.prepare(
+  const statement = env.DB.prepare(
     `INSERT INTO supplier_tracking_events (
       id, supplier_request_id, order_id, supplier_id, status, tracking_number,
       comment_cn, comment_translated, created_at
@@ -447,8 +448,14 @@ async function insertSupplierEvent(env, supplierRequest, payload = {}) {
       event.comment_cn,
       event.comment_translated,
       event.created_at
-    )
-    .run();
+    );
+  const writes = [...(payload.before || []), statement];
+  if(payload.attachment){
+    const file=await prepareMedia(env,payload.attachment.url);
+    writes.push(...file.writes, attachmentStatement(env,supplierRequest,event,{...payload.attachment,url:file.url},payload.actor));
+  }
+  if(writes.length===1)await statement.run();
+  else await env.DB.batch(writes);
   return event;
 }
 
@@ -747,10 +754,8 @@ function attachEventAttachments(events, images) {
   }));
 }
 
-async function saveSupplierEventAttachment(env, supplierRequest, event, payload = {}, actor = "supplier") {
-  const attachment = normalizeSupplierAttachment(payload);
-  if (!attachment || !event?.id) return null;
-  await env.DB.prepare(
+function attachmentStatement(env,supplierRequest,event,attachment,actor) {
+  return env.DB.prepare(
     `INSERT INTO supplier_request_images (
       id, supplier_request_id, quote_id, image_url, image_type, created_at
     ) VALUES (?, ?, ?, ?, ?, ?)`
@@ -762,9 +767,7 @@ async function saveSupplierEventAttachment(env, supplierRequest, event, payload 
       attachment.url,
       supplierAttachmentType(event, actor, attachment),
       event.created_at || new Date().toISOString()
-    )
-    .run();
-  return attachment;
+    );
 }
 
 async function loadSupplierBundle(env, supplierRequest) {
@@ -778,9 +781,10 @@ async function loadSupplierBundle(env, supplierRequest) {
   supplierRequest = await ensureSupplierRequestTranslations(env, supplierRequest);
   const [quotes, images, trackingEvents] = await Promise.all([
     safeSelect(env, "SELECT q.*,a.unit_cny,a.freight_cny FROM supplier_quotes q LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id WHERE q.supplier_request_id = ? ORDER BY q.created_at DESC,q.rowid DESC", supplierRequest.id),
-    safeSelect(env, "SELECT * FROM supplier_request_images WHERE supplier_request_id = ? ORDER BY created_at ASC", supplierRequest.id),
+    safeSelect(env, imageQuery+" WHERE supplier_request_id = ? ORDER BY created_at ASC", supplierRequest.id),
     safeSelect(env, "SELECT * FROM supplier_tracking_events WHERE supplier_request_id = ? ORDER BY created_at DESC", supplierRequest.id),
   ]);
+  linkImages(images,supplierRequest.access_token);
   const translatedTrackingEvents = await ensureSupplierManagerEventTranslations(env, trackingEvents);
   const supplier = (await tableExists(env, "suppliers"))
     ? await env.DB.prepare("SELECT dashboard_access_token FROM suppliers WHERE id = ?").bind(supplierRequest.supplier_id).first()
@@ -1163,14 +1167,17 @@ export async function createSupplierRequest(env, orderId, payload = {}, options 
       .run();
   }
 
+  if(managerCommentRu)await insertSupplierEvent(env,supplierRequest,{
+    status:"sent",comment_cn:managerCommentCn,comment_translated:managerCommentRu,created_at:now
+  });
   if (imageUrl) {
-    await env.DB.prepare(
+    const file=await prepareMedia(env,imageUrl);
+    await env.DB.batch([...file.writes,env.DB.prepare(
       `INSERT INTO supplier_request_images (
         id, supplier_request_id, quote_id, image_url, image_type, created_at
       ) VALUES (?, ?, ?, ?, ?, ?)`
     )
-      .bind(crypto.randomUUID(), supplierRequest.id, null, imageUrl, "request", now)
-      .run();
+      .bind(crypto.randomUUID(), supplierRequest.id, null, file.url, "request", now)]);
   }
 
   await insertStatusEvent(env, {
@@ -1490,13 +1497,13 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
   }
 
   if (imageUrl) {
-    await env.DB.prepare(
+    const file=await prepareMedia(env,imageUrl);
+    await env.DB.batch([...file.writes,env.DB.prepare(
       `INSERT INTO supplier_request_images (
         id, supplier_request_id, quote_id, image_url, image_type, created_at
       ) VALUES (?, ?, ?, ?, ?, ?)`
     )
-      .bind(crypto.randomUUID(), supplierRequest.id, quote.id, imageUrl, "quote", now)
-      .run();
+      .bind(crypto.randomUUID(), supplierRequest.id, quote.id, file.url, "quote", now)]);
   }
 
   const nextStatus = availability === "no_stock" ? "no_stock" : "quoted";
@@ -1588,12 +1595,12 @@ export async function createSupplierMessageByToken(env, token, payload = {}, opt
   }
 
   if (comment || hasAttachment) {
-    const event = await insertSupplierEvent(env, supplierRequest, {
-      status: "quoted",
+    await insertSupplierEvent(env, supplierRequest, {
+      attachment,actor:"supplier",status: "quoted",
       comment_cn: comment,
       comment_translated: commentRu,
     });
-    await saveSupplierEventAttachment(env, supplierRequest, event, payload, "supplier");
+
 
     await notifyManagerSupplierQuote(env, supplierRequest, null, options.requestUrl, {
       messageRu: commentRu,
@@ -1822,20 +1829,26 @@ export async function replySupplierRequestClarification(env, supplierRequestId, 
     if (commentRu) fields.push(["manager_comment_ru", commentRu], ["manager_comment_cn", commentCn]);
   }
 
-  await env.DB.prepare(
+  const before=[];
+  const initial=text(supplierRequest.manager_comment_ru || supplierRequest.manager_comment);
+  if(initial && commentRu)before.push(env.DB.prepare(`INSERT OR IGNORE INTO supplier_tracking_events
+    (id,supplier_request_id,order_id,supplier_id,status,tracking_number,comment_cn,comment_translated,created_at)
+    SELECT ?,id,order_id,supplier_id,'sent','',?,?,created_at FROM supplier_requests WHERE id=?
+    AND NOT EXISTS(SELECT 1 FROM supplier_tracking_events WHERE supplier_request_id=? AND status='sent')`)
+    .bind("initial-"+supplierRequest.id,text(supplierRequest.manager_comment_cn),initial,supplierRequest.id,supplierRequest.id));
+  before.push(env.DB.prepare(
     `UPDATE supplier_requests
     SET ${fields.map(([name]) => `${name} = ?`).join(", ")}
     WHERE id = ?`
   )
-    .bind(...fields.map(([, value]) => value), supplierRequest.id)
-    .run();
+    .bind(...fields.map(([, value]) => value), supplierRequest.id));
 
-  const event = await insertSupplierEvent(env, { ...supplierRequest, status: nextStatus }, {
-    status: "sent",
+  await insertSupplierEvent(env, { ...supplierRequest, status: nextStatus }, {
+    before,attachment,actor:"manager",status: "sent",
     comment_cn: commentCn,
     comment_translated: commentRu,
   });
-  await saveSupplierEventAttachment(env, supplierRequest, event, payload, "manager");
+
 
   const updated = await env.DB.prepare("SELECT * FROM supplier_requests WHERE id = ?")
     .bind(supplierRequest.id)
@@ -2102,7 +2115,7 @@ export async function listChinaPreorders(env, options = {}) {
     const query=async sql=>(await env.DB.prepare(sql).bind(...ids).all()).results;
     const [quotes,images,events,payments,receipts,related]=await Promise.all([
       query(`SELECT q.*,a.unit_cny,a.freight_cny FROM supplier_quotes q LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id WHERE q.supplier_request_id IN (${marks}) ORDER BY q.created_at DESC,q.rowid DESC`),
-      query(`SELECT * FROM supplier_request_images WHERE supplier_request_id IN (${marks}) ORDER BY created_at`),
+      query(`${imageQuery} WHERE supplier_request_id IN (${marks}) ORDER BY created_at`),
       query(`SELECT * FROM supplier_tracking_events WHERE supplier_request_id IN (${marks}) ORDER BY created_at DESC`),
       query(`SELECT * FROM supplier_payments WHERE supplier_request_id IN (${marks}) ORDER BY created_at DESC`),
       query(`SELECT c.*,b.supplier_amount,b.commission_amount FROM supplier_payment_receipts c
@@ -2118,6 +2131,7 @@ export async function listChinaPreorders(env, options = {}) {
     for(const row of chunk){
       const match=v=>v.supplier_request_id===row.id;
       const pics=images.filter(match);
+      linkImages(pics,row.access_token);
       const payment=payments.find(v=>match(v)&&v.id===row.payment_id)||payments.find(match);
       const {received_at,resolution,resolved_by,resolved_at,supplier_seen,manager_seen,...order}=related.find(v=>v.rid===row.id)||{};
       bundles.push({order,request:{...row,received_at,resolution,resolved_by,resolved_at,supplier_seen,manager_seen},

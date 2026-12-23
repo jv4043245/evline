@@ -501,7 +501,7 @@ const supplierI18n = {
       waitingPayment: "待付款",
       needTrack: "待填运单号",
       paid30: "30 天已付款",
-      work: "工作",
+      work: "待办",
       money: "资金",
       activeCount: "{count} 个进行中",
       emptyWorkTitle: "暂无进行中的询价",
@@ -655,6 +655,9 @@ function canMarkNoSupply(data = {}) {
 
 function supplierErrorMessage(message) {
   const value = plainText(message);
+  if(value==="Текст поставщику содержит контактные или внутренние данные"){
+    return L("请删除联系方式或内部信息后重试。","Уберите контакты и внутренние данные из сообщения.","Remove contact or internal details and try again.");
+  }
   return supplierI18n[supplierLang]?.errors?.[value] || (supplierLang==="zh" ? (/[一-鿿]/.test(value)?value:"操作失败，请稍后重试") : value || t("errors.fallback"));
 }
 
@@ -674,7 +677,7 @@ async function supplierApi(path, options = {}) {
   return body;
 }
 
-const CHAT_ATTACHMENT_MAX_DATA_URL = 7_000_000;
+const CHAT_IMAGE_MAX_DATA_URL = 1_500_000;
 const CHAT_ATTACHMENT_MAX_PDF_BYTES = 5 * 1024 * 1024;
 const CHAT_ATTACHMENT_MAX_IMAGE_BYTES = 16 * 1024 * 1024;
 const CHAT_ATTACHMENT_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
@@ -714,7 +717,7 @@ function chatAttachmentName(file, mime) {
 
 async function compressChatImage(file) {
   const source = await readFileDataUrl(file);
-  if (source.length <= CHAT_ATTACHMENT_MAX_DATA_URL) return source;
+  if (source.length <= CHAT_IMAGE_MAX_DATA_URL) return source;
   const image = await loadImage(source);
   const maxSide = 1400;
   const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
@@ -730,7 +733,7 @@ async function compressChatImage(file) {
     const blob = await canvasToBlob(canvas, quality);
     if (!blob) continue;
     const dataUrl = await readFileDataUrl(blob);
-    if (dataUrl.length <= CHAT_ATTACHMENT_MAX_DATA_URL) return dataUrl;
+    if (dataUrl.length <= CHAT_IMAGE_MAX_DATA_URL) return dataUrl;
   }
   throw new Error(t("validation.imageTooLargeCompress"));
 }
@@ -822,7 +825,8 @@ function requestData(request = {}) {
   const itemName = localizedItemName(request);
   return `
     <div class="supplier-data supplier-data--request">
-      <div><span>${escapeHtml(t("data.vin"))}</span><strong>${escapeHtml(request.vin || "-")}</strong></div>
+      <div><span>${escapeHtml(t("data.vin"))}</span><strong>${escapeHtml(request.vin || "-")}</strong>
+        ${request.vin?'<button type="button" class="hub-back" data-vin>'+L("复制","Копировать","Copy")+'</button>':""}</div>
       <div><span>${escapeHtml(t("data.car"))}</span><strong>${escapeHtml(request.car || "-")}</strong></div>
       <div><span>${escapeHtml(t("data.year"))}</span><strong>${escapeHtml(request.car_year || "-")}</strong></div>
       <div><span>${escapeHtml(t("data.detail"))}</span><strong>${escapeHtml(itemName || "-")}</strong></div>
@@ -956,7 +960,7 @@ function supplierChatMessages(data = {}) {
   const messages = [];
 
   const supplierNote = localizedSupplierNote(request);
-  const hasNoteEvent = events.some((event) => event.status === "sent" && plainText(event.comment_cn) === supplierNote);
+  const hasNoteEvent = events.some((event) => event.status === "sent" && localizedEventComment(event) === supplierNote);
   if (supplierNote && !hasNoteEvent) {
     messages.push({
       actor: "evline",
@@ -1221,13 +1225,13 @@ function renderRequestDetail(data = {}, tokenValue = token) {
       ${latestLogisticsEvent(data)?.tracking_number?"<p>"+tx(latestLogisticsEvent(data).tracking_number)+"</p>":""}
     </section>
 
+    ${renderPayment(data.payment, tokenValue)}
+    ${renderBottomTrackingForm(data)}
     <section class="supplier-section supplier-section--dialog">
       ${renderQuoteForm(data)}
       <div data-thread>${renderSupplierChat(data)}</div>
     </section>
 
-    ${renderPayment(data.payment, tokenValue)}
-    ${renderBottomTrackingForm(data)}
     ${renderMessageForm(data)}
   `;
 }
@@ -1257,6 +1261,7 @@ function renderRequestPage(data) {
 
     <div data-request-token="${tx(current||token)}">${renderRequestDetail(data,current||token)}</div>
   `;
+  restoreForms();
 }
 
 function supplierAmount(value, currency = "CNY") {
@@ -1279,20 +1284,26 @@ function hubTop(title,back=false){
     '<strong>'+tx(title)+'</strong>'+languageSwitcher()+'</header>';
 }
 function listCards(data){
+  let previous;
+  const headings={1:L("待报价","Нужна цена","To quote"),2:L("待发货","К отправке","To ship"),
+    3:L("新消息","Новые сообщения","New messages"),4:L("其他订单","Другие заказы","Other orders")};
   return data.requests.map((r,i)=>{
+    const group=r.priority<4?r.priority:r.last_reply>r.seen?3:4;
+    const heading=screen==="work"&&group!==previous?'<h2 class="hub-group">'+headings[group]+'</h2>':"";
+    previous=group;
     const sale=screen==="history", date=sale?r.paid_at||r.recorded_at:r.updated_at;
-    const needTrack=r.payment_status==="paid"&&["accepted","purchased"].includes(r.status);
+    const needTrack=r.payment_status==="paid"&&["accepted","purchased","problem"].includes(r.status);
     const unit=r.unit_cny!=null?'¥ '+r.unit_cny+L(" / 件"," / шт."," / pc"):"";
     const money=supplierAmount(r.paid_amount,r.paid_currency);
     const status=sale?'<b>'+(unit||money)+'</b>':needTrack?'<b>'+L("待填运单号","Нужен трек","Add tracking")+'</b>':statusBadge(r.status);
     if(sale&&!r.access_token)return `<details class="hub-card"><summary>
       <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small><b>${money}</b></span>
       <strong>${tx(r.car||L("配件","Запчасти","Parts"))}</strong>
-      <small>${tx(supplierLang==="zh"?(r.item_name_cn||L("查看详情","Детали","Details")):r.item_name||"")}</small></summary>
-      ${r.item_name?"<p>"+L("原始记录","Описание","Original")+" · "+tx(r.item_name)+"</p>":""}
+      <small>${tx(supplierLang==="zh"?(r.item_name_cn||L("查看详情","Детали","Details")):r.item_name||r.item_name_cn||"")}</small></summary>
+
       <p>${r.paid_at?L("付款日期","Дата оплаты","Paid on"):L("记录日期","Дата записи","Recorded")} · ${tx(date?.slice(0,10))}</p>
       <p>${L("实付总额","Оплачено всего","Paid total")} · ${money}</p></details>`;
-    return `<button class="hub-card" data-part="${i}">
+    return heading+`<button class="hub-card" data-part="${i}">
       <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small>${status}</span>
       <strong>${r.last_reply>r.seen?'<i class="dot"></i>':""}${tx(localizedItemName(r)||L("配件","Запчасти","Parts"))}${r.quantity?" × "+Number(r.quantity):""}</strong>
       <span><small>${tx([r.car,r.car_year,r.part_number].filter(Boolean).join(" · "))}</small> ›</span>
@@ -1303,11 +1314,11 @@ function listCards(data){
 function renderDashboardPage(data){
   dashboardData=data;
   const tabs=["work","chats","history"];
-  const labels=[L("工作","Работа","Work"),L("消息","Чаты","Chats"),L("历史订单","История","History")];
+  const labels=[L("待办","Задачи","Tasks"),L("消息","Чаты","Chats"),L("历史订单","История","History")];
   const icons=['M5 5h14v16H5z M9 3h6v4H9z M9 12h6M9 16h4','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2'];
   const unread=data.unread||{};
   syncLanguageMeta("page.dashboardTitle");
-  root.innerHTML=hubTop("EVLine · "+data.supplier.display_name)+`
+  const markup=hubTop("EVLine · "+data.supplier.display_name)+`
     <h1 class="hub-title">${labels[tabs.indexOf(screen)]}</h1>
     ${screen==="chats"?'<button class="hub-card pinned" data-general><strong>'+(unread.general?'<i class="dot"></i>':'')+generalTitle()+' · EVLine</strong></button>':""}
     <input class="hub-search" type="search" value="${tx(searchTerm)}" placeholder="${L("配件、车型、订单号或 VIN","Деталь, авто, заказ или VIN","Part, car, order or VIN")}">
@@ -1316,6 +1327,13 @@ function renderDashboardPage(data){
     ${data.more?'<button data-page="30">'+L("下一页","Далее","Next")+' ›</button>':""}</div>
     <nav class="hub-nav">${tabs.map((key,i)=>`<button data-tab="${key}" aria-current="${key===screen}">
     <svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${labels[i]}${i===1&&(unread.general||unread.parts)?'<i class="dot"></i>':""}</button>`).join("")}</nav>`;
+  if(document.activeElement?.matches(".hub-search")&&root.querySelector("[data-hub-list]")){
+    const next=document.createElement("template");
+    next.innerHTML=markup;
+    for(const selector of ["[data-hub-list]",".hub-pages"]){
+      root.querySelector(selector).replaceWith(next.content.querySelector(selector));
+    }
+  }else root.innerHTML=markup;
 }
 function seen(path,stamp){
   if(!stamp||priorSeen===path+stamp||document.hidden)return;
@@ -1342,6 +1360,7 @@ async function general(earlier=false,poll=false){
   }
   roomData=d;
   if(!root.querySelector("[data-room]"))root.innerHTML=hubTop(generalTitle(),true)+'<div class="supplier-chat" data-room></div>'+renderMessageForm({request:{status:"sent"}});
+  if(!earlier&&!poll)restoreForms();
   root.querySelector("[data-room]").innerHTML=roomMarkup(d);
   if(!earlier&&!poll)window.scrollTo(0,document.body.scrollHeight);
   seen(hubPath,d.messages.filter(m=>m.sender==="manager").at(-1)?.created_at);
@@ -1353,22 +1372,69 @@ async function loadDashboard(poll=false){
   const d=await supplierApi(hubPath+"?"+new URLSearchParams({tab:screen,q:searchTerm,offset}));
   if(gen!==generation||poll&&document.activeElement?.matches(".hub-search"))return;
   if(poll&&JSON.stringify(d)===JSON.stringify(dashboardData))return;
-  const active=document.activeElement?.matches(".hub-search");
   renderDashboardPage(d);
-  if(active)root.querySelector(".hub-search").focus({preventScroll:true});
 }
 function fail(e){alert(supplierErrorMessage(e.message))}
+// Keep drafts in this tab's memory only. Never write a supplier URL or
+// attachment to shared browser storage. Restore each form independently.
+const drafts=new Map();
+const draftForms=["[data-message-form]","[data-answer-form]","[data-tracking-form]"];
+function rememberForms(exclude=null){
+  const draft={};
+  for(const selector of draftForms){
+    const form=root.querySelector(selector);
+    if(!form||form===exclude)continue;
+    const fields=[...form.elements].filter(e=>e.name&&e.type!=="hidden"&&e.type!=="file"&&e.value);
+    const file=form.querySelector("[data-supplier-chat-file]");
+    const attachment=file?.files?.length?file:null;
+    if(fields.length||attachment)draft[selector]={
+      values:Object.fromEntries(fields.map(e=>[e.name,e.value])),
+      attachment,open:!!form.closest("details[open]")
+    };
+  }
+  if(!root.querySelector(draftForms.join(",")))return;
+  const key=current||token;
+  if(Object.keys(draft).length)drafts.set(key,draft);
+  else drafts.delete(key);
+}
+function restoreForms(){
+  const draft=drafts.get(current||token);
+  if(!draft)return;
+  for(const [selector,entry] of Object.entries(draft)){
+    const form=root.querySelector(selector);
+    if(!form)continue;
+    for(const [key,value] of Object.entries(entry.values)){
+      const field=form.elements.namedItem(key);
+      if(field)field.value=value;
+    }
+    if(entry.attachment){
+      form.querySelector("[data-supplier-chat-file]")?.replaceWith(entry.attachment);
+      entry.attachment.dispatchEvent(new Event("change",{bubbles:true}));
+    }
+    if(entry.open&&form.closest("details"))form.closest("details").open=true;
+    form.elements.namedItem("unit_cny")?.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+}
 function navigate(target){
-  clearTimeout(searchTimer);current=target;roomData=null;requestDataCache=null;
+  rememberForms();
+  composing=false;clearTimeout(searchTimer);current=target;roomData=null;requestDataCache=null;
   root.innerHTML=hubTop("EVLine",!!current)+'<p>…</p>';
   window.scrollTo(0,0);
   loadDashboard().catch(e=>{root.innerHTML=hubTop("EVLine",true)+'<p>'+tx(supplierErrorMessage(e.message))+'</p>'});
 }
+let composing=false;
+root.addEventListener("compositionstart",e=>{
+  if(e.target.matches(".hub-search")){composing=true;generation++;clearTimeout(searchTimer)}
+});
+root.addEventListener("compositionend",e=>{
+  if(e.target.matches(".hub-search")){composing=false;searchChanged(e.target)}
+});
+function searchChanged(input){
+  searchTerm=input.value;offset=0;clearTimeout(searchTimer);generation++;
+  searchTimer=setTimeout(()=>loadDashboard().catch(fail),350);
+}
 root.addEventListener("input",e=>{
-  if(e.target.matches(".hub-search")){
-    searchTerm=e.target.value;offset=0;clearTimeout(searchTimer);generation++;
-    searchTimer=setTimeout(()=>loadDashboard().catch(fail),350);
-  }
+  if(e.target.matches(".hub-search")&&!composing&&!e.isComposing)searchChanged(e.target);
   const f=e.target.closest("[data-answer-form]");
   if(f){
     const u=f.elements.unit_cny.value,ship=f.elements.delivery_cost_cny.value;
@@ -1379,7 +1445,13 @@ root.addEventListener("click",async e=>{
  const b=e.target.closest("button");if(!b)return;
  const d=b.dataset;
  try{
-   if(d.part!==undefined||d.general!==undefined){
+   if(d.vin!==undefined){
+     const vin=requestDataCache.request.vin;
+     try{
+       await navigator.clipboard.writeText(vin);
+       b.textContent=L("已复制","Скопировано","Copied");
+     }catch{window.prompt("VIN",vin)}
+   }else if(d.part!==undefined||d.general!==undefined){
      history.pushState({supplierPart:true},"");
      navigate(d.general!==undefined?"general":dashboardData.requests[Number(d.part)].access_token);
    }else if(d.back!==undefined){if(history.state?.supplierPart)history.back();else navigate("")}
@@ -1421,12 +1493,12 @@ async function loadRequest(poll=false){
       [...root.querySelectorAll("textarea,input:not([type=hidden])")].some(el=>el.value);
     if(typing){
       root.querySelector("[data-thread]").innerHTML=renderSupplierChat(data);
-    }else renderRequestPage(data);
+    }else {rememberForms();renderRequestPage(data);}
   }else renderRequestPage(data);
   seen(itemPath(),data.tracking_events.find(e=>e.status==="sent")?.created_at);
 }
 function pollHub(){
- if(document.hidden||!token||root.querySelector("button[type=submit]:disabled"))return;
+ if(composing||document.hidden||!token||root.querySelector("button[type=submit]:disabled"))return;
  (page==="dashboard"?loadDashboard(true):loadRequest(true)).catch(()=>null);
 }
 setInterval(pollHub,15000);
@@ -1449,6 +1521,11 @@ root?.addEventListener("submit", async (event) => {
   const button = form.querySelector("button[type='submit']");
   const requestToken = supplierTokenForElement(form);
   const destination=current;
+  const thread=destination||token;
+  function delivered(){
+    if(root.contains(form)&&current===destination)rememberForms(form);
+    else{const d=drafts.get(thread);if(d)for(const key of draftForms)if(form.matches(key))delete d[key]}
+  }
   setButtonBusy(button, true);
   try {
     if (form.matches("[data-answer-form]")) {
@@ -1458,6 +1535,7 @@ root?.addEventListener("submit", async (event) => {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      delivered();
       if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
@@ -1467,6 +1545,7 @@ root?.addEventListener("submit", async (event) => {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
+      delivered();
       if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
@@ -1482,6 +1561,7 @@ root?.addEventListener("submit", async (event) => {
       if(!root.contains(form)||current!==destination)return;
       if(destination==="general"){
         await post(hubPath,{...payload,action:"message",message:payload.comment_cn});
+        delivered();
         if(!root.contains(form)||current!==destination)return;
         form.reset();setButtonBusy(button,false);
         form.querySelector("[data-supplier-chat-file]")?.dispatchEvent(new Event("change",{bubbles:true}));
@@ -1492,6 +1572,7 @@ root?.addEventListener("submit", async (event) => {
         method: "POST",
         body: JSON.stringify(payload),
       });
+      delivered();
       if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
@@ -1504,6 +1585,7 @@ root?.addEventListener("submit", async (event) => {
 root?.addEventListener("click", async (event) => {
   const langButton = event.target.closest("[data-supplier-lang]");
   if (langButton) {
+    rememberForms();
     supplierLang = normalizeLanguage(langButton.dataset.supplierLang) || supplierLang;
     localStorage.setItem(SUPPLIER_LANG_KEY, supplierLang);
     if (page === "dashboard") {
@@ -1529,7 +1611,7 @@ root?.addEventListener("click", async (event) => {
       method: "POST",
       body: JSON.stringify({ action, comment_cn: "" }),
     });
-    if(root.contains(button))await renderAfterSupplierMutation(data);
+    if(root.contains(button)){rememberForms();await renderAfterSupplierMutation(data)}
   } catch (error) {
     alert(error.message);
     setButtonBusy(button, false);

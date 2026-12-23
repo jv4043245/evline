@@ -4406,13 +4406,13 @@ async function compressChinaPhoto(file) {
     const blob = await canvasToBlob(canvas, quality);
     if (!blob) continue;
     const dataUrl = await readFileDataUrl(blob);
-    if (dataUrl.length <= CHAT_ATTACHMENT_MAX_DATA_URL) return dataUrl;
+    if (dataUrl.length <= CHAT_IMAGE_MAX_DATA_URL) return dataUrl;
   }
 
   throw new Error("Фото завелике. Оберіть менше зображення.");
 }
 
-const CHAT_ATTACHMENT_MAX_DATA_URL = 7_000_000;
+const CHAT_IMAGE_MAX_DATA_URL = 1_500_000;
 const CHAT_ATTACHMENT_MAX_PDF_BYTES = 5 * 1024 * 1024;
 const CHAT_ATTACHMENT_MAX_IMAGE_BYTES = 16 * 1024 * 1024;
 const CHAT_ATTACHMENT_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
@@ -4428,7 +4428,7 @@ function chatAttachmentName(file, mime) {
 
 async function compressChatImage(file) {
   const source = await readFileDataUrl(file);
-  if (source.length <= CHAT_ATTACHMENT_MAX_DATA_URL) return source;
+  if (source.length <= CHAT_IMAGE_MAX_DATA_URL) return source;
   const image = await loadImage(source);
   const maxSide = 1400;
   const scale = Math.min(1, maxSide / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
@@ -4444,7 +4444,7 @@ async function compressChatImage(file) {
     const blob = await canvasToBlob(canvas, quality);
     if (!blob) continue;
     const dataUrl = await readFileDataUrl(blob);
-    if (dataUrl.length <= CHAT_ATTACHMENT_MAX_DATA_URL) return dataUrl;
+    if (dataUrl.length <= CHAT_IMAGE_MAX_DATA_URL) return dataUrl;
   }
 
   throw new Error("Файл завеликий. Оберіть менше зображення.");

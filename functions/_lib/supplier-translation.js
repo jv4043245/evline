@@ -69,6 +69,7 @@ const RU_TO_ZH_TERMS = [
   ["панорамная", "全景"],
   ["капот", "引擎盖"],
   ["бампер", "保险杠"],
+  ["облицовка багажника","后备箱内饰板"],
   ["фара", "大灯"],
   ["фонарь", "尾灯"],
   ["стекло", "玻璃"],
@@ -233,6 +234,15 @@ async function translateViaHttpFallback(env, input, from, to) {
   return translateViaPublicGoogle(input, from, to);
 }
 
+// Compare explicit left/right references in both languages, including Ukrainian.
+// 左右 after a number means "approximately", not a pair of parts.
+function partSides(value) {
+  const v = value.replace(/左右/gu, " ");
+  const left = /左|(?:^|[^\p{L}])(?:слева|зліва|ліворуч|лев(?:ый|ая|ое|ые|ого|ую|ой|ому|ом|ых|ым|ыми)|лів(?:ий|а|е|і|ого|у|ої|ій|ому|их|им|ими))(?!\p{L})/iu.test(v);
+  const right = /右|(?:^|[^\p{L}])(?:справа|праворуч|прав(?:ый|ая|ое|ые|ого|ую|ой|ому|ом|ых|ым|ыми|ий|а|е|і|у|ої|ій|их|им|ими))(?!\p{L})/iu.test(v);
+  return {left,right};
+}
+
 export function supplierTranslationLooksMissing(source, translated, { to = "zh-CN" } = {}) {
   const sourceText = fallbackTranslation(source);
   const translatedText = fallbackTranslation(translated);
@@ -240,10 +250,17 @@ export function supplierTranslationLooksMissing(source, translated, { to = "zh-C
   if (!sourceText) return false;
   if (!translatedText) return true;
   if (/请提供完整的|您的输入似乎|我将为您翻译|перевод на русский язык:|请提供需要翻译|please provide the text/iu.test(translatedText))return true;
-  const codes = value => (value.match(/[A-Za-z0-9-]*\d[A-Za-z0-9-]*/g)||[]).map(v=>v.toUpperCase()).sort().join(" ");
+  const normalized = value => value
+    .replace(/两个/gu,"2个")
+    .replace(/(?<![A-Za-z0-9-])(\d+)\s*[-–—~至]\s*(\d+)(?![A-Za-z0-9-])/gu,"$1-$2")
+    .replace(/(?<![A-Za-z0-9-])(\d+)\s*(?:kg|кг|公斤|千克)(?![\p{Script=Latin}\p{Script=Cyrillic}0-9-])/giu,"$1KG")
+    .replace(/(?<![A-Za-z0-9-])(\d+)\s*(?:V|В|伏)(?![\p{Script=Latin}\p{Script=Cyrillic}0-9-])/giu,"$1V");
+  const codes = value => (normalized(value).match(/[A-Za-z0-9-]*\d[A-Za-z0-9-]*/g)||[]).map(v=>v.toUpperCase()).sort().join(" ");
   if (codes(sourceText) !== codes(translatedText)) return true;
-  if (/лев(?:ая|ый|ое|ую|ого)/iu.test(sourceText) && !/左/.test(translatedText) && targetLang==="zh-CN") return true;
-  if (/прав(?:ая|ый|ое|ую|ого)/iu.test(sourceText) && !/右/.test(translatedText) && targetLang==="zh-CN") return true;
+  if (/^\d+(?:KG|V)$/i.test(normalized(sourceText)) && /^\d+(?:KG|V)$/i.test(normalized(translatedText))) return false;
+  const sourceSides = partSides(sourceText);
+  const resultSides = partSides(translatedText);
+  if (sourceSides.left !== resultSides.left || sourceSides.right !== resultSides.right) return true;
   if (targetLang === "zh-CN") return CYRILLIC_RE.test(translatedText) || (CYRILLIC_RE.test(sourceText)&&!CJK_RE.test(translatedText));
   if (targetLang === "ru" || targetLang === "uk") return CJK_RE.test(translatedText) || (CJK_RE.test(sourceText)&&!CYRILLIC_RE.test(translatedText));
   return translatedText === sourceText;
