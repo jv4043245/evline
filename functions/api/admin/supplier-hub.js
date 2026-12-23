@@ -1,6 +1,6 @@
 import {json,readPayload,text} from "../../_lib/http.js";
 import {auditActor,recordAuditEvent} from "../../_lib/audit-log.js";
-import {historyCounts,room,sendRoom,preview,ensureHub,markRead} from "../../_lib/supplier-hub.js";
+import {dashboard,historyCounts,room,sendRoom,preview,ensureHub,markRead} from "../../_lib/supplier-hub.js";
 
 export async function onRequestGet({env,request}){
   await ensureHub(env);
@@ -8,6 +8,11 @@ export async function onRequestGet({env,request}){
   if(q.get("id")){
     const s=await env.DB.prepare("SELECT id,display_name,dashboard_access_token FROM suppliers WHERE id=?").bind(q.get("id")).first();
     if(!s)return json({error:"Поставщик не найден"},{status:404});
+    if(q.get("tab")==="history"){
+      const page=await dashboard(env,s,q);
+      for(const row of page.requests)delete row.access_token;
+      return json(page);
+    }
     return json({...await room(env,s,"manager",q.get("before")),link:"/supplier/dashboard/"+s.dashboard_access_token+"?lang=zh"});
   }
   const {results}=await env.DB.prepare(`SELECT s.id,s.display_name,

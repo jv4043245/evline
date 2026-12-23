@@ -5947,11 +5947,12 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
     if(!d.open)return;
     d.innerHTML=`<div class="china-hub-head"><h2>Общие чаты</h2><button class="admin-btn" data-close>Закрыть</button></div>
       <select aria-label="Поставщик">${suppliers.map(s=>`<option value="${safe(s.id)}">${safe(s.display_name)} · продаж ${counts[s.id]||0} ${s.unread?" · новых "+s.unread:""}</option>`).join("")}</select>
-      <div class="china-hub-head"><button class="admin-btn" data-link>Скопировать ссылку на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
+      <div class="china-hub-head"><button class="admin-btn" data-sales-open>История продаж</button><button class="admin-btn" data-link>Ссылка на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
       ${counts.unassigned?'<small>Без точной привязки · '+counts.unassigned+'. Не показаны партнёрам.</small>':""}
       <div data-log></div><form><textarea rows="2" placeholder="Сообщение на русском"></textarea>
       <div class="china-hub-head">${chinaReplyFileButton()}<button class="admin-btn admin-btn--primary" type="submit">Отправить</button></div></form>`;
     const select=d.querySelector("select"),log=d.querySelector("[data-log]"),form=d.querySelector("form");
+    d.querySelector("[data-sales-open]").onclick=()=>previewSales(select.value);
     let link="",last="",older=false,version=0,seen="";
     d.querySelector("[data-close]").onclick=()=>d.close();
     async function refresh(before=0){
@@ -6007,3 +6008,37 @@ document.addEventListener("click",async e=>{
   try{await hubPost({id:r.supplier_id,thread:r.id,action,note});await loadChinaPreorders();renderChinaPreorderPanel()}
   catch(err){alert(err.message);b.disabled=false}
 });
+
+async function previewSales(id) {
+  const d=dialogShell();
+  d.innerHTML='<div class="china-hub-head"><h2></h2><button class="admin-btn" data-dismiss>Закрыть</button></div>'+
+    '<p>历史订单 · История со стороны поставщика</p><div data-sales></div>'+
+    '<div class="china-hub-head"><button class="admin-btn" data-prev>Назад</button><button class="admin-btn" data-next>Далее</button></div>';
+  const log=d.querySelector("[data-sales]"), prev=d.querySelector("[data-prev]"),next=d.querySelector("[data-next]");
+  let offset=0;
+  d.querySelector("[data-dismiss]").onclick=()=>d.close();
+  d.showModal();
+  async function show(){
+    prev.disabled=next.disabled=true;
+    log.textContent="Загрузка…";
+    try{
+      const page=await api(hubEndpoint+"?"+new URLSearchParams({id,tab:"history",offset}));
+      d.querySelector("h2").textContent=page.supplier.display_name;
+      log.innerHTML=page.requests.map(r=>{
+        const date=(r.paid_at||r.recorded_at||"").slice(0,10);
+        const title=r.item_name_cn||r.car||"配件";
+        return `<article style="width:100%;max-width:100%">
+          <div class="china-hub-head"><small>${safe(r.public_number)} · ${safe(date)}</small>
+          <b>${safe(supplierAmount(r.paid_amount,r.paid_currency))}</b></div>
+          <strong>${safe(title)} ${r.quantity?" × "+Number(r.quantity):""}</strong>
+          ${r.car&&title!==r.car?"<p>"+safe(r.car)+"</p>":""}
+          ${r.unit_cny!=null?"<p>单价 ¥ "+Number(r.unit_cny)+" · 运费 ¥ "+Number(r.freight_cny)+"</p>":""}
+          ${r.item_name&&r.item_name!==title?"<small>"+safe(r.item_name)+"</small>":""}</article>`;
+      }).join("")||"Нет оплаченных заказов";
+      prev.disabled=!offset;next.disabled=!page.more;d.scrollTop=0;
+    }catch(err){log.textContent=err.message}
+  }
+  next.onclick=()=>{offset+=30;show()};
+  prev.onclick=()=>{offset=Math.max(0,offset-30);show()};
+  await show();
+}

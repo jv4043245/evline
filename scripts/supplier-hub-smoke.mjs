@@ -49,6 +49,10 @@ console.log('PASS: messages, receipts, payment 320, history, isolation');
 assert.equal((await p.listChinaPreorders(env)).length,2);
 assert.equal((await p.listChinaPreorders(env)).find(x=>x.request.id===b.request.id).payment.status,'paid');
 await assert.rejects(p.deleteSupplierRequest(env,b.request.id));
+db.exec("INSERT INTO orders(id,created_at,updated_at,item_name) VALUES('legacy','2025','2025','Облицовка багажника');UPDATE supplier_payments SET order_id='legacy' WHERE id='old'");
+const legacyPage=await dash('history');
+assert.equal(legacyPage.requests[1].item_name_cn,'你好');
+assert.equal((await dash("history",0,'你好')).requests.length,1);
 
 if(process.env.PLAYWRIGHT_MODULE){
 const {webkit}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||"playwright");
@@ -88,7 +92,7 @@ try{
  await pg.addInitScript(()=>localStorage.setItem('evline_admin_token','synthetic-admin'));
  await pg.goto("https://test.local/admin/?tab=china");await pg.waitForTimeout(700);await show();
  if(await pg.locator('[data-china-request-panel][aria-hidden=false]').count())await click('[data-china-request-panel] [data-china-request-close]');await click('[data-hub-open]');await pg.waitForSelector('.china-hub select');await show();
- await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('.china-hub [data-close]');
+ await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
  await click('[data-china-open-preorder]');await pg.waitForSelector('[data-china-reply-text]');console.log("PASS admin room and request");
  await click('[data-china-preorder-panel] [data-china-preorder-close]');await click('[data-china-request-open]');
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
