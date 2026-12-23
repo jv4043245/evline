@@ -147,6 +147,7 @@ export async function historyCounts(env){
   return Object.fromEntries(results.map(v=>[v.id||"unassigned",v.n]));
 }
 async function historyPage(env,supplier,q,offset){
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS supplier_history_labels(supplier_id TEXT,source TEXT,cn TEXT,PRIMARY KEY(supplier_id,source))").run();
   const {results}=await env.DB.prepare(`SELECT COALESCE(r.public_number,p.payment_number) AS public_number,
     r.access_token, r.quantity,r.status,r.item_name_cn, COALESCE(r.item_name_ru,r.item_name,o.item_name) AS item_name,
     CASE WHEN r.id IS NULL AND EXISTS(SELECT 1 FROM supplier_payments p2 WHERE p2.order_id=p.order_id AND p2.status='paid'
@@ -156,6 +157,7 @@ async function historyPage(env,supplier,q,offset){
     p.created_at AS recorded_at
     ${ledgerJoin} AND s.id=?
     AND (?='' OR instr(lower(COALESCE(r.item_name_cn,'')||' '||COALESCE(r.item_name,o.item_name,'')||
+      ' '||COALESCE((SELECT l.cn FROM supplier_history_labels l WHERE l.source=o.item_name AND l.supplier_id=s.id),'')||
       ' '||COALESCE(r.car,o.car,'')||' '||COALESCE(qt.part_number,'')||' '||COALESCE(r.vin,'')||' '||
       COALESCE(r.public_number,p.payment_number,'')),lower(?))>0)
     ORDER BY COALESCE(NULLIF(p.paid_at,''),p.created_at) DESC,p.id LIMIT 31 OFFSET ?`)
@@ -164,11 +166,31 @@ async function historyPage(env,supplier,q,offset){
     if(!r.access_token){
       r.item_name=r.mixed?"":historicalText(r.item_name);
       r.car=historicalText(r.car);
-      const cn=dictionaryRuToZh(r.item_name);
+      const cn=/[а-яёіїєґ]/iu.test(r.item_name)?dictionaryRuToZh(r.item_name):r.item_name;
       if(cn&&!supplierTranslationLooksMissing(r.item_name,cn))r.item_name_cn=cn;
     }
     delete r.mixed;
     return r;
   });
+  // Translate legacy labels only. Do not send archived customer descriptions or payment data to translation services.
+  if(env.AI?.run){
+    const pending=[...new Set(requests.filter(r=>!r.access_token&&r.item_name&&!r.item_name_cn).map(r=>r.item_name))];
+    if(pending.length){
+
+      const cached=await env.DB.prepare("SELECT source,cn FROM supplier_history_labels WHERE supplier_id=? AND source IN ("+pending.map(()=>"?").join(",")+")").bind(supplier.id,...pending).all();
+      const labels=new Map(cached.results.map(x=>[x.source,x.cn]));
+      const missing=pending.filter(v=>!labels.has(v)).slice(0,10);
+      for(let i=0;i<missing.length;i+=5){
+        await Promise.all(missing.slice(i,i+5).map(async source=>{
+          const cn=await translateSupplierText({AI:env.AI,SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:"1"},source);
+          if(!supplierTranslationLooksMissing(source,cn)&&cn.length<180&&/[一-鿿]/.test(cn)){
+            labels.set(source,cn);
+            await env.DB.prepare("INSERT OR IGNORE INTO supplier_history_labels VALUES (?,?,?)").bind(supplier.id,source,cn).run();
+          }
+        }));
+      }
+      for(const r of requests)if(!r.access_token&&!r.item_name_cn)r.item_name_cn=labels.get(r.item_name)||"";
+    }
+  }
   return {requests,more:results.length>30,supplier:{display_name:supplier.display_name}};
 }
