@@ -178,14 +178,14 @@ async function historyPage(env,supplier,q,offset){
     if(pending.length){
 
       const cached=await env.DB.prepare("SELECT source,cn FROM supplier_history_labels WHERE supplier_id=? AND source IN ("+pending.map(()=>"?").join(",")+")").bind(supplier.id,...pending).all();
-      const labels=new Map(cached.results.map(x=>[x.source,x.cn]));
+      const labels=new Map(cached.results.filter(x=>!supplierTranslationLooksMissing(x.source,x.cn)).map(x=>[x.source,x.cn]));
       const missing=pending.filter(v=>!labels.has(v)).slice(0,10);
       for(let i=0;i<missing.length;i+=5){
         await Promise.all(missing.slice(i,i+5).map(async source=>{
           const cn=await translateSupplierText({AI:env.AI,SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:"1"},source);
           if(!supplierTranslationLooksMissing(source,cn)&&cn.length<180&&/[一-鿿]/.test(cn)){
             labels.set(source,cn);
-            await env.DB.prepare("INSERT OR IGNORE INTO supplier_history_labels VALUES (?,?,?)").bind(supplier.id,source,cn).run();
+            await env.DB.prepare("INSERT OR REPLACE INTO supplier_history_labels VALUES (?,?,?)").bind(supplier.id,source,cn).run();
           }
         }));
       }
