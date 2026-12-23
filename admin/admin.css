@@ -4823,3 +4823,15 @@ body.audit-log-open .audit-log-panel {
 @media (prefers-reduced-motion:reduce) {
   .admin-shell :is(.admin-tab, .order-editor__tab, .admin-btn) { transition:none; }
 }
+
+.china-hub{width:min(520px,95vw);max-height:88dvh;overflow:auto;border:1px solid #dce6e2;border-radius:18px;padding:20px;color:#172c29}
+.china-hub::backdrop{background:#0c28245e}
+.china-hub select,.china-hub textarea,[data-offer-for-payment]{width:100%;max-width:100%;padding:10px;border:1px solid #c9d7d3;border-radius:8px;font:inherit;margin:8px 0}
+.china-hub-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:8px 0}
+.china-hub h2{margin:0;font-size:19px}
+.china-hub [data-log]{max-height:42dvh;overflow:auto}
+.china-hub article{width:fit-content;max-width:90%;padding:10px 14px;background:#f0f5f3;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}
+.china-hub article.out{background:#daf6e7;margin-left:auto}
+.china-hub article p{margin:4px 0;white-space:pre-wrap}
+.china-hub small,.china-hub summary{font-size:12px;color:#50665f}
+.china-hub summary{cursor:pointer}

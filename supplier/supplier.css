@@ -1434,3 +1434,29 @@ body.supplier-shell {
     padding-right: 16px;
   }
 }
+/* Mobile supplier workspace */
+.supplier-app{padding-bottom:calc(96px + env(safe-area-inset-bottom));max-width:630px}
+.hub-title{font-size:26px;letter-spacing:-.5px}
+.hub-card,.hub-search,.hub-pages button,.hub-back,.hub-nav button,.hub-offer summary{
+ font:inherit;color:inherit;border:1px solid #dce7e1;border-radius:14px;min-height:44px;background:white;cursor:pointer;padding:10px 14px}
+.hub-card,.hub-search{display:block;width:100%;margin:12px 0;text-align:left}
+.hub-card{box-shadow:0 3px 9px #16462b06;padding:16px}
+.hub-card span,.hub-pages,.hub-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hub-card strong{display:block;font-size:18px;margin:8px 0;overflow-wrap:anywhere}
+.hub-card small{color:#546e64;font-size:13px;overflow-wrap:anywhere}
+.hub-card.pinned{background:#103e35;color:white}
+.hub-nav{position:fixed;max-width:660px;margin:auto;bottom:0;left:0;right:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:white;border-top:1px solid #dce7e1;z-index:8}
+.hub-nav button{flex:1;border:0;font-size:14px;padding:8px;color:#58716a}
+.hub-nav button[aria-current=true]{background:#e2f6ed;color:#00684c;font-weight:700}
+.hub-nav svg{display:block;margin:0 auto 4px;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.dot{display:inline-block;background:#e45142;width:9px;height:9px;border-radius:50%;margin:0 5px}
+.hub-original{margin-top:6px;font-size:13px;color:#40745c;white-space:pre-wrap}
+.hub-original summary{cursor:pointer}
+.hub-back{font-size:14px;white-space:nowrap;padding:6px}
+.hub-offer summary{background:#007753;color:white;font-weight:700;text-align:center;margin-bottom:10px}
+.hub-offer select{min-width:0;width:100%;font:inherit;border:1px solid #dce7e1;background:white;color:inherit;border-radius:8px;padding:10px}
+.hub-offer output{font-weight:700}
+.supplier-message-form{position:sticky;bottom:0;z-index:3;padding-bottom:calc(10px + env(safe-area-inset-bottom));margin-top:12px}
+.supplier-message-form textarea{font-size:16px}
+.supplier-topbar strong{overflow-wrap:anywhere}
+@media(max-width:640px){.supplier-app{width:calc(100% - 24px)}.supplier-topbar{flex-wrap:wrap}}

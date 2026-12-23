@@ -1,15 +1,19 @@
-import { json } from "../../../_lib/http.js";
-import { listSupplierDashboardByToken } from "../../../_lib/supplier-portal.js";
+import {json,readPayload} from "../../../_lib/http.js";
+import {dashboardSupplier,dashboard,room,sendRoom,markRead} from "../../../_lib/supplier-hub.js";
 
-export async function onRequestGet({ params, env }) {
+export async function onRequest({env,params,request}){
   try {
-    const dashboard = await listSupplierDashboardByToken(env, params.token);
-    if (!dashboard) return json({ error: "Supplier dashboard not found" }, { status: 404 });
-    return json({ ok: true, ...dashboard });
-  } catch (error) {
-    return json(
-      { error: error.message || String(error) },
-      { status: error.status || 500 }
-    );
-  }
+    const s=await dashboardSupplier(env,params.token);
+    const query=new URL(request.url).searchParams;
+    if(request.method==="GET"){
+      if(query.get("tab")==="general")return json(await room(env,s,"supplier",query.get("before")));
+      return json(await dashboard(env,s,query));
+    }
+    if(request.method!=="POST")return json({}, {status:405});
+    const p=await readPayload(request);
+    if(p.action==="read")await markRead(env,s.id,"","supplier",p.seen);
+    else if(p.action==="message")await sendRoom(env,s,"supplier",p);
+    else return json({}, {status:400});
+    return json({ok:true});
+  }catch(e){return json({error:e.status?e.message:"Service unavailable"},{status:e.status||500})}
 }

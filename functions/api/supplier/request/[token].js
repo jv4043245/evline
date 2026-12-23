@@ -4,7 +4,7 @@ import {
   createSupplierMessageByToken,
   createSupplierQuoteByToken,
   loadSupplierRequestByToken,
-  publicSupplierBundle,
+  publicSupplierBundle, supplierReceipt,
   updateSupplierDeliveryCostByToken,
   updateSupplierRequestByToken,
 } from "../../../_lib/supplier-portal.js";
@@ -53,6 +53,7 @@ export async function onRequestPost({ request, params, env }) {
   try {
     const payload = await readPayload(request);
     const action = String(payload.action || "quote").trim();
+    if(["received","read"].includes(action))return json(await supplierReceipt(env,params.token,payload));
     let bundle = null;
     if (action === "quote") {
       bundle = await createSupplierQuoteByToken(env, params.token, payload, { requestUrl: request.url });

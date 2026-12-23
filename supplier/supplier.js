@@ -4,11 +4,11 @@ const pathParts = location.pathname.split("/").filter(Boolean);
 const tokenFromPath = pathParts[0] === "supplier" && ["request", "dashboard"].includes(pathParts[1]) ? pathParts[2] || "" : "";
 const token = document.body.dataset.token || query.get("token") || tokenFromPath || "";
 const page = document.body.dataset.supplierPage || query.get("page") || (pathParts[1] === "dashboard" ? "dashboard" : "request");
-let requestPollTimer = null;
+
 let dashboardData = null;
 let requestDataCache = null;
-let dashboardTab = "work";
-let dashboardSelectedRequestId = "";
+
+
 
 const SUPPLIER_LANG_KEY = "evline_supplier_lang_v1";
 const supplierLanguages = {
@@ -655,7 +655,7 @@ function canMarkNoSupply(data = {}) {
 
 function supplierErrorMessage(message) {
   const value = plainText(message);
-  return supplierI18n[supplierLang]?.errors?.[value] || supplierI18n.ru.errors[value] || value || t("errors.fallback");
+  return supplierI18n[supplierLang]?.errors?.[value] || (supplierLang==="zh" ? (/[一-鿿]/.test(value)?value:"操作失败，请稍后重试") : value || t("errors.fallback"));
 }
 
 async function supplierApi(path, options = {}) {
@@ -914,6 +914,9 @@ function renderPayment(payment = {}, tokenValue = token) {
 
 function quoteChatText(quote = {}) {
   return [
+    quote.unit_cny!=null ? [({original:L("原厂","Оригинал","Original"),aftermarket:L("副厂","Аналог","Aftermarket"),oem:"OEM",used:L("拆车件","Б/у","Used")})[quote.quote_type],
+      quote.availability==="in_stock"?L("现货","В наличии","In stock"):L("需订货","Под заказ","On order"),quote.part_number,
+      "¥ "+quote.unit_cny+" × "+quote.quantity+" + ¥ "+quote.freight_cny+" = ¥ "+quote.price_cny].filter(Boolean).join(" · ") :
     quote.price_cny ? `${Number(quote.price_cny || 0).toLocaleString(supplierLocale())} CNY` : "",
     quote.purchase_days ? t("meta.purchaseDays", { days: Number(quote.purchase_days).toLocaleString(supplierLocale()) }) : "",
     localizedQuoteComment(quote),
@@ -1050,6 +1053,10 @@ function supplierChatMessages(data = {}) {
     }
   }
 
+  for(const m of messages){
+    const event=events.find(e=>e.created_at===m.created_at);
+    if(event&&event.comment_cn!==event.comment_translated)m.other=supplierLang==="ru"?event.comment_cn:event.comment_translated;
+  }
   return messages.sort((a, b) => (dateMs(a.created_at) - dateMs(b.created_at)) || (a.order - b.order));
 }
 
@@ -1067,6 +1074,8 @@ function renderSupplierChat(data = {}) {
               <span>${escapeHtml(message.meta)} · ${escapeHtml(shortDateTime(message.created_at))}</span>
             </div>
             ${message.text ? `<p>${escapeHtml(message.text)}</p>` : ""}
+            ${original(message.other)}
+            ${message.actor==="supplier"&&message.created_at<=data.request.manager_seen?"<small>"+readLabel()+"</small>":""}
             ${chatAttachments(message.attachments || [])}
           </div>
         </article>
@@ -1075,49 +1084,30 @@ function renderSupplierChat(data = {}) {
   `;
 }
 
-function renderQuoteForm(data = {}) {
-  const request = data.request || {};
-  const hasQuote = (data.quotes || []).length > 0;
-  const quotable = !hasQuote && ["sent", "viewed", "needs_info"].includes(request.status);
-  if (!quotable) return "";
-  const showDeliveryField = !supplierHasDeliveryCost(request);
-  return `
-    <form class="supplier-form supplier-form--compact supplier-answer-form" data-answer-form>
-      <h2>${escapeHtml(t("ui.quoteAnswer"))}</h2>
-      <div class="supplier-form__grid">
-        <input name="quote_type" type="hidden" value="original">
-        <input name="availability" type="hidden" value="in_stock">
-        <input name="quantity" type="hidden" value="${Number(request.quantity || 1)}">
-        <label>
-          ${escapeHtml(t("ui.price"))}
-          <input name="price_cny" type="number" min="0" step="0.01" placeholder="${escapeHtml(t("placeholder.price"))}">
-        </label>
-        ${showDeliveryField ? `<label>
-          ${escapeHtml(t("ui.delivery"))}
-          <input name="delivery_cost_cny" type="number" min="0" step="0.01" placeholder="${escapeHtml(t("placeholder.delivery"))}">
-        </label>` : ""}
-        <label>
-          ${escapeHtml(t("ui.days"))}
-          <input name="purchase_days" type="number" min="0" step="1" placeholder="${escapeHtml(t("placeholder.delivery"))}">
-        </label>
-        <label class="supplier-wide">
-          ${escapeHtml(t("ui.commentClarify"))}
-          <textarea name="comment_cn" rows="3" placeholder="${escapeHtml(t("placeholder.quoteComment"))}"></textarea>
-        </label>
-      </div>
-      <div class="supplier-answer-form__actions">
-        ${sendButton()}
-      </div>
-    </form>
-  `;
+function renderQuoteForm(data){
+  const r=data.request;
+  if(!["sent","viewed","quoted","needs_info"].includes(r.status)||data.quotes.length>=5||data.payment)return "";
+  return `<details class="hub-offer"><summary>${data.quotes.length?L("添加报价","Добавить вариант","Add offer"):L("填写报价","Предложить цену","Quote")}</summary>
+  <form class="supplier-form supplier-form--compact" data-answer-form>
+  <div class="supplier-form__grid">
+    <label>${L("配件类型","Тип детали","Part type")}<select name="quote_type" required>
+      <option value="">—</option><option value="original">${L("原厂","Оригинал","Original")}</option><option value="oem">OEM</option>
+      <option value="aftermarket">${L("副厂","Аналог","Aftermarket")}</option><option value="used">${L("拆车件","Б/у","Used")}</option></select></label>
+    <label>${L("库存","Наличие","Stock")}<select name="availability" required><option value="">—</option>
+      <option value="in_stock">${L("现货","В наличии","In stock")}</option><option value="order_needed">${L("需订货","Под заказ","On order")}</option></select></label>
+    <label>${L("单价 (¥)","Цена за штуку (¥)","Unit price (¥)")}<input name="unit_cny" inputmode="decimal" type="number" min=".01" step=".01" required></label>
+    <label>${L("国内运费 (¥)","Доставка по Китаю (¥)","Shipping (¥)")}<input name="delivery_cost_cny" inputmode="decimal" type="number" min="0" step=".01" required></label>
+    <label>${t("ui.days")}<input name="purchase_days" type="number" min="0" step="1"></label>
+    <label>${L("零件号","Артикул","Part number")}<input name="part_number" maxlength="80"></label>
+    <output class="supplier-wide"></output>
+  </div><button class="supplier-button supplier-button--primary" type="submit">${L("发送报价","Отправить цену","Send offer")}</button>
+  </form></details>`;
 }
 
 function renderMessageForm(data = {}) {
   const request = data.request || {};
-  const hasQuote = (data.quotes || []).length > 0;
-  const canMessage = hasQuote && ["quoted", "accepted", "purchased", "needs_info", "no_stock", "problem", "china_tracking", "china_warehouse"].includes(request.status);
-  if (!canMessage) return "";
-  const showDeliveryField = !supplierHasDeliveryCost(request);
+  if(["closed","canceled"].includes(request.status))return "";
+  const showDeliveryField=false;
   return `
     <form class="supplier-message-form ${showDeliveryField ? "" : "supplier-message-form--no-delivery"}" data-message-form aria-label="${escapeHtml(t("meta.message"))}">
       <textarea name="comment_cn" rows="2" placeholder="${escapeHtml(t("placeholder.message"))}"></textarea>
@@ -1222,17 +1212,18 @@ function renderRequestDetail(data = {}, tokenValue = token) {
           <span class="supplier-muted">${escapeHtml(shortDateTime(request.created_at))}</span>
         </div>
         <div class="supplier-passport-actions">
-          ${renderPassportTrackingWidget(data)}
+          ${request.status==="sent"&&!request.received_at?'<button class="supplier-button supplier-button--primary" data-received>'+L("确认收到","Получено","Received")+'</button>':""}
           ${canMarkNoSupply(data) ? noSupplyButton("supplier-button--passport-action") : ""}
         </div>
       </div>
       ${requestImages(data.request_images || [])}
       ${requestData(request)}
+      ${latestLogisticsEvent(data)?.tracking_number?"<p>"+tx(latestLogisticsEvent(data).tracking_number)+"</p>":""}
     </section>
 
     <section class="supplier-section supplier-section--dialog">
-      ${renderSupplierChat(data)}
       ${renderQuoteForm(data)}
+      <div data-thread>${renderSupplierChat(data)}</div>
     </section>
 
     ${renderPayment(data.payment, tokenValue)}
@@ -1247,6 +1238,7 @@ function renderRequestPage(data) {
   const request = data.request || {};
   const itemName = localizedItemName(request);
   root.innerHTML = `
+    ${page==="dashboard"?hubTop(request.public_number,true):`
     <header class="supplier-topbar supplier-topbar--request">
       <div class="supplier-brand">
         <strong>${escapeHtml(t("page.requestTitle"))}</strong>
@@ -1257,13 +1249,13 @@ function renderRequestPage(data) {
         <span class="supplier-kicker">${escapeHtml(request.supplier_name || t("page.supplierFallback"))}</span>
         ${statusBadge(request.status)}
       </div>
-    </header>
+    </header>`}
 
     <section class="supplier-hero supplier-hero--compact">
       <h1>${escapeHtml(itemName || t("page.requestFallback"))}</h1>
     </section>
 
-    ${renderRequestDetail(data, token)}
+    <div data-request-token="${tx(current||token)}">${renderRequestDetail(data,current||token)}</div>
   `;
 }
 
@@ -1271,213 +1263,133 @@ function supplierAmount(value, currency = "CNY") {
   return `${Number(value || 0).toLocaleString(supplierLocale())} ${escapeHtml(currency || "CNY")}`;
 }
 
-function paymentLabel(status) {
-  const key = `paymentLabel.${status || "fallback"}`;
-  const value = t(key);
-  return value === key ? (status || t("paymentLabel.fallback")) : value;
+function L(zh,ru,en){return supplierLang==="zh"?zh:supplierLang==="ru"?ru:en}
+const hubPath="/api/supplier/dashboard/"+encodeURIComponent(token);
+let screen="work", searchTerm="", offset=0, current="", generation=0, roomData, priorSeen="", searchTimer;
+const tx=escapeHtml;
+const post=(path,body)=>supplierApi(path,{method:"POST",body:JSON.stringify(body)});
+const itemPath=()=>"/api/supplier/request/"+encodeURIComponent(current||token);
+const generalTitle=()=>L("日常沟通","Общий чат","General chat");
+const readLabel=()=>L("已读","Прочитано","Read");
+function original(value){
+  return value?'<details class="hub-original"><summary>'+L("查看原文","Оригинал","Original")+'</summary>'+tx(value)+'</details>':"";
 }
-
-function dashboardSummaryCard(label, value, hint = "") {
-  return `
-    <article class="supplier-dashboard-stat">
-      <span>${escapeHtml(label)}</span>
-      <strong>${escapeHtml(value)}</strong>
-      ${hint ? `<small>${escapeHtml(hint)}</small>` : ""}
-    </article>
-  `;
+function hubTop(title,back=false){
+  return '<header class="supplier-topbar">'+(back?'<button type="button" class="hub-back" data-back>‹ '+L("返回","Назад","Back")+'</button>':'')+
+    '<strong>'+tx(title)+'</strong>'+languageSwitcher()+'</header>';
 }
-
-function renderDashboardSummary(summary = {}) {
-  return `
-    <section class="supplier-dashboard-stats">
-      ${dashboardSummaryCard(t("dashboard.needAnswer"), Number(summary.need_answer || 0).toLocaleString(supplierLocale()))}
-      ${dashboardSummaryCard(t("dashboard.waitingPayment"), Number(summary.waiting_payment || 0).toLocaleString(supplierLocale()))}
-      ${dashboardSummaryCard(t("dashboard.needTrack"), Number(summary.paid_needs_tracking || 0).toLocaleString(supplierLocale()))}
-      ${dashboardSummaryCard(t("dashboard.paid30"), supplierAmount(summary.paid_30_amount, summary.currency), t("dashboard.ordersCount", { count: Number(summary.paid_30_count || 0).toLocaleString(supplierLocale()) }))}
-    </section>
-  `;
+function listCards(data){
+  return data.requests.map((r,i)=>{
+    const sale=screen==="history", date=sale?r.paid_at||r.recorded_at:r.updated_at;
+    const needTrack=r.payment_status==="paid"&&["accepted","purchased"].includes(r.status);
+    const unit=r.unit_cny!=null?'¥ '+r.unit_cny+L(" / 件"," / шт."," / pc"):"";
+    const money=supplierAmount(r.paid_amount,r.paid_currency);
+    const status=sale?'<b>'+(unit||money)+'</b>':needTrack?'<b>'+L("待填运单号","Нужен трек","Add tracking")+'</b>':statusBadge(r.status);
+    if(sale&&!r.access_token)return `<details class="hub-card"><summary>
+      <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small><b>${money}</b></span>
+      <strong>${tx(r.car||L("配件","Запчасти","Parts"))}</strong>
+      <small>${tx(supplierLang==="zh"?(r.item_name_cn||L("查看详情","Детали","Details")):r.item_name||"")}</small></summary>
+      ${r.item_name?"<p>"+L("原始记录","Описание","Original")+" · "+tx(r.item_name)+"</p>":""}
+      <p>${r.paid_at?L("付款日期","Дата оплаты","Paid on"):L("记录日期","Дата записи","Recorded")} · ${tx(date?.slice(0,10))}</p>
+      <p>${L("实付总额","Оплачено всего","Paid total")} · ${money}</p></details>`;
+    return `<button class="hub-card" data-part="${i}">
+      <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small>${status}</span>
+      <strong>${r.last_reply>r.seen?'<i class="dot"></i>':""}${tx(localizedItemName(r)||L("配件","Запчасти","Parts"))}${r.quantity?" × "+Number(r.quantity):""}</strong>
+      <span><small>${tx([r.car,r.car_year,r.part_number].filter(Boolean).join(" · "))}</small> ›</span>
+      ${sale&&unit?'<small>'+L("实付总额","Оплачено всего","Paid total")+' '+money+'</small>':""}
+    </button>`;
+  }).join("")||'<p class="supplier-muted">'+L("暂无订单","Заказов нет","No orders")+'</p>';
 }
-
-function dashboardRequestKey(request = {}) {
-  return request.supplier_link || request.public_number || `${request.item_name || ""}-${request.created_at || ""}`;
-}
-
-function requestTokenFromLink(link = "") {
-  const match = String(link || "").match(/\/supplier\/request\/([^/?#]+)/);
-  return match ? match[1] : "";
-}
-
-function dashboardRequestAsData(request = {}) {
-  return {
-    request,
-    request_images: request.request_images || [],
-    quotes: request.quotes || [],
-    tracking_events: request.tracking_events || [],
-    payment: request.payment || null,
-  };
-}
-
-function selectedDashboardRequest() {
-  if (!dashboardSelectedRequestId) return null;
-  return (dashboardData?.requests || []).find((request) => dashboardRequestKey(request) === dashboardSelectedRequestId) || null;
-}
-
-function dashboardRequestTrackingLine(request = {}) {
-  const data = dashboardRequestAsData(request);
-  const trackingEvent = latestLogisticsEvent(data);
-  if (trackingEvent) {
-    return `
-      <div class="supplier-dashboard-tracking supplier-dashboard-tracking--done">
-        <span>${escapeHtml(t("dashboard.track"))}</span>
-        <strong>${escapeHtml(trackingEvent.tracking_number)}</strong>
-      </div>
-    `;
-  }
-  const canAddTracking = request.payment?.status === "paid" && ["accepted", "purchased", "problem"].includes(request.status);
-  if (!canAddTracking) return "";
-  return `
-    <form class="supplier-dashboard-tracking supplier-dashboard-tracking--active" data-tracking-form data-request-token="${escapeHtml(requestTokenFromLink(request.supplier_link))}">
-      <input name="status" type="hidden" value="china_tracking">
-      <label>
-        <span>${escapeHtml(t("dashboard.needTrack"))}</span>
-        <input name="tracking_number" placeholder="${escapeHtml(t("placeholder.tracking"))}" required>
-      </label>
-      <button class="supplier-button supplier-button--primary supplier-button--small" type="submit">${escapeHtml(t("ui.save"))}</button>
-    </form>
-  `;
-}
-
-function renderDashboardRequestCard(request = {}) {
-  const payment = request.payment || null;
-  const key = dashboardRequestKey(request);
-  const selected = dashboardSelectedRequestId === key;
-  const statusClass = String(request.status || "sent").replace(/[^a-z0-9_-]/gi, "");
-  const itemName = localizedItemName(request);
-  return `
-    <article class="supplier-dashboard-card supplier-dashboard-card--status-${escapeHtml(statusClass)} ${selected ? "is-selected" : ""}">
-      <button class="supplier-dashboard-card__open" type="button" data-dashboard-open-request="${escapeHtml(key)}">
-        <div class="supplier-card__head">
-          <strong>${escapeHtml(request.public_number || t("ui.request"))}</strong>
-          ${statusBadge(request.status)}
-        </div>
-        <div class="supplier-dashboard-card__title">${escapeHtml(itemName || t("ui.detail"))}</div>
-        <div class="supplier-dashboard-card__meta">
-          <span>${escapeHtml(request.car || t("data.noCar"))}${request.car_year ? ` · ${escapeHtml(request.car_year)}` : ""}</span>
-          ${payment ? `<span>${escapeHtml(paymentLabel(payment.status))}${payment.requested_amount ? ` · ${supplierAmount(payment.paid_amount || payment.requested_amount, payment.paid_currency || payment.requested_currency)}` : ""}</span>` : ""}
-          ${request.delivery_cost_cny !== null && request.delivery_cost_cny !== undefined ? `<span>${escapeHtml(t("ui.deliveryShort"))}: ${supplierAmount(request.delivery_cost_cny, "CNY")}</span>` : ""}
-        </div>
-      </button>
-      ${dashboardRequestTrackingLine(request)}
-    </article>
-  `;
-}
-
-function renderDashboardWork(requests = []) {
-  const sorted = [...requests].sort((a, b) => (dateMs(b.created_at) - dateMs(a.created_at)) || (dateMs(b.updated_at) - dateMs(a.updated_at)));
-  return `
-    <section class="supplier-dashboard-panel">
-      <div class="supplier-dashboard-panel__head">
-        <h2>${escapeHtml(t("dashboard.work"))}</h2>
-        <span class="supplier-muted">${escapeHtml(t("dashboard.activeCount", { count: Number(requests.length || 0).toLocaleString(supplierLocale()) }))}</span>
-      </div>
-      <div class="supplier-dashboard">
-        ${sorted.length ? sorted.map(renderDashboardRequestCard).join("") : `<div class="supplier-empty"><strong>${escapeHtml(t("dashboard.emptyWorkTitle"))}</strong><span class="supplier-muted">${escapeHtml(t("dashboard.emptyWorkText"))}</span></div>`}
-      </div>
-    </section>
-  `;
-}
-
-function renderDashboardPaymentCard(payment = {}) {
-  return `
-    <a class="supplier-dashboard-payment" href="${escapeHtml(payment.supplier_link || "#")}">
-      <div>
-        <strong>${escapeHtml(payment.request_public_number || payment.payment_number || t("ui.payment"))}</strong>
-        <span>${escapeHtml(payment.item_name || t("dashboard.requestEvline"))}</span>
-      </div>
-      <div>
-        <b>${supplierAmount(payment.amount, payment.currency)}</b>
-        <span>${escapeHtml(paymentLabel(payment.status))}${payment.receipt_present ? ` · ${escapeHtml(t("dashboard.receiptPresent"))}` : ""}</span>
-      </div>
-    </a>
-  `;
-}
-
-function renderDashboardMoney(data = {}) {
-  const summary = data.summary || {};
-  const payments = data.payments || [];
-  return `
-    <section class="supplier-dashboard-panel">
-      <div class="supplier-dashboard-panel__head">
-        <h2>${escapeHtml(t("dashboard.money"))}</h2>
-        <span class="supplier-muted">${escapeHtml(t("dashboard.paidOrders", { count: Number(summary.paid_total_count || 0).toLocaleString(supplierLocale()) }))}</span>
-      </div>
-      <div class="supplier-money-summary">
-        ${dashboardSummaryCard(t("dashboard.paidTotal"), supplierAmount(summary.paid_total_amount, summary.currency))}
-        ${dashboardSummaryCard(t("dashboard.waitingPaymentAmount"), supplierAmount(summary.waiting_amount, summary.currency), t("dashboard.ordersCount", { count: Number(summary.waiting_count || 0).toLocaleString(supplierLocale()) }))}
-      </div>
-      <div class="supplier-dashboard-payments">
-        ${payments.length ? payments.map(renderDashboardPaymentCard).join("") : `<div class="supplier-empty"><strong>${escapeHtml(t("dashboard.noPaymentsTitle"))}</strong><span class="supplier-muted">${escapeHtml(t("dashboard.noPaymentsText"))}</span></div>`}
-      </div>
-    </section>
-  `;
-}
-
-function renderDashboardTabs() {
-  return `
-    <div class="supplier-dashboard-tabs" role="tablist" aria-label="${escapeHtml(t("dashboard.sectionLabel"))}">
-      <button type="button" class="${dashboardTab === "work" ? "is-active" : ""}" data-dashboard-tab="work">${escapeHtml(t("dashboard.work"))}</button>
-      <button type="button" class="${dashboardTab === "money" ? "is-active" : ""}" data-dashboard-tab="money">${escapeHtml(t("dashboard.money"))}</button>
-    </div>
-  `;
-}
-
-function renderDashboardRequestPanel() {
-  const request = selectedDashboardRequest();
-  if (!request) return "";
-  const requestToken = requestTokenFromLink(request.supplier_link);
-  const itemName = localizedItemName(request);
-  return `
-    <div class="supplier-request-panel-backdrop" data-dashboard-close-request></div>
-    <aside class="supplier-request-panel" data-request-token="${escapeHtml(requestToken)}" aria-label="${escapeHtml(t("dashboard.panelLabel"))}">
-      <div class="supplier-request-panel__head">
-        <div>
-          <strong>${escapeHtml(request.public_number || t("ui.request"))}</strong>
-          <span>${escapeHtml(itemName || t("ui.detail"))}${request.car ? ` · ${escapeHtml(request.car)}` : ""}</span>
-        </div>
-        <button class="supplier-button supplier-button--small" type="button" data-dashboard-close-request>${escapeHtml(t("ui.back"))}</button>
-      </div>
-      <div class="supplier-request-panel__body">
-        ${renderRequestDetail(dashboardRequestAsData(request), requestToken)}
-      </div>
-    </aside>
-  `;
-}
-
-function renderDashboardPage(data) {
+function renderDashboardPage(data){
+  dashboardData=data;
+  const tabs=["work","chats","history"];
+  const labels=[L("工作","Работа","Work"),L("消息","Чаты","Chats"),L("历史订单","История","History")];
+  const icons=['M5 5h14v16H5z M9 3h6v4H9z M9 12h6M9 16h4','M3 4h18v13H9l-6 4z M7 9h10M7 13h6','M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2'];
+  const unread=data.unread||{};
   syncLanguageMeta("page.dashboardTitle");
-  dashboardData = data;
-  const requests = data.requests || [];
-  if (dashboardSelectedRequestId && !requests.some((request) => dashboardRequestKey(request) === dashboardSelectedRequestId)) {
-    dashboardSelectedRequestId = "";
-  }
-  root.innerHTML = `
-    <header class="supplier-topbar">
-      <div class="supplier-brand">
-        <strong>${escapeHtml(t("page.dashboardTitle"))}</strong>
-        <span>${escapeHtml(data.supplier?.name || t("page.supplierFallback"))}</span>
-      </div>
-      ${languageSwitcher()}
-    </header>
-    <section class="supplier-hero">
-      <h1>${escapeHtml(data.supplier?.name || t("page.supplierFallback"))}</h1>
-      ${renderDashboardSummary(data.summary || {})}
-    </section>
-    ${renderDashboardTabs()}
-    ${dashboardTab === "money" ? renderDashboardMoney(data) : renderDashboardWork(requests)}
-    ${renderDashboardRequestPanel()}
-  `;
+  root.innerHTML=hubTop("EVLine · "+data.supplier.display_name)+`
+    <h1 class="hub-title">${labels[tabs.indexOf(screen)]}</h1>
+    ${screen==="chats"?'<button class="hub-card pinned" data-general><strong>'+(unread.general?'<i class="dot"></i>':'')+generalTitle()+' · EVLine</strong></button>':""}
+    <input class="hub-search" type="search" value="${tx(searchTerm)}" placeholder="${L("配件、车型、订单号或 VIN","Деталь, авто, заказ или VIN","Part, car, order or VIN")}">
+    <div data-hub-list>${listCards(data)}</div>
+    <div class="hub-pages">${offset?'<button data-page="-30">‹ '+L("上一页","Назад","Previous")+'</button>':""}
+    ${data.more?'<button data-page="30">'+L("下一页","Далее","Next")+' ›</button>':""}</div>
+    <nav class="hub-nav">${tabs.map((key,i)=>`<button data-tab="${key}" aria-current="${key===screen}">
+    <svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${labels[i]}${i===1&&(unread.general||unread.parts)?'<i class="dot"></i>':""}</button>`).join("")}</nav>`;
 }
-
+function seen(path,stamp){
+  if(!stamp||priorSeen===path+stamp||document.hidden)return;
+  priorSeen=path+stamp;
+  post(path,{action:"read",seen:stamp}).catch(()=>{priorSeen=""});
+}
+function roomMarkup(d){
+  return (d.more?'<button class="hub-back" data-earlier>'+L("更早的消息","Ранее","Earlier")+'</button>':"")+
+    d.messages.map(m=>`<article class="supplier-chat__message supplier-chat__message--${m.sender==="manager"?"evline":"supplier"}">
+      <div class="supplier-chat__bubble"><div class="supplier-chat__meta">${m.sender==="manager"?"EVLine":supplierSelfTitle()} · ${tx(shortDateTime(m.created_at))}
+      ${m.sender==="supplier"&&m.created_at<=d.seen?readLabel():""}</div>
+      <p>${tx(supplierLang==="ru"?m.ru:m.cn)}</p>${m.cn!==m.ru?original(supplierLang==="ru"?m.cn:m.ru):""}
+      ${m.attachment?chatAttachments([m.attachment]):""}</div></article>`).join("");
+}
+async function general(earlier=false,poll=false){
+  const gen=++generation;
+  const d=await supplierApi(hubPath+"?tab=general"+(earlier?"&before="+roomData.messages[0].id:""));
+  if(gen!==generation)return;
+  if(earlier)d.messages.push(...roomData.messages);
+  if(poll&&roomData){
+    if(roomData.messages.at(-1)?.id===d.messages.at(-1)?.id&&roomData.seen===d.seen)return;
+    const older=roomData.messages.filter(m=>m.id<d.messages[0]?.id);
+    if(older.length){d.messages.unshift(...older);d.more=roomData.more}
+  }
+  roomData=d;
+  if(!root.querySelector("[data-room]"))root.innerHTML=hubTop(generalTitle(),true)+'<div class="supplier-chat" data-room></div>'+renderMessageForm({request:{status:"sent"}});
+  root.querySelector("[data-room]").innerHTML=roomMarkup(d);
+  if(!earlier&&!poll)window.scrollTo(0,document.body.scrollHeight);
+  seen(hubPath,d.messages.filter(m=>m.sender==="manager").at(-1)?.created_at);
+}
+async function loadDashboard(poll=false){
+  if(current==="general")return general(false,poll);
+  if(current)return loadRequest(poll);
+  const gen=++generation;
+  const d=await supplierApi(hubPath+"?"+new URLSearchParams({tab:screen,q:searchTerm,offset}));
+  if(gen!==generation||poll&&document.activeElement?.matches(".hub-search"))return;
+  if(poll&&JSON.stringify(d)===JSON.stringify(dashboardData))return;
+  const active=document.activeElement?.matches(".hub-search");
+  renderDashboardPage(d);
+  if(active)root.querySelector(".hub-search").focus({preventScroll:true});
+}
+function fail(e){alert(supplierErrorMessage(e.message))}
+function navigate(target){
+  clearTimeout(searchTimer);current=target;roomData=null;requestDataCache=null;
+  root.innerHTML=hubTop("EVLine",!!current)+'<p>…</p>';
+  window.scrollTo(0,0);
+  loadDashboard().catch(e=>{root.innerHTML=hubTop("EVLine",true)+'<p>'+tx(supplierErrorMessage(e.message))+'</p>'});
+}
+root.addEventListener("input",e=>{
+  if(e.target.matches(".hub-search")){
+    searchTerm=e.target.value;offset=0;clearTimeout(searchTimer);generation++;
+    searchTimer=setTimeout(()=>loadDashboard().catch(fail),350);
+  }
+  const f=e.target.closest("[data-answer-form]");
+  if(f){
+    const u=f.elements.unit_cny.value,ship=f.elements.delivery_cost_cny.value;
+    f.querySelector("output").textContent=u&&ship!==""?"¥ "+u+" × "+requestDataCache.request.quantity+" + ¥ "+ship+" = ¥ "+(Number(u)*requestDataCache.request.quantity+Number(ship)).toFixed(2):"";
+  }
+});
+root.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const d=b.dataset;
+ try{
+   if(d.part!==undefined||d.general!==undefined){
+     history.pushState({supplierPart:true},"");
+     navigate(d.general!==undefined?"general":dashboardData.requests[Number(d.part)].access_token);
+   }else if(d.back!==undefined){if(history.state?.supplierPart)history.back();else navigate("")}
+   else if(d.tab){screen=d.tab;searchTerm="";offset=0;navigate("")}
+   else if(d.page){offset=Math.max(0,offset+Number(d.page));navigate("")}
+   else if(d.earlier!==undefined)await general(true);
+   else if(d.received!==undefined){b.disabled=true;await post(itemPath(),{action:"received"});b.remove()}
+ }catch(error){b.disabled=false;fail(error)}
+});
+window.addEventListener("popstate",()=>{if(page==="dashboard")navigate("")});
 function setButtonBusy(button, busy, text) {
   if (!button) return;
   if (busy) {
@@ -1494,45 +1406,31 @@ function supplierTokenForElement(element) {
   return element?.closest?.("[data-request-token]")?.dataset.requestToken || token;
 }
 
-async function renderAfterSupplierMutation(data) {
-  if (page === "dashboard") {
-    await loadDashboard();
-    return;
-  }
+function renderAfterSupplierMutation(data){
+  generation++;
   renderRequestPage(data);
+  window.scrollTo(0,document.body.scrollHeight);
 }
-
-function supplierHasActiveEditor() {
-  const element = document.activeElement;
-  if (!element || !root?.contains(element)) return false;
-  return ["INPUT", "TEXTAREA", "SELECT"].includes(element.tagName);
+async function loadRequest(poll=false){
+  const gen=++generation;
+  const data=await supplierApi(itemPath());
+  if(gen!==generation)return;
+  if(poll&&requestDataCache){
+    if(JSON.stringify(data)===JSON.stringify(requestDataCache))return;
+    const typing=root.querySelector("textarea:focus,input:focus,select:focus,details[open],button:disabled")||
+      [...root.querySelectorAll("textarea,input:not([type=hidden])")].some(el=>el.value);
+    if(typing){
+      root.querySelector("[data-thread]").innerHTML=renderSupplierChat(data);
+    }else renderRequestPage(data);
+  }else renderRequestPage(data);
+  seen(itemPath(),data.tracking_events.find(e=>e.status==="sent")?.created_at);
 }
-
-async function loadRequest() {
-  const data = await supplierApi(`/api/supplier/request/${encodeURIComponent(token)}`);
-  if (supplierHasActiveEditor()) return;
-  renderRequestPage(data);
-  startRequestPolling();
+function pollHub(){
+ if(document.hidden||!token||root.querySelector("button[type=submit]:disabled"))return;
+ (page==="dashboard"?loadDashboard(true):loadRequest(true)).catch(()=>null);
 }
-
-async function loadDashboard() {
-  const data = await supplierApi(`/api/supplier/dashboard/${encodeURIComponent(token)}`);
-  renderDashboardPage(data);
-}
-
-function startRequestPolling() {
-  if (requestPollTimer || page !== "request") return;
-  requestPollTimer = setInterval(() => {
-    if (document.hidden || supplierHasActiveEditor()) return;
-    loadRequest().catch(() => null);
-  }, 15000);
-}
-
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && page === "request" && token) {
-    loadRequest().catch(() => null);
-  }
-});
+setInterval(pollHub,15000);
+document.addEventListener("visibilitychange",pollHub);
 
 root?.addEventListener("change", (event) => {
   const input = event.target.closest("[data-supplier-chat-file]");
@@ -1550,22 +1448,17 @@ root?.addEventListener("submit", async (event) => {
   const form = event.target;
   const button = form.querySelector("button[type='submit']");
   const requestToken = supplierTokenForElement(form);
+  const destination=current;
   setButtonBusy(button, true);
   try {
     if (form.matches("[data-answer-form]")) {
       const payload = Object.fromEntries(new FormData(form));
-      const hasPrice = formPositiveNumber(payload.price_cny);
-      const hasComment = Boolean(plainText(payload.comment_cn));
-      const hasDelivery = Boolean(formHasDeliveryCost(payload));
-      if (!hasPrice && !hasComment && !hasDelivery) {
-        throw new Error(form.elements.namedItem("delivery_cost_cny") ? t("validation.quoteRequiredWithDelivery") : t("validation.quoteRequired"));
-      }
-      payload.action = hasPrice ? "quote" : hasComment ? "needs_info" : "delivery_cost";
+      payload.action="quote";
       const data = await supplierApi(`/api/supplier/request/${encodeURIComponent(requestToken)}`, {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      await renderAfterSupplierMutation(data);
+      if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
     if (form.matches("[data-tracking-form]")) {
@@ -1574,7 +1467,7 @@ root?.addEventListener("submit", async (event) => {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
-      await renderAfterSupplierMutation(data);
+      if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
     if (form.matches("[data-message-form]")) {
@@ -1586,12 +1479,20 @@ root?.addEventListener("submit", async (event) => {
         throw new Error(form.elements.namedItem("delivery_cost_cny") ? t("validation.messageRequiredWithDelivery") : t("validation.messageRequired"));
       }
       await appendChatAttachmentPayload(form, payload);
+      if(!root.contains(form)||current!==destination)return;
+      if(destination==="general"){
+        await post(hubPath,{...payload,action:"message",message:payload.comment_cn});
+        if(!root.contains(form)||current!==destination)return;
+        form.reset();setButtonBusy(button,false);
+        form.querySelector("[data-supplier-chat-file]")?.dispatchEvent(new Event("change",{bubbles:true}));
+        await general();return;
+      }
       payload.action = hasComment || hasAttachment ? "message" : "delivery_cost";
       const data = await supplierApi(`/api/supplier/request/${encodeURIComponent(requestToken)}`, {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      await renderAfterSupplierMutation(data);
+      if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
     }
   } catch (error) {
@@ -1606,32 +1507,13 @@ root?.addEventListener("click", async (event) => {
     supplierLang = normalizeLanguage(langButton.dataset.supplierLang) || supplierLang;
     localStorage.setItem(SUPPLIER_LANG_KEY, supplierLang);
     if (page === "dashboard") {
-      renderDashboardPage(dashboardData || {});
+      if(current==="general")root.innerHTML="";
+      loadDashboard().catch(fail);
     } else if (requestDataCache) {
       renderRequestPage(requestDataCache);
     } else {
       loadRequest().catch(() => null);
     }
-    return;
-  }
-
-  const openRequestButton = event.target.closest("[data-dashboard-open-request]");
-  if (openRequestButton) {
-    dashboardSelectedRequestId = openRequestButton.dataset.dashboardOpenRequest || "";
-    renderDashboardPage(dashboardData || {});
-    return;
-  }
-
-  if (event.target.closest("[data-dashboard-close-request]")) {
-    dashboardSelectedRequestId = "";
-    renderDashboardPage(dashboardData || {});
-    return;
-  }
-
-  const tabButton = event.target.closest("[data-dashboard-tab]");
-  if (tabButton) {
-    dashboardTab = tabButton.dataset.dashboardTab || "work";
-    renderDashboardPage(dashboardData || {});
     return;
   }
 
@@ -1647,17 +1529,11 @@ root?.addEventListener("click", async (event) => {
       method: "POST",
       body: JSON.stringify({ action, comment_cn: "" }),
     });
-    await renderAfterSupplierMutation(data);
+    if(root.contains(button))await renderAfterSupplierMutation(data);
   } catch (error) {
     alert(error.message);
     setButtonBusy(button, false);
   }
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || page !== "dashboard" || !dashboardSelectedRequestId) return;
-  dashboardSelectedRequestId = "";
-  renderDashboardPage(dashboardData || {});
 });
 
 if (!token && root) {

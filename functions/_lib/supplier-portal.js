@@ -1,3 +1,4 @@
+import {ensureHub,replyRoom,markRead} from "./supplier-hub.js";
 import { integer, number, text } from "./http.js";
 import { insertStatusEvent, loadOrder, nextPublicNumber, sendTelegramMessageDetailed, tableHasColumn } from "./crm.js";
 import { createSupplierPaymentRequest, hydrateSupplierPayment } from "./supplier-payments.js";
@@ -33,7 +34,7 @@ const SUPPLIER_EVENT_STATUSES = new Set([
 ]);
 const TERMINAL_REQUEST_STATUSES = new Set(["closed", "canceled"]);
 const PRE_ACCEPTANCE_STATUSES = new Set(["sent", "viewed", "quoted", "needs_info", "no_stock"]);
-const POST_QUOTE_MESSAGE_STATUSES = new Set(["quoted", "accepted", "purchased", "needs_info", "no_stock", "problem", "china_tracking", "china_warehouse"]);
+const MESSAGE_STATUSES = new Set(["sent", "viewed", "quoted", "accepted", "purchased", "needs_info", "no_stock", "problem", "china_tracking", "china_warehouse"]);
 const NO_STOCK_SOURCE_STATUSES = new Set(["sent", "viewed", "quoted", "needs_info", "no_stock", "accepted", "purchased"]);
 const DELIVERY_COST_SOURCE_STATUSES = new Set(["sent", "viewed", "quoted", "needs_info", "no_stock", "accepted", "purchased", "china_tracking", "china_warehouse", "problem"]);
 const LOGISTICS_SOURCE_STATUSES = new Set(["accepted", "purchased", "china_tracking", "china_warehouse", "problem"]);
@@ -266,7 +267,9 @@ export async function deleteSupplierDirectoryEntry(env, supplierId) {
       if (/no such table/i.test(error.message || String(error))) return { count: 0 };
       throw error;
     });
-  if (integer(usage?.count) > 0) {
+  await ensureHub(env);
+  const history=await env.DB.prepare("SELECT 1 FROM supplier_room WHERE supplier_id=? UNION ALL SELECT 1 FROM supplier_payments WHERE lower(trim(supplier_name))=lower(trim(?)) LIMIT 1").bind(id,supplier.display_name).first();
+  if (history || integer(usage?.count) > 0) {
     const error = new Error("Supplier is used by existing requests");
     error.status = 409;
     throw error;
@@ -334,7 +337,7 @@ function normalizeSupplierAttachmentName(value, mime = "") {
   return mime === "application/pdf" ? "document.pdf" : "attachment";
 }
 
-function normalizeSupplierAttachment(payload = {}) {
+export function normalizeSupplierAttachment(payload = {}) {
   const url = text(payload.attachment_data_url || payload.attachment_url);
   if (!url) return null;
   if (url.length > MAX_SUPPLIER_ATTACHMENT_DATA_URL) {
@@ -364,10 +367,12 @@ function normalizeSupplierAttachment(payload = {}) {
   };
 }
 
-function assertSupplierTextSafe(...values) {
+export function assertSupplierTextSafe(...values) {
   const content = values.map(text).filter(Boolean).join("\n");
   if (!content) return;
   const patterns = [
+    /(?:^|[^\p{L}])(?:грн|гривн|марж|нацен|прибыл|внутренн|себестоим|номер клиента|телефон|телеграм)/iu,
+    /(?:^|\s)(?:38)?0(?:[ ()-]*\d){9}(?!\d)/,
     /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
     /(?:^|\s)@\w{4,}/,
     /\b(?:telegram|телеграм|tg|phone|телефон|номер клиента)\b/i,
@@ -489,7 +494,7 @@ function supplierChatKeys(supplierRequest = {}) {
   ].map(normalizeSupplierChatKey).filter(Boolean);
 }
 
-function supplierSpecificChatId(env, supplierRequest = {}) {
+export function supplierSpecificChatId(env, supplierRequest = {}) {
   const map = parseSupplierChatMap(env);
   for (const key of supplierChatKeys(supplierRequest)) {
     const chatId = map.get(key);
@@ -764,9 +769,15 @@ async function saveSupplierEventAttachment(env, supplierRequest, event, payload 
 
 async function loadSupplierBundle(env, supplierRequest) {
   if (!supplierRequest) return null;
+  await ensureHub(env);
+  const follow=await env.DB.prepare(`SELECT f.received_at,f.resolution,f.resolved_by,f.resolved_at,
+    (SELECT seen FROM supplier_reads WHERE thread=? AND reader='supplier') AS supplier_seen,
+    (SELECT seen FROM supplier_reads WHERE thread=? AND reader='manager') AS manager_seen
+    FROM (SELECT 1) LEFT JOIN supplier_followup f ON f.request_id=?`).bind(supplierRequest.id,supplierRequest.id,supplierRequest.id).first();
+  supplierRequest={...supplierRequest,...follow};
   supplierRequest = await ensureSupplierRequestTranslations(env, supplierRequest);
   const [quotes, images, trackingEvents] = await Promise.all([
-    safeSelect(env, "SELECT * FROM supplier_quotes WHERE supplier_request_id = ? ORDER BY created_at DESC", supplierRequest.id),
+    safeSelect(env, "SELECT q.*,a.unit_cny,a.freight_cny FROM supplier_quotes q LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id WHERE q.supplier_request_id = ? ORDER BY q.created_at DESC,q.rowid DESC", supplierRequest.id),
     safeSelect(env, "SELECT * FROM supplier_request_images WHERE supplier_request_id = ? ORDER BY created_at ASC", supplierRequest.id),
     safeSelect(env, "SELECT * FROM supplier_tracking_events WHERE supplier_request_id = ? ORDER BY created_at DESC", supplierRequest.id),
   ]);
@@ -927,6 +938,7 @@ function publicQuote(quote) {
     supplier_request_id: quote.supplier_request_id,
     quote_type: quote.quote_type,
     availability: quote.availability,
+    unit_cny: quote.unit_cny, freight_cny: quote.freight_cny,
     price_cny: quote.price_cny,
     purchase_days: quote.purchase_days,
     china_delivery_days: quote.china_delivery_days,
@@ -1003,6 +1015,7 @@ export function publicSupplierBundle(bundle) {
       created_at: request.created_at,
       updated_at: request.updated_at,
       sent_at: request.sent_at,
+      received_at: request.received_at, manager_seen: request.manager_seen,
       closed_at: request.closed_at,
     },
     request_images: (bundle.request_images || []).map(publicImage),
@@ -1010,143 +1023,6 @@ export function publicSupplierBundle(bundle) {
     tracking_events: (bundle.tracking_events || []).map(publicEvent),
     payment: publicPayment(bundle.payment),
   };
-}
-
-function publicDashboardRequest(row, payment = null, bundle = null) {
-  const detail = bundle ? publicSupplierBundle(bundle) : null;
-  return {
-    public_number: row.public_number,
-    status: row.status,
-    supplier_name: row.supplier_name,
-    car: row.car,
-    car_year: row.car_year,
-    vin: row.vin,
-    item_name: row.item_name_cn || row.item_name,
-    item_name_ru: row.item_name_ru || row.item_name,
-    item_name_cn: row.item_name_cn || row.item_name,
-    quantity: row.quantity,
-    request_text: row.request_text_cn || row.request_text || row.request_text_ru,
-    request_text_ru: row.request_text_ru || row.request_text,
-    request_text_cn: row.request_text_cn || row.request_text,
-    supplier_note: row.manager_comment_cn || row.manager_comment,
-    supplier_note_ru: row.manager_comment_ru || row.manager_comment,
-    supplier_note_cn: row.manager_comment_cn || row.manager_comment,
-    delivery_cost_cny: row.delivery_cost_cny,
-    delivery_cost_updated_at: row.delivery_cost_updated_at,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-    supplier_link: supplierInterfacePath(`/supplier/request/${row.access_token}`),
-    request_images: detail?.request_images || [],
-    quotes: detail?.quotes || [],
-    tracking_events: detail?.tracking_events || [],
-    payment: publicPayment(payment),
-  };
-}
-
-function dashboardAmount(value) {
-  return Math.round(number(value) * 100) / 100;
-}
-
-function publicDashboardPayment(row = {}) {
-  const accessToken = text(row.request_access_token);
-  const hasReceiptFile = Boolean(row.receipt_telegram_file_id);
-  return {
-    payment_number: row.payment_number || row.id,
-    status: row.status,
-    amount: dashboardAmount(row.paid_amount || row.requested_amount),
-    currency: row.paid_currency || row.requested_currency || "CNY",
-    paid_at: row.paid_at,
-    updated_at: row.updated_at,
-    request_public_number: row.request_public_number,
-    item_name: row.request_item_name,
-    supplier_link: accessToken ? supplierInterfacePath(`/supplier/request/${accessToken}`) : "",
-    receipt_present: hasReceiptFile,
-    receipt_recorded: Boolean(row.receipt_telegram_file_id || row.receipt_message_id),
-  };
-}
-
-function supplierDashboardWorkSummary(requests = []) {
-  const needAnswer = requests.filter((request) => ["sent", "viewed"].includes(request.status)).length;
-  const waitingPayment = requests.filter((request) => (
-    ["quoted", "accepted"].includes(request.status) && request.payment?.status !== "paid"
-  )).length;
-  const paidNeedsTracking = requests.filter((request) => (
-    request.payment?.status === "paid" && ["accepted", "purchased"].includes(request.status)
-  )).length;
-  const problem = requests.filter((request) => ["problem", "no_stock"].includes(request.status)).length;
-  return { need_answer: needAnswer, waiting_payment: waitingPayment, paid_needs_tracking: paidNeedsTracking, problem };
-}
-
-async function supplierDashboardPaymentSummary(env, supplierId) {
-  const empty = {
-    paid_30_amount: 0,
-    paid_30_count: 0,
-    paid_total_amount: 0,
-    paid_total_count: 0,
-    waiting_amount: 0,
-    waiting_count: 0,
-    currency: "CNY",
-  };
-  if (!(await tableExists(env, "supplier_payments"))) return empty;
-  if (!(await tableHasColumn(env, "supplier_payments", "supplier_request_id"))) return empty;
-
-  const since30 = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  const row = await env.DB.prepare(
-    `SELECT
-      SUM(CASE WHEN supplier_payments.status = 'paid'
-        THEN COALESCE(NULLIF(supplier_payments.paid_amount, 0), supplier_payments.requested_amount, 0)
-        ELSE 0 END) AS paid_total_amount,
-      SUM(CASE WHEN supplier_payments.status = 'paid' THEN 1 ELSE 0 END) AS paid_total_count,
-      SUM(CASE WHEN supplier_payments.status = 'paid'
-          AND COALESCE(supplier_payments.paid_at, supplier_payments.updated_at, supplier_payments.created_at) >= ?
-        THEN COALESCE(NULLIF(supplier_payments.paid_amount, 0), supplier_payments.requested_amount, 0)
-        ELSE 0 END) AS paid_30_amount,
-      SUM(CASE WHEN supplier_payments.status = 'paid'
-          AND COALESCE(supplier_payments.paid_at, supplier_payments.updated_at, supplier_payments.created_at) >= ?
-        THEN 1 ELSE 0 END) AS paid_30_count,
-      SUM(CASE WHEN supplier_payments.status IN ('requested', 'needs_review', 'partial')
-        THEN COALESCE(supplier_payments.requested_amount, 0)
-        ELSE 0 END) AS waiting_amount,
-      SUM(CASE WHEN supplier_payments.status IN ('requested', 'needs_review', 'partial') THEN 1 ELSE 0 END) AS waiting_count,
-      COALESCE(MAX(NULLIF(supplier_payments.paid_currency, '')), MAX(NULLIF(supplier_payments.requested_currency, '')), 'CNY') AS currency
-    FROM supplier_payments
-    INNER JOIN supplier_requests ON supplier_requests.id = supplier_payments.supplier_request_id
-    WHERE supplier_requests.supplier_id = ?`
-  )
-    .bind(since30, since30, supplierId)
-    .first();
-
-  return {
-    paid_30_amount: dashboardAmount(row?.paid_30_amount),
-    paid_30_count: integer(row?.paid_30_count),
-    paid_total_amount: dashboardAmount(row?.paid_total_amount),
-    paid_total_count: integer(row?.paid_total_count),
-    waiting_amount: dashboardAmount(row?.waiting_amount),
-    waiting_count: integer(row?.waiting_count),
-    currency: text(row?.currency) || "CNY",
-  };
-}
-
-async function listSupplierDashboardPayments(env, supplierId) {
-  if (!(await tableExists(env, "supplier_payments"))) return [];
-  if (!(await tableHasColumn(env, "supplier_payments", "supplier_request_id"))) return [];
-  const hasItemNameCn = await tableHasColumn(env, "supplier_requests", "item_name_cn");
-  const rows = await safeSelect(
-    env,
-    `SELECT supplier_payments.*,
-      supplier_requests.public_number AS request_public_number,
-      ${hasItemNameCn
-        ? "COALESCE(NULLIF(supplier_requests.item_name_cn, ''), supplier_requests.item_name)"
-        : "supplier_requests.item_name"} AS request_item_name,
-      supplier_requests.access_token AS request_access_token
-    FROM supplier_payments
-    INNER JOIN supplier_requests ON supplier_requests.id = supplier_payments.supplier_request_id
-    WHERE supplier_requests.supplier_id = ?
-    ORDER BY COALESCE(supplier_payments.paid_at, supplier_payments.updated_at, supplier_payments.created_at) DESC
-    LIMIT 12`,
-    supplierId
-  );
-  return rows.map(publicDashboardPayment);
 }
 
 export async function listSupplierRequests(env, orderId) {
@@ -1182,19 +1058,25 @@ export async function createSupplierRequest(env, orderId, payload = {}, options 
   const now = new Date().toISOString();
   const token = randomToken();
   const imageUrl = assertUrlLike(payload.image_url);
+  const requestTextRu = text(payload.request_text_ru ?? payload.request_text);
+  if(!text(payload.item_name)&&!requestTextRu)throw Object.assign(new Error("Укажите деталь или описание"),{status:400});
+  const itemNameRu = text(payload.item_name);
+  assertSupplierTextSafe(requestTextRu, payload.manager_comment, itemNameRu, payload.car || order.car,
+    payload.request_text_cn,payload.item_name_cn,payload.manager_comment_cn);
   const supplier = await ensureSupplier(env, supplierName);
-  const requestTextRu = text(payload.request_text_ru ?? payload.request_text) || text(order.request_text);
   const requestTextCn = text(payload.request_text_cn)
     || await translateSupplierText(env, requestTextRu, supplierTranslationDirections().managerToSupplier);
   const managerCommentRu = text(payload.manager_comment);
   const managerCommentCn = managerCommentRu
-    ? await translateSupplierText(env, managerCommentRu, supplierTranslationDirections().managerToSupplier)
+    ? text(payload.manager_comment_cn) || await translateSupplierText(env, managerCommentRu, supplierTranslationDirections().managerToSupplier)
     : "";
   const carYear = normalizeCarYear(payload.car_year) || normalizeCarYear(order.car_year);
-  const itemNameRu = text(payload.item_name) || text(order.item_name) || text(order.service_name);
+
   const itemNameCn = text(payload.item_name_cn)
     || await translateSupplierText(env, itemNameRu, supplierTranslationDirections().managerToSupplier);
-  assertSupplierTextSafe(requestTextRu, managerCommentRu);
+  for(const [original,cn] of [[requestTextRu,requestTextCn],[itemNameRu,itemNameCn],[managerCommentRu,managerCommentCn]]){
+    if(supplierTranslationLooksMissing(original,cn)) throw Object.assign(new Error("Проверьте китайский перевод и номера деталей"),{status:422});
+  }
   const supplierRequest = {
     id: crypto.randomUUID(),
     public_number: await nextPublicNumber(env, "supplier_request", "SR"),
@@ -1218,7 +1100,7 @@ export async function createSupplierRequest(env, orderId, payload = {}, options 
     manager_comment_cn: managerCommentCn,
     created_at: now,
     updated_at: now,
-    sent_at: now,
+    sent_at: "",
     closed_at: "",
   };
 
@@ -1330,51 +1212,6 @@ export async function loadSupplierRequestByToken(env, token, options = {}) {
   }
 
   return loadSupplierBundle(env, supplierRequest);
-}
-
-export async function listSupplierDashboardByToken(env, token) {
-  await assertSupplierTables(env);
-  if (!(await tableExists(env, "suppliers"))) return null;
-  const dashboardToken = text(token);
-  if (!dashboardToken) return null;
-
-  const supplier = await env.DB.prepare("SELECT * FROM suppliers WHERE dashboard_access_token = ?")
-    .bind(dashboardToken)
-    .first();
-  if (!supplier) return null;
-
-  const rows = await safeSelect(
-    env,
-    `SELECT * FROM supplier_requests
-    WHERE supplier_id = ?
-      AND status NOT IN ('closed', 'canceled')
-    ORDER BY updated_at DESC, created_at DESC
-    LIMIT 80`,
-    supplier.id
-  );
-  const requests = [];
-  for (const row of rows) {
-    const bundle = await loadSupplierBundle(env, row);
-    if (!bundle) continue;
-    requests.push(publicDashboardRequest(row, bundle.payment, bundle));
-  }
-  const [paymentSummary, payments] = await Promise.all([
-    supplierDashboardPaymentSummary(env, supplier.id),
-    listSupplierDashboardPayments(env, supplier.id),
-  ]);
-
-  return {
-    supplier: {
-      name: supplier.display_name,
-    },
-    summary: {
-      ...supplierDashboardWorkSummary(requests),
-      ...paymentSummary,
-      active_count: requests.length,
-    },
-    requests,
-    payments,
-  };
 }
 
 function telegramCaption(value) {
@@ -1511,11 +1348,11 @@ async function notifyManagerSupplierQuote(env, supplierRequest, quote, requestUr
     supplierRequest.vin ? `VIN: ${supplierRequest.vin}` : "",
     notice.status,
     trackingNumber ? `Трек: ${trackingNumber}` : "",
-    quote && Number(quote.price_cny || 0) > 0 ? `Цена: ${quote.price_cny || 0} CNY` : "",
+    quote && Number(quote.price_cny || 0) > 0 ? `Итого с доставкой: ${quote.price_cny || 0} CNY` : "",
     quote?.purchase_days ? `Срок поставки: ${quote.purchase_days} дн.` : "",
-    deliveryCost !== null ? `Доставка: ${deliveryCost} CNY` : "",
+    deliveryCost !== null ? `${quote?"В том числе доставка":"Доставка"}: ${deliveryCost} CNY` : "",
     "",
-    messageRu ? `Сообщение: ${messageRu}` : "",
+    messageRu ? `${/[一-鿿]/.test(messageRu)?"Перевод недоступен":"Сообщение"}: ${messageRu}` : "",
     attachmentName ? `Файл: ${attachmentName}` : "",
     "",
     notice.action,
@@ -1555,6 +1392,7 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
     error.status = 400;
     throw error;
   }
+  if(bundle.payment&&bundle.payment.status!=="canceled")throw Object.assign(new Error("Supplier request already has an accepted quote"),{status:409});
   const existingSelected = await env.DB.prepare(
     "SELECT id FROM supplier_quotes WHERE supplier_request_id = ? AND status = 'selected' LIMIT 1"
   )
@@ -1574,8 +1412,19 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
     throw error;
   }
 
-  const availability = normalizeAvailability(payload.availability);
-  const price = number(payload.price_cny);
+  if(!QUOTE_TYPES.has(payload.quote_type)||!["in_stock","order_needed"].includes(payload.availability)){
+    throw Object.assign(new Error("请选择配件类型和库存状态"),{status:422});
+  }
+  const availability = payload.availability;
+  const validMoney=v=>/^\d{1,7}(?:\.\d{1,2})?$/.test(text(v));
+  if(!validMoney(payload.unit_cny)||!validMoney(payload.delivery_cost_cny)){
+    throw Object.assign(new Error("请填写单价和运费，请刷新页面后重试"),{status:422});
+  }
+  const unit = Math.round(Number(payload.unit_cny)*100);
+  const freight = Math.round(Number(payload.delivery_cost_cny)*100);
+  const price = (unit*supplierRequest.quantity+freight)/100;
+  assertSupplierTextSafe(payload.comment_cn);
+  if(!unit) throw Object.assign(new Error("price_cny is required"),{status:400});
   if (availability !== "no_stock" && price <= 0) {
     const error = new Error("price_cny is required");
     error.status = 400;
@@ -1598,7 +1447,7 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
     price_cny: availability === "no_stock" ? 0 : price,
     purchase_days: Math.max(integer(payload.purchase_days), 0),
     china_delivery_days: Math.max(integer(payload.china_delivery_days), 0),
-    quantity: normalizeQuantity(payload.quantity, supplierRequest.quantity || 1),
+    quantity: supplierRequest.quantity,
     part_number: text(payload.part_number),
     comment_cn: commentCn,
     comment_translated: commentRu,
@@ -1608,7 +1457,7 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
     updated_at: now,
   };
 
-  await env.DB.prepare(
+  await env.DB.batch([env.DB.prepare(
     `INSERT INTO supplier_quotes (
       id, supplier_request_id, order_id, supplier_id, quote_type, availability,
       price_cny, purchase_days, china_delivery_days, quantity, part_number,
@@ -1632,8 +1481,7 @@ export async function createSupplierQuoteByToken(env, token, payload = {}, optio
       quote.status,
       quote.created_at,
       quote.updated_at
-    )
-    .run();
+    ),env.DB.prepare("INSERT INTO supplier_quote_amounts VALUES(?,?,?)").bind(quote.id,unit/100,freight/100)]);
 
   if (await tableHasColumn(env, "supplier_quotes", "comment_ru")) {
     await env.DB.prepare("UPDATE supplier_quotes SET comment_ru = ? WHERE id = ?")
@@ -1698,13 +1546,14 @@ export async function createSupplierMessageByToken(env, token, payload = {}, opt
     error.status = 400;
     throw error;
   }
-  if (!POST_QUOTE_MESSAGE_STATUSES.has(supplierRequest.status) || !(bundle.quotes || []).length) {
-    const error = new Error("Supplier message is available only after quote");
+  if (!MESSAGE_STATUSES.has(supplierRequest.status)) {
+    const error = new Error("Supplier request is closed");
     error.status = 400;
     throw error;
   }
 
   const comment = text(payload.comment_cn || payload.comment_translated).slice(0, 2000);
+  assertSupplierTextSafe(comment);
   const commentRu = comment
     ? await translateSupplierText(env, comment, supplierTranslationDirections().supplierToManager)
     : "";
@@ -1716,10 +1565,10 @@ export async function createSupplierMessageByToken(env, token, payload = {}, opt
     error.status = 400;
     throw error;
   }
-  if (comment) assertSupplierTextSafe(comment);
+
 
   if (comment || hasAttachment) {
-    const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ?")
+    const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 minute')")
       .bind(supplierRequest.id)
       .first();
     if (number(eventCount?.count) >= MAX_PUBLIC_EVENTS_PER_REQUEST) {
@@ -1866,7 +1715,7 @@ export async function updateSupplierRequestByToken(env, token, payload = {}, opt
       throw error;
     }
   }
-  const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ?")
+  const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 minute')")
     .bind(supplierRequest.id)
     .first();
   if (number(eventCount?.count) >= MAX_PUBLIC_EVENTS_PER_REQUEST) {
@@ -1934,6 +1783,7 @@ export async function replySupplierRequestClarification(env, supplierRequestId, 
 
   const managerCommentRu = text(payload.manager_comment || payload.comment || payload.comment_ru).slice(0, 2000);
   const pretranslatedCommentCn = text(payload.comment_cn).slice(0, 2000);
+  assertSupplierTextSafe(managerCommentRu,pretranslatedCommentCn);
   const commentRu = managerCommentRu || (pretranslatedCommentCn
     ? await translateSupplierText(env, pretranslatedCommentCn, supplierTranslationDirections().supplierToManager)
     : "");
@@ -1948,8 +1798,9 @@ export async function replySupplierRequestClarification(env, supplierRequestId, 
   const commentCn = pretranslatedCommentCn || (managerCommentRu
       ? await translateSupplierText(env, commentRu, supplierTranslationDirections().managerToSupplier)
       : "");
+  if(supplierTranslationLooksMissing(commentRu,commentCn))throw Object.assign(new Error("Перевод не готов. Повторите отправку или укажите китайский текст."),{status:503});
 
-  const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ?")
+  const eventCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM supplier_tracking_events WHERE supplier_request_id = ? AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 minute')")
     .bind(supplierRequest.id)
     .first();
   if (number(eventCount?.count) >= MAX_PUBLIC_EVENTS_PER_REQUEST) {
@@ -2006,6 +1857,7 @@ export async function handleSupplierTelegramUpdate(env, message = {}) {
       : { handled: false };
   }
 
+  if(await replyRoom(env,chatId,replyMessageId,parentReplyMessageId,messageId,incoming))return {handled:true,message:"Отправлено в общий чат поставщика."};
   const linked = await supplierTelegramMessageByReply(env, chatId, [replyMessageId, parentReplyMessageId]);
   if (!linked) {
     return inChinaChat
@@ -2041,6 +1893,8 @@ export async function handleSupplierTelegramUpdate(env, message = {}) {
 export async function deleteSupplierRequest(env, supplierRequestId) {
   await assertSupplierTables(env);
   const id = text(supplierRequestId);
+  const paidRow=await env.DB.prepare("SELECT 1 FROM supplier_payments WHERE supplier_request_id=? AND (status IN ('paid','partial') OR paid_amount>0) LIMIT 1").bind(id).first();
+  if(paidRow)throw Object.assign(new Error("Нельзя удалить запрос с оплатой"),{status:409});
   const supplierRequest = await env.DB.prepare("SELECT * FROM supplier_requests WHERE id = ?")
     .bind(id)
     .first();
@@ -2118,7 +1972,7 @@ export async function selectSupplierQuote(env, quoteId, options = {}) {
     error.status = 400;
     throw error;
   }
-  if (quote.availability === "no_stock" || number(quote.price_cny) <= 0) {
+  if (supplierRequest.status==="no_stock" || quote.availability === "no_stock" || number(quote.price_cny) <= 0) {
     const error = new Error("Cannot select quote without stock or price");
     error.status = 400;
     throw error;
@@ -2136,6 +1990,8 @@ export async function selectSupplierQuote(env, quoteId, options = {}) {
   }
 
   const now = new Date().toISOString();
+  await ensureHub(env);
+  const terms=await env.DB.prepare("SELECT freight_cny FROM supplier_quote_amounts WHERE quote_id=?").bind(quote.id).first();
   await env.DB.prepare(
     `UPDATE supplier_quotes
     SET status = CASE WHEN id = ? THEN 'selected' ELSE 'rejected' END,
@@ -2145,8 +2001,8 @@ export async function selectSupplierQuote(env, quoteId, options = {}) {
     .bind(quote.id, now, quote.supplier_request_id)
     .run();
 
-  await env.DB.prepare("UPDATE supplier_requests SET status = ?, updated_at = ? WHERE id = ?")
-    .bind("accepted", now, supplierRequest.id)
+  await env.DB.prepare("UPDATE supplier_requests SET status = ?, updated_at = ?, delivery_cost_cny=COALESCE(?,delivery_cost_cny) WHERE id = ?")
+    .bind("accepted", now, terms?.freight_cny??null,supplierRequest.id)
     .run();
 
   if (await tableHasColumn(env, "supplier_requests", "selected_quote_id")) {
@@ -2236,11 +2092,40 @@ export async function listChinaPreorders(env, options = {}) {
     limit
   );
 
-  const bundles = [];
-  for (const row of rows) {
-    const bundle = await loadSupplierBundle(env, row);
-    const order = await loadOrder(env, row.order_id).catch(() => null);
-    if (bundle) bundles.push({ ...bundle, order });
+  await ensureHub(env);
+  const bundles=[];
+  // Stay below D1's bound-parameter limit. Never hydrate every order separately.
+  for(let start=0;start<rows.length;start+=60){
+    const chunk=rows.slice(start,start+60);
+    const ids=chunk.map(row=>row.id);
+    const marks=ids.map(()=>"?").join(",");
+    const query=async sql=>(await env.DB.prepare(sql).bind(...ids).all()).results;
+    const [quotes,images,events,payments,receipts,related]=await Promise.all([
+      query(`SELECT q.*,a.unit_cny,a.freight_cny FROM supplier_quotes q LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id WHERE q.supplier_request_id IN (${marks}) ORDER BY q.created_at DESC,q.rowid DESC`),
+      query(`SELECT * FROM supplier_request_images WHERE supplier_request_id IN (${marks}) ORDER BY created_at`),
+      query(`SELECT * FROM supplier_tracking_events WHERE supplier_request_id IN (${marks}) ORDER BY created_at DESC`),
+      query(`SELECT * FROM supplier_payments WHERE supplier_request_id IN (${marks}) ORDER BY created_at DESC`),
+      query(`SELECT c.*,b.supplier_amount,b.commission_amount FROM supplier_payment_receipts c
+        LEFT JOIN supplier_payment_receipt_breakdowns b ON b.receipt_id=c.id JOIN supplier_payments p ON c.supplier_payment_id=p.id
+        WHERE p.supplier_request_id IN (${marks}) ORDER BY c.created_at DESC`),
+      query(`SELECT r.id AS rid,o.id,o.order_number,o.car,o.vin,o.item_name,o.customer_name,o.customer_phone,
+          f.received_at,f.resolution,f.resolved_by,f.resolved_at,
+          (SELECT seen FROM supplier_reads WHERE thread=r.id AND reader='supplier') AS supplier_seen,
+          (SELECT seen FROM supplier_reads WHERE thread=r.id AND reader='manager') AS manager_seen
+        FROM supplier_requests r LEFT JOIN orders o ON o.id=r.order_id
+        LEFT JOIN supplier_followup f ON f.request_id=r.id WHERE r.id IN (${marks})`)
+    ]);
+    for(const row of chunk){
+      const match=v=>v.supplier_request_id===row.id;
+      const pics=images.filter(match);
+      const payment=payments.find(v=>match(v)&&v.id===row.payment_id)||payments.find(match);
+      const {received_at,resolution,resolved_by,resolved_at,supplier_seen,manager_seen,...order}=related.find(v=>v.rid===row.id)||{};
+      bundles.push({order,request:{...row,received_at,resolution,resolved_by,resolved_at,supplier_seen,manager_seen},
+        request_images:pics.filter(v=>!v.quote_id&&!isSupplierAttachmentImage(v)),
+        quotes:attachImages(quotes.filter(match),pics),tracking_events:attachEventAttachments(events.filter(match),pics),
+        payment:payment?await hydrateSupplierPayment(env,payment,receipts.filter(v=>v.supplier_payment_id===payment.id)):null,
+        supplier_link:supplierInterfacePath("/supplier/request/"+row.access_token)});
+    }
   }
   return bundles;
 }
@@ -2304,10 +2189,14 @@ export async function sendSupplierRequestToPayment(env, supplierRequestId, paylo
     error.status = 400;
     throw error;
   }
+  if(supplierRequest.status==="no_stock"||!["new","selected"].includes(selected.status)||selected.availability==="no_stock"||
+    (quoteId&&selected.id!==quoteId)|| (supplierRequest.selected_quote_id&&supplierRequest.selected_quote_id!==selected.id)){
+    throw Object.assign(new Error("Проверьте актуальность предложения"),{status:409});
+  }
   const payment = await createSupplierPaymentRequest(env, supplierRequest.order_id, {
     supplier_name: supplierRequest.supplier_name,
-    requested_amount: number(payload.requested_amount || selected.price_cny),
-    requested_currency: text(payload.requested_currency || "CNY"),
+    requested_amount: number(selected.price_cny),
+    requested_currency: "CNY",
     supplier_request_id: supplierRequest.id,
     supplier_quote_id: selected.id,
     notes: text(payload.notes) || [
@@ -2330,4 +2219,20 @@ export async function sendSupplierRequestToPayment(env, supplierRequestId, paylo
     payment,
     request: await loadSupplierBundle(env, updated || supplierRequest),
   };
+}
+
+export async function supplierReceipt(env,token,payload) {
+  const row=await env.DB.prepare("SELECT id,supplier_id,status FROM supplier_requests WHERE access_token=?").bind(token).first();
+  if(!row)throw Object.assign(new Error("Supplier request not found"),{status:404});
+  await ensureHub(env);
+  if(payload.action==="read"){
+    await markRead(env,row.supplier_id,row.id,"supplier",payload.seen);
+    return {ok:true};
+  }
+  const now=new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO supplier_followup(request_id,received_at) VALUES(?,?) ON CONFLICT(request_id) DO UPDATE SET received_at=COALESCE(received_at,excluded.received_at)").bind(row.id,now),
+    env.DB.prepare("UPDATE supplier_requests SET status='viewed',updated_at=? WHERE id=? AND status='sent'").bind(now,row.id)
+  ]);
+  return {ok:true};
 }
