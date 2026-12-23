@@ -109,7 +109,7 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function dictionaryRuToZh(input) {
+export function dictionaryRuToZh(input) {
   const source = text(input);
   const lower = source.toLowerCase().trim();
   if (!CYRILLIC_RE.test(source)) return "";
@@ -193,8 +193,12 @@ export function supplierTranslationLooksMissing(source, translated, { to = "zh-C
   const targetLang = normalizeLanguageCode(to);
   if (!sourceText) return false;
   if (!translatedText) return true;
-  if (targetLang === "zh-CN") return CYRILLIC_RE.test(translatedText) && !CJK_RE.test(translatedText);
-  if (targetLang === "ru" || targetLang === "uk") return CJK_RE.test(translatedText) && !CYRILLIC_RE.test(translatedText);
+  const codes = value => (value.match(/[A-Za-z0-9-]*\d[A-Za-z0-9-]*/g)||[]).map(v=>v.toUpperCase()).sort().join(" ");
+  if (codes(sourceText) !== codes(translatedText)) return true;
+  if (/лев(?:ая|ый|ое|ую|ого)/iu.test(sourceText) && !/左/.test(translatedText) && targetLang==="zh-CN") return true;
+  if (/прав(?:ая|ый|ое|ую|ого)/iu.test(sourceText) && !/右/.test(translatedText) && targetLang==="zh-CN") return true;
+  if (targetLang === "zh-CN") return CYRILLIC_RE.test(translatedText);
+  if (targetLang === "ru" || targetLang === "uk") return CJK_RE.test(translatedText);
   return translatedText === sourceText;
 }
 
@@ -205,6 +209,7 @@ export async function translateSupplierText(env, source, { from = "ru", to = "zh
   const targetLang = normalizeLanguageCode(to);
   if (isLikelyAlreadyTargetLanguage(input, sourceLang, targetLang)) return input;
   const dictionaryFallback = dictionaryTranslation(input, sourceLang, targetLang);
+  if (dictionaryFallback && !supplierTranslationLooksMissing(input,dictionaryFallback,{to:targetLang})) return dictionaryFallback;
   let aiCandidate = "";
 
   if (env?.AI?.run) {
@@ -245,7 +250,8 @@ export async function translateSupplierText(env, source, { from = "ru", to = "zh
 
   const httpCandidate = await translateViaHttpFallback(env, input, sourceLang, targetLang);
   if (httpCandidate && !supplierTranslationLooksMissing(input, httpCandidate, { to: targetLang })) return httpCandidate;
-  return dictionaryFallback || httpCandidate || aiCandidate || input;
+  if (dictionaryFallback && !supplierTranslationLooksMissing(input,dictionaryFallback,{to:targetLang})) return dictionaryFallback;
+  return input;
 }
 
 export function supplierTranslationDirections() {

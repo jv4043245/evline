@@ -450,9 +450,9 @@ export async function listSupplierPaymentReceipts(env, paymentId) {
   return rows.results || [];
 }
 
-export async function hydrateSupplierPayment(env, payment) {
+export async function hydrateSupplierPayment(env, payment, loadedReceipts=null) {
   if (!payment) return null;
-  const receipts = await listSupplierPaymentReceipts(env, payment.id);
+  const receipts = loadedReceipts ?? await listSupplierPaymentReceipts(env, payment.id);
   const summary = summarizeSupplierPaymentReceipts(payment, receipts);
   return {
     ...payment,

@@ -7,14 +7,14 @@ function supplierPageHtml(token) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>EVLine · Supplier request</title>
-    <link rel="stylesheet" href="/supplier/supplier.css?v=20260628-supplier-i18n">
-    <script src="/supplier/supplier.js?v=20260628-supplier-i18n" defer></script>
+    <link rel="stylesheet" href="/supplier/supplier.css?v=20261223-hub">
+    <script src="/supplier/supplier.js?v=20261223-hub" defer></script>
   </head>
   <body class="supplier-shell" data-supplier-page="request" data-token="${safeToken}">
     <main class="supplier-app" data-app>
       <section class="supplier-loading">
         <span>EVLine · Supplier request</span>
-        <strong>Loading...</strong>
+        <strong>加载中…</strong>
       </section>
     </main>
   </body>
