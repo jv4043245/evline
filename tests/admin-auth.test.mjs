@@ -108,6 +108,20 @@ test("owner recovery handles malformed legacy owner config and still fails close
   assert.equal(adminUser(requestFor(again.ADMIN_OWNER_TOKEN), again).id, "owner");
 });
 
+test("Igor override replaces only the existing credential and preserves identity and owner recovery", async () => {
+  const rotated = { ...env, ADMIN_OWNER_TOKEN: "test-owner-override", ADMIN_IGOR_TOKEN: "test-igor-new" };
+  assert.equal(adminUser(requestFor(accounts[1].token), rotated), null);
+  assert.equal(adminUser(requestFor(rotated.ADMIN_OWNER_TOKEN), rotated).id, "owner");
+  assert.equal(adminUser(requestFor(accounts[0].token), rotated).id, "andrii");
+  assert.equal(adminUser(requestFor(rotated.ADMIN_IGOR_TOKEN), { ...rotated, ADMIN_USERS_JSON: "[]" }), null);
+  assert.equal(adminUser(requestFor(accounts[0].token), { ...rotated, ADMIN_IGOR_TOKEN: accounts[0].token }), null);
+  const request = requestFor(rotated.ADMIN_IGOR_TOKEN);
+  const res = await onRequestGet({ request, env: rotated });
+  assert.deepEqual((await res.json()).user, { id: "igor", name: "Ігор", role: "admin" });
+  assert.equal(adminUser(request, { ...rotated, ADMIN_IGOR_TOKEN: "test-next" }), null);
+  assert.equal(adminIdentities(rotated).length, 3);
+});
+
 test("real audit storage records each sign-in under its token owner without storing credentials", async () => {
   const sqlite = new DatabaseSync(":memory:");
   const testEnv = {

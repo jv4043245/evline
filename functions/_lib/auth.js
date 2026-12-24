@@ -9,6 +9,8 @@ function configuredUsers(env) {
     users.push({ id: "andrii", name: "Андрій", token: env.ADMIN_TOKEN.trim() });
   }
   if (ownerToken) users.push({ id: "owner", name: "Власник", token: ownerToken });
+  // Rotate only the existing Igor identity. Never create a new admin from this setting.
+  const igorToken = typeof env.ADMIN_IGOR_TOKEN === "string" ? env.ADMIN_IGOR_TOKEN.trim() : "";
   try {
     const additional = JSON.parse(env.ADMIN_USERS_JSON || "[]");
     if (Array.isArray(additional)) {
@@ -16,7 +18,9 @@ function configuredUsers(env) {
         if (typeof user?.id !== "string" || typeof user?.name !== "string" || typeof user?.token !== "string") continue;
         if (!user.id.trim() || !user.name.trim() || !user.token.trim() || user.id.trim() === "andrii") continue;
         if (ownerToken && user.id.trim() === "owner") continue;
-        users.push({ id: user.id.trim(), name: user.name.trim(), token: user.token.trim() });
+        const id = user.id.trim();
+        const token = id === "igor" && igorToken ? igorToken : user.token.trim();
+        users.push({ id, name: user.name.trim(), token });
       }
     }
   } catch {
