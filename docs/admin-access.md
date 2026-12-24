@@ -8,6 +8,7 @@ All users currently have the same `admin` permissions on `/api/admin/*`.
   non-empty, it replaces all legacy `owner` entries in `ADMIN_USERS_JSON`; their
   tokens no longer authenticate. Andrii and other additional users are unchanged.
 - The initial additional users are `igor` (Ігор) and `owner` (Власник).
+- For Igor, rotate the production Pages secret `ADMIN_IGOR_TOKEN` and redeploy. It replaces only the token of the existing `igor` record. Never remove this override or revert to a build ignoring it while the legacy credential remains in the encrypted list.
 - Use unique tokens generated with at least 32 cryptographically random bytes. Never commit production tokens or put them in Pages assets, URLs, `wrangler.toml`, logs, or screenshots.
 - Configure the secret in the production EVLine Pages project and redeploy to apply it. Preview environments only receive tokens when explicitly configured separately.
 
