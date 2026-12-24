@@ -1,0 +1,276 @@
+const main=document.querySelector('main'), logout=document.querySelector('#logout');
+const authKey='evline_admin_token', hub='/api/admin/supplier-hub', endpoint='/api/admin/partners';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const date=v=>v?esc(String(v).slice(0,10).split('-').reverse().join('.')):'';
+const stamp=v=>v&&!isNaN(Date.parse(v))?new Date(v).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const amount=(v,c)=>Number(v).toLocaleString('ru-RU')+' '+esc(c||'CNY');
+const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+const chatIcon=icon('M3 4h18v13H9l-6 4z M7 9h10M7 13h6');
+const drafts=new Map(), filters=new Map(), positions=new Map();
+let epoch=0, data, route, pending=false, serial=0;
+const hash=(id='',thread='')=>'#'+new URLSearchParams(Object.fromEntries(Object.entries({id,thread}).filter(([,v])=>v)));
+const back=(id,title)=>'<a class="back" href="'+esc(hash(id))+'">'+esc(title)+'</a>';
+const empty=s=>'<p class="empty">'+esc(s)+'</p>';
+const dot=n=>n?'<span class="badge">'+n+' нов.</span>':'';
+const loginKey=()=>localStorage.getItem(authKey);
+function signIn(){
+  epoch++;serial++;data=null;drafts.clear();positions.clear();filters.clear();logout.hidden=true;
+  main.innerHTML='<form class="panel" id="auth"><h1>Поставщики</h1><p>Вход для менеджеров EVLine</p><label>Ключ доступа к CRM<input type="password" name="key" autocomplete="current-password" required></label><button class="primary">Войти</button><p role="alert" class="error"></p></form>';
+}
+async function api(path,body,method='POST',key=loginKey()){
+  const res=await fetch(path,{method:body?method:'GET',cache:'no-store',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(res.status===401){
+    if(key===loginKey()&&!logout.hidden)signIn();
+    throw Error('Проверьте ключ доступа к CRM');
+  }
+  const d=await res.json();
+  if(!res.ok)throw Error(/[а-яё]/i.test(d.error)?d.error:'Не удалось выполнить запрос. Повторите позже.');
+  return d;
+}
+function home(d){
+  const pending=d.suppliers.reduce((n,s)=>n+s.waiting,0);
+  return '<h1>Поставщики</h1><p class="muted">Заявок без ответа · '+pending+'</p>'+
+    (d.suppliers.map(s=>`<a class="card" href="${esc(hash(s.id))}">
+      <span class="avatar">${esc(s.display_name.slice(0,2).toUpperCase())}</span>
+      <div class="grow"><strong>${esc(s.display_name)}</strong>${dot(s.unread+s.general)?'<div>'+dot(s.unread+s.general)+'</div>':''}
+      <small>В работе ${s.active} · Выполнено ${s.done}</small>
+      ${s.payments?'<small>Оплат в истории · '+s.payments+'</small>':''}</div></a>`).join('')||empty('Поставщиков пока нет'));
+}
+const statusNames={sent:'Ждём ответ',viewed:'Просмотрено',needs_info:'Нужно уточнение',quoted:'Есть цена',
+  accepted:'Согласовано',purchased:'Выкуплено',china_tracking:'В пути по Китаю',china_warehouse:'На складе в Китае',
+  problem:'Проблема',closed:'Закрыто',canceled:'Отменено',no_stock:'Нет поставки'};
+function status(r){
+  let label=statusNames[r.status]||'В работе', style='';
+  if(r.status==='no_stock')label=r.resolution?'Отказ урегулирован':r.paid_amount>0?'Нужен возврат или замена':'Нет поставки';
+  if(['accepted','purchased','sent','quoted','viewed'].includes(r.status)){
+    if(r.payment_status==='paid')label='Оплачено · ждём трек';
+    else if(r.payment_status==='partial')label='Частично оплачено';
+    else if(['requested','needs_review'].includes(r.payment_status))label='Ждём оплату';
+    else if(r.status==='sent'&&r.received_at)label='Получено · ждём ответ';
+    if(['sent','viewed'].includes(r.status))style='wait';
+  }
+  if(['needs_info','problem','no_stock'].includes(r.status)&&!r.resolution)style='issue';
+  return '<span class="pill '+style+'">'+label+'</span>';
+}
+function directory(d){
+  const {id,thread}=route, paid=thread==='payments', f=route.filter;
+  const tabs=[['open','В работе'],['done','Выполнено'],['all','Все']];
+  return back(paid?id:'',paid?d.name:'Поставщики')+'<h1>'+esc(paid?'Оплаты · '+d.name:d.name)+'</h1>'+
+    (paid?'':`<a class="card" href="${esc(hash(id,'general'))}"><span class="avatar">${chatIcon}</span>
+    <div class="grow"><strong>Общий чат</strong><span class="snip">${esc(d.last?.ru|| (d.last?'Вложение':'Написать поставщику'))}</span></div>${dot(d.last?.unread)}</a>
+    <div class="row"><b>Заявки</b><a href="${esc(hash(id,'payments'))}">История оплат ›</a></div>
+    <nav class="tabs">${tabs.map(([key,label])=>{
+      const rows=d.items.filter(r=>key==='all'||r.bucket===key);
+      return '<button data-tab="'+key+'" aria-pressed="'+(f.tab===key)+'">'+label+' '+rows.length+(rows.some(r=>r.unread)?' •':'')+'</button>';
+    }).join('')}</nav>`)+
+    '<input type="search" placeholder="Деталь, заказ, авто или VIN" aria-label="Поиск" value="'+esc(f.q)+'"><div id="list">'+list(d)+'</div>';
+}
+function list(d){
+  const f=route.filter, paid=route.thread==='payments';
+  const q=f.q.trim().toLowerCase();
+  const rows=d.items.filter(r=>(paid||q||f.tab==='all'||r.bucket===f.tab)&&
+    [r.public_number,r.order_number,r.payment_number,r.item_name,r.car,r.car_year,r.vin,r.part_number].join(' ').toLowerCase().includes(q));
+  if(!rows.length)return empty(q?'Ничего не найдено':paid?'Оплат пока нет':f.tab==='done'?'Завершённых заявок нет':'Здесь пока нет заявок');
+  if(paid)return rows.map(r=>{
+    const tag=r.id?'a':'article';
+    return `<${tag} class="panel" style="display:block;color:inherit" ${r.id?'href="'+esc(hash(route.id,r.id))+'"':''}>
+      <div class="row"><small>${r.paid_at?date(r.paid_at):'Запись от '+date(r.created_at)}</small><b>${amount(r.paid_amount,r.paid_currency)}</b></div>
+      <p>${esc(r.item_name||r.car||'Запчасти')}</p><small>${esc([r.order_number,r.payment_number,r.part_number].filter(Boolean).join(' · '))}${r.unit_cny!=null?' · '+amount(r.unit_cny)+'/шт.':''}</small></${tag}>`;
+  }).join('');
+  const orders=new Map();
+  for(const r of rows){
+    const k=r.order_id||r.order_number||r.public_number;
+    if(!orders.has(k))orders.set(k,[]);
+    orders.get(k).push(r);
+  }
+  return (q?'<small>По всем статусам · '+rows.length+'</small>':'')+[...orders].map(([num,items])=>{
+    const first=items[0];
+    return `<section class="order"><div><div class="row"><b>${esc([first.car,first.car_year].filter(Boolean).join(' ')||'Запчасти')}</b><small>${esc(first.order_number||'')}</small></div>
+      ${first.vin?'<small>'+esc(first.vin)+'</small>':''}</div>`+
+      items.map(r=>`<a class="part" href="${esc(hash(route.id,r.id))}">
+        <div class="row"><small>${esc(r.public_number)} · ${date(r.updated_at)}</small>${dot(r.unread)}</div>
+        <b>${esc(r.item_name||'Деталь')}${r.quantity>1?' × '+Number(r.quantity):''}</b>
+        ${r.snippet?'<span class="snip">'+esc(r.snippet)+'</span>':''}
+        <div class="row">${status(r)}${r.price?'<b>'+amount(r.price)+'</b>':''}<span class="next">›</span></div>
+      </a>`).join('')+'</section>';
+  }).join('');
+}
+function attachment(a){
+  const url=a.url||a.image_url;
+  if(!/^(https:\/\/|\/api\/supplier\/)/i.test(url))return '';
+  return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+
+    (a.mime==='application/pdf'?'PDF · '+esc(a.name):'<img loading="lazy" src="'+esc(url)+'" alt="Фото детали">')+'</a>';
+}
+const inbound=['quoted','needs_info','no_stock','china_tracking','china_warehouse','problem'];
+function events(d){
+  if(d.messages)return d.messages.map(m=>({mine:m.sender==='manager',ru:m.ru,cn:m.cn,at:m.created_at,files:m.attachment?[m.attachment]:[]}));
+  const r=d.request, items=[];
+  if(r.request_text)items.push({mine:true,ru:r.request_text,at:r.created_at});
+  if(r.manager_comment&&!d.events.some(e=>e.status==='sent'&&e.comment_translated===r.manager_comment))
+    items.push({mine:true,ru:r.manager_comment,at:r.created_at});
+  for(const e of d.events.slice().reverse()){
+    const info=[['needs_info','no_stock','china_tracking','china_warehouse','problem'].includes(e.status)?statusNames[e.status]:'',e.tracking_number].filter(Boolean).join(' · ');
+    if(e.comment_cn||e.comment_translated||info||e.attachments?.length)
+      items.push({mine:e.status==='sent',ru:e.comment_translated,cn:e.comment_cn,at:e.created_at,files:e.attachments,info});
+  }
+  for(const q of d.quotes){
+    const type={original:'Оригинал',oem:'OEM',aftermarket:'Аналог',used:'Б/у'}[q.quote_type];
+    const price=q.unit_cny!=null?q.unit_cny+' × '+q.quantity+' + доставка '+q.freight_cny+' = '+amount(q.price_cny):amount(q.price_cny);
+    const info=[type,q.availability==='in_stock'?'В наличии':'Под заказ',q.part_number,q.purchase_days?q.purchase_days+' дн.':'',price].filter(Boolean).join(' · ');
+    const comment=q.comment_ru||q.comment_translated;
+    const duplicate=d.events.some(e=>e.status==='quoted'&&e.comment_cn===q.comment_cn&&Math.abs(Date.parse(e.created_at)-Date.parse(q.created_at))<5000);
+    items.push({at:q.created_at,info,ru:duplicate?'':comment,cn:duplicate?'':q.comment_cn,files:q.images});
+  }
+  return items.sort((a,b)=>a.at.localeCompare(b.at));
+}
+function log(d){
+  const seen=d.seen||d.request?.supplier_seen;
+  return (d.more?'<button class="link" data-earlier>Предыдущие сообщения ↑</button>':'')+
+    (events(d).map(m=>`<article class="msg ${m.mine?'mine':''}">
+      <small>${m.mine?'EVLine':esc(d.name)} · ${stamp(m.at)}${m.mine&&seen>=m.at?' · Прочитано':''}</small>
+      ${m.info?'<b>'+esc(m.info)+'</b>':''}${m.ru||m.cn?'<p>'+esc(m.ru||m.cn)+'</p>':''}
+      ${m.cn&&m.cn!==m.ru&&m.ru?'<details><summary>中文</summary>'+esc(m.cn)+'</details>':''}
+      ${(m.files||[]).map(attachment).join('')}</article>`).join('')||empty('Сообщений пока нет'));
+}
+function thread(d){
+  const r=d.request, draft=drafts.get(route.key)||'';
+  return back(route.id,d.name)+
+    (r?`<section class="panel"><div class="row"><small>${esc(r.public_number)} · ${esc(r.order_number)}</small>${status(r)}</div>
+    <h2>${esc(r.item_name)} × ${Number(r.quantity)}</h2><small>${esc([r.car,r.car_year,r.vin].filter(Boolean).join(' · '))}</small>
+    ${r.paid_amount>0?'<p>Оплачено '+amount(r.paid_amount,r.paid_currency)+'</p>':''}
+    ${r.resolution?'<p>'+esc(r.resolution.replace(/^refund/,'Возврат').replace(/^replacement/,'Замена'))+'</p>':''}
+    ${d.images.map(attachment).join('')}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1>')+
+    '<div id="log">'+log(d)+'</div>'+
+    (r&&['closed','canceled'].includes(r.status)?empty('Заявка закрыта'):`<form id="chat" class="composer">
+      <small>${esc(d.name)} · ${r?esc(r.public_number):'Общий чат'} · Перевод на китайский</small>
+      <div class="bar"><textarea name="message" rows="1" maxlength="2000" required aria-label="Сообщение" placeholder="Написать по-русски">${esc(draft)}</textarea>
+      <button class="primary" aria-label="Отправить" ${pending?'disabled':''}>${icon('M3 3l18 9-18 9 3-9zM6 12h15')}</button></div><div role="alert" class="error"></div></form>`);
+}
+function mark(d){
+  const r=d.request;
+  const seen=r?d.events.find(e=>inbound.includes(e.status))?.created_at:d.messages.filter(m=>m.sender==='supplier').at(-1)?.created_at;
+  if(!seen||document.hidden||seen<=r?.manager_seen||route.seen===seen)return;
+  const active=route;
+  active.seen=seen;
+  api(hub,{action:'read',id:active.id,thread:r?.id,seen}).catch(()=>{active.seen=null});
+}
+async function refresh(poll=false,before=null){
+  const active=route, run=++serial, {id,thread:tid,key}=active;
+  const conversation=tid&&tid!=='payments';
+  const args=new URLSearchParams({id});
+  if(tid==='payments')args.set('payments','1');
+  else if(tid)args.set('thread',tid);
+  if(before)args.set('before',before);
+  try{
+    const d=await api(endpoint+'?'+args);
+    if(active!==route||run!==serial)return;
+    if(d.messages&&data?.messages){
+      if(before)d.messages.push(...data.messages);
+      else if(poll){
+        const prev=data.messages.filter(m=>m.id<d.messages[0]?.id);
+        if(prev.length){d.messages.unshift(...prev);d.more=data.more}
+      }
+    }
+    if(poll&&data&&JSON.stringify(d)===JSON.stringify(data)&&!document.querySelector('#stale')){
+      if(conversation)mark(d);
+      return;
+    }
+    const oldHeight=document.body.scrollHeight,near=oldHeight-innerHeight-scrollY<120;
+    const partial=(poll||before)&&data;
+    data=d;
+    if(partial&&conversation&&!!main.querySelector('#chat')===!['closed','canceled'].includes(d.request?.status)){
+      document.querySelector('#log').innerHTML=log(d);
+      if(d.request){
+        const template=document.createElement('template');
+        template.innerHTML=thread(d);
+        main.querySelector('.panel').replaceWith(template.content.querySelector('.panel'));
+      }
+    }else if(partial&&id&&document.activeElement?.type==='search'){
+      main.querySelector('#list').innerHTML=list(d);
+    }else main.innerHTML=!id?home(d):conversation?thread(d):directory(d);
+    if(conversation){
+      if(before)scrollBy(0,document.body.scrollHeight-oldHeight);
+      else if(!poll||near)scrollTo(0,document.body.scrollHeight);
+      mark(d);
+    }else if(!poll)scrollTo(0,positions.get(key)||0);
+    document.querySelector('#stale')?.remove();
+  }catch(e){
+    if(run!==serial||active!==route)return;
+    if(!data)main.innerHTML=back(id&&tid?id:'',id&&tid?'К поставщику':'Поставщики');
+    if(!main.querySelector('#stale'))main.insertAdjacentHTML('afterbegin','<button id="stale" class="error">Данные не обновлены · Повторить</button>');
+  }
+}
+function navigate(){
+  if(!loginKey())return signIn();
+  if(route&&data)positions.set(route.key,scrollY);
+  const key=location.hash, params=new URLSearchParams(key.slice(1));
+  const id=params.get('id')||'', tid=id?params.get('thread'):'';
+  if(!filters.has(key))filters.set(key,{tab:'open',q:''});
+  route={id,thread:tid,key,filter:filters.get(key)};
+  logout.hidden=false;data=null;main.innerHTML='<p role="status">Загрузка…</p>';
+  refresh();
+}
+main.addEventListener('input',e=>{
+  if(e.target.name==='message')drafts.set(route.key,e.target.value);
+  if(e.target.type==='search'){
+    route.filter.q=e.target.value;
+    main.querySelector('#list').innerHTML=list(data);
+  }
+});
+main.addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.tab){
+    route.filter.tab=b.dataset.tab;route.filter.q='';
+    main.innerHTML=directory(data);
+  }
+  if(b.id==='stale')refresh(!!data);
+  if(b.hasAttribute('data-earlier'))refresh(false,data.messages[0].id);
+});
+main.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const form=e.target, button=form.querySelector('button'), active=route, session=epoch;
+  const error=form.querySelector('[role=alert]');
+  error.textContent='';
+  if(form.id==='auth'){
+    button.disabled=true;
+    const key=form.elements.key.value.trim();
+    try{
+      await api('/api/admin/session',{},'POST',key);
+      if(epoch!==session)return;
+      localStorage.setItem(authKey,key);navigate();
+    }catch(e){error.textContent=e.message;button.disabled=false}
+    return;
+  }
+  const message=form.elements.message.value.trim();
+  if(!message||pending)return;
+  pending=true;button.disabled=true;form.elements.message.readOnly=true;
+  const {id,thread:tid,key}=active;
+  try{
+    if(tid==='general')await api(hub,{action:'message',id,message});
+    else await api('/api/admin/supplier-requests/'+encodeURIComponent(tid)+'?compact=1',{manager_comment:message},'PATCH');
+    if(session!==epoch)return;
+    if(drafts.get(key)?.trim()===message)drafts.delete(key);
+    if(route===active){
+      form.elements.message.value='';
+      await refresh(true);
+      if(route===active)scrollTo(0,document.body.scrollHeight);
+    }
+  }catch(e){error.textContent=e.message}
+  finally{
+    pending=false;form.elements.message.readOnly=false;
+    const send=main.querySelector('#chat button');
+    if(send)send.disabled=false;
+  }
+});
+logout.onclick=()=>{localStorage.removeItem(authKey);signIn()};
+window.addEventListener('storage',e=>{if(e.key===authKey||!e.key){signIn();if(loginKey())navigate()}});
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('hashchange',navigate);
+window.addEventListener('pageshow',e=>{if(e.persisted)navigate()});
+function poll(){
+  if(!document.hidden&&!pending&&loginKey()&&data&&!main.querySelector('details[open],input[type=search]:focus'))refresh(true);
+}
+setInterval(poll,15000);
+document.addEventListener('visibilitychange',poll);
+navigate();

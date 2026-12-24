@@ -10,7 +10,8 @@ export async function onRequestPatch({ request, params, env }) {
   try {
     const payload = await readPayload(request);
     const supplierRequest = await replySupplierRequestClarification(env, params.id, payload);
-    const preorders = await listChinaPreorders(env, { status: "active" });
+    const compact = new URL(request.url).searchParams.get("compact")==="1";
+    const preorders = compact ? [] : await listChinaPreorders(env, { status: "active" });
     const requestRow = supplierRequest.request || {};
 
     await recordAuditEvent(env, {
@@ -28,6 +29,7 @@ export async function onRequestPatch({ request, params, env }) {
       },
     });
 
+    if(compact)return json({ok:true});
     return json({
       ok: true,
       supplier_request: supplierRequest,

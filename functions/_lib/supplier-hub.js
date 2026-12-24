@@ -129,7 +129,7 @@ const schema=[
 ];
 // Past purchases are read directly from the ledger. Do not fabricate requests,
 // reconstruct unit prices from total payments or expose order text/retail prices.
-const ledgerJoin=`FROM supplier_payments p
+export const ledgerJoin=`FROM supplier_payments p
   JOIN orders o ON o.id=p.order_id
   LEFT JOIN supplier_requests r ON r.id=p.supplier_request_id AND r.order_id=p.order_id
   LEFT JOIN suppliers s ON s.id=r.supplier_id OR (

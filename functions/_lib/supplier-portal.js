@@ -2057,6 +2057,10 @@ export async function listChinaPreorders(env, options = {}) {
   const clauses = [];
   const binds = [];
 
+  if (options.managerThread && options.managerSupplier) {
+    clauses.push("supplier_requests.id = ? AND supplier_requests.supplier_id = ? AND supplier_requests.status != 'draft' AND supplier_requests.public_number NOT LIKE 'SR-QA-%'");
+    binds.push(options.managerThread,options.managerSupplier);
+  }
   if (status === "active") {
     clauses.push("supplier_requests.status NOT IN ('closed', 'canceled')");
   } else if (status === "purchased" && hasPaymentRequestId) {

@@ -1,3 +1,5 @@
+import {onRequestGet as manager} from '../functions/api/admin/partners.js';
+import {onRequestPatch as reply} from '../functions/api/admin/supplier-requests/[id].js';
 import {DatabaseSync} from 'node:sqlite';import fs from 'node:fs';import * as p from '../functions/_lib/supplier-portal.js';
 import assert from 'node:assert/strict';
 import * as h from '../functions/_lib/supplier-hub.js';
@@ -54,6 +56,32 @@ const legacyPage=await dash('history');
 assert.equal(legacyPage.requests[1].item_name_cn,'后备箱内饰板');
 assert.equal((await dash("history",0,'内饰板')).requests.length,1);
 
+const managerGet=async query=>manager({env,request:new Request("https://test.local/api/admin/partners?"+new URLSearchParams(query))});
+const index=(await (await managerGet({})).json()).suppliers;
+const testSupplier=index.find(a=>a.id===s.id);
+assert.equal(testSupplier.payments,2);
+assert.equal(testSupplier.active,2);
+assert.equal(testSupplier.waiting,1);
+assert(testSupplier.unread>0&&testSupplier.general>0);
+const managerRows=async()=> (await (await managerGet({id:s.id})).json()).items;
+assert.equal((await managerRows()).length,2);
+assert.equal((await (await managerGet({id:s.id,payments:1})).json()).items.length,2);
+assert.equal((await managerGet({id:index.find(a=>a.id!==s.id).id,thread:b.request.id})).status,404);
+const bundle=await (await managerGet({id:s.id,thread:b.request.id})).json();
+assert.equal(bundle.request.payment_status,"paid");
+assert(!JSON.stringify(bundle).includes(t));
+const setTestState=db.prepare("UPDATE supplier_requests SET status=? WHERE id=?");
+for(const [status,bucket] of [["china_tracking","open"],["china_warehouse","done"],["closed","done"],["canceled","stopped"],["no_stock","open"]]){
+ setTestState.run(status,b.request.id);
+ assert.equal((await managerRows()).find(r=>r.id===b.request.id).bucket,bucket);
+}
+setTestState.run(bundle.request.status,b.request.id);
+const {onRequest:guard}=await import('../functions/api/admin/_middleware.js');
+const protect=key=>guard({env:{...env,ADMIN_TOKEN:'synthetic-admin'},request:new Request('https://test.local/api/admin/partners',{headers:{authorization:'Bearer '+key}}),next:()=>managerGet({})});
+assert.equal((await protect('')).status,401);
+assert.equal((await protect(d)).status,401);
+assert.equal((await protect('synthetic-admin')).headers.get('cache-control'),'no-store');
+console.log("PASS manager isolation, counts, paid history, statuses, auth");
 if(process.env.PLAYWRIGHT_MODULE){
 const {webkit}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||"playwright");
 const browser=await webkit.launch();
@@ -70,6 +98,8 @@ try{
   try{
    const res=path.startsWith("/api/supplier/dashboard/")?await dashApi(ctx):
      path.startsWith("/api/supplier/request/")?await api[({"GET":"onRequestGet","POST":"onRequestPost","PATCH":"onRequestPatch"})[req.method()]](ctx):
+     path==="/api/admin/partners"?await manager(ctx):
+     path.startsWith("/api/admin/supplier-requests/")&&req.method()==="PATCH"?await reply({...ctx,params:{id:path.split('/').at(-1)}}):
      path.startsWith("/api/admin/supplier-hub")?await admin[req.method()==="GET"?"onRequestGet":"onRequestPost"](ctx):
      path.startsWith("/api/admin/supplier-requests")?Response.json({preorders:await p.listChinaPreorders(env)}):
      path.startsWith("/api/")?Response.json({ok:true}):
@@ -139,6 +169,45 @@ try{
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
  await click('[data-china-preorder-form] button[type=submit]');await pg.waitForSelector('.china-hub [name=item_name_cn]');
  assert.equal(await pg.inputValue('.china-hub [name=item_name_cn]'),'大灯');await click('[data-cancel]');console.log("PASS preview");
+ const samples=[];
+ for(const item of ['крыло','дверь','фара'])samples.push(await p.createSupplierRequest(env,'test',{supplier_name:'Test',item_name:item,item_name_cn:'配件',car:'BYD Yuan UP',car_year:'2025',vin:'SAMPLE12345'}));
+ await pg.setViewportSize({width:360,height:770});
+ await pg.goto("https://test.local/admin/partners/");
+ await pg.waitForSelector('a.card');
+ await show();
+ const chooseTest=()=>pg.locator("a.card").filter({hasText:"Test"}).click();
+ if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-home.png'});
+ await chooseTest();await pg.waitForSelector(".part");await show();
+ assert.equal(await pg.locator('.order').count(),1);
+ assert.equal(await pg.locator('.part').count(),5);
+ await fill('input[type=search]','SAMPLE12345');
+ assert.equal(await pg.locator('.part').count(),3);
+ await fill('input[type=search]','');
+ if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-list.png'});
+ await fill('input[type=search]',last.request.public_number);
+ assert.equal(await pg.locator('.part').count(),1);
+ await click('.part');await pg.waitForSelector('#chat');await show();
+ await fill('textarea','Черновик');
+ await click('.back');await pg.waitForSelector('.part');
+ assert.equal(await pg.inputValue('[type=search]'),last.request.public_number);
+ await click('.card');await pg.waitForSelector('#chat');
+ assert.equal(await pg.inputValue('textarea'),'');
+ await fill('textarea','Здравствуйте');await click('#chat button');
+ await pg.waitForFunction(()=>document.querySelector('#chat textarea')?.value==='');
+ await click('.back');await click('.part');await pg.waitForSelector('#chat');
+ assert.equal(await pg.inputValue('textarea'),'Черновик');
+ await fill('textarea','Здравствуйте');await click('#chat button');
+ await pg.waitForFunction(()=>document.querySelector('#chat textarea')?.value==='');
+ await pg.locator('.mine').filter({hasText:'Здравствуйте'}).first().waitFor();
+ await click('.back');await click('[data-tab=done]');await pg.waitForSelector('.empty');
+ await pg.getByText('История оплат',{exact:false}).click();await pg.waitForSelector('article.panel');await show();
+ await click('.back');await click('.back');await pg.waitForSelector('a.card');
+ await pg.locator('a.card').filter({hasText:'BYD'}).click();await pg.waitForSelector('.tabs');
+ assert.equal(await pg.locator('.part').count(),0);
+ await click('#logout');await pg.waitForSelector('#auth');
+ await fill('[name=key]','synthetic-admin');await click('#auth button');await pg.waitForSelector('.tabs');
+ for(const sample of samples)await p.deleteSupplierRequest(env,sample.request.id);
+ await show();console.log('PASS mobile manager login, switch, chats, history, drafts');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 
