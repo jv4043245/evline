@@ -93,6 +93,8 @@ try{
  pg.setDefaultTimeout(3500);
  await pg.route("**/*",async route=>{
   const req=route.request(),url=new URL(req.url()),path=url.pathname;
+  // Let WebKit decode local image previews instead of looking for a file on disk.
+  if(url.protocol==='blob:')return route.continue();
   const request=new Request(req.url(),{method:req.method(),headers:req.headers(),body:req.postData()||undefined});
   const ctx={request,env,params:{token:path.split('/').at(-1)}};
   try{
@@ -187,17 +189,46 @@ try{
  await fill('input[type=search]',last.request.public_number);
  assert.equal(await pg.locator('.part').count(),1);
  await click('.part');await pg.waitForSelector('#chat');await show();
+ const choosePhoto=async source=>{
+   const [picker]=await Promise.all([pg.waitForEvent('filechooser'),click('[data-pick='+source+']')]);
+   assert.equal(await picker.element().getAttribute('capture'),source==='camera'?'environment':null);
+   await picker.setFiles({name:'private-source.jpg',mimeType:'image/jpeg',buffer:Buffer.from(photo.prepared.attachment_data_url.split(',')[1],'base64')});
+   await pg.waitForFunction(()=>document.querySelector('.preview img')?.naturalWidth>0||document.querySelector('#chat .error')?.textContent);
+   assert.equal(await pg.locator('#chat .error').textContent(),'');
+   await show();
+ };
+ const sendPhoto=async()=>{
+   await click('#chat [type=submit]');
+   await pg.waitForFunction(()=>document.querySelector('#chat textarea')?.value===''&&!document.querySelector('.preview img')&&document.querySelector('.mine img')?.naturalWidth>0);
+ };
+ await choosePhoto('camera');
+ await click('[data-remove]');
+ assert.equal(await pg.locator('.preview img').count(),0);
+ await choosePhoto('gallery');
  await fill('textarea','Черновик');
  await click('.back');await pg.waitForSelector('.part');
  assert.equal(await pg.inputValue('[type=search]'),last.request.public_number);
  await click('.card');await pg.waitForSelector('#chat');
  assert.equal(await pg.inputValue('textarea'),'');
- await fill('textarea','Здравствуйте');await click('#chat button');
- await pg.waitForFunction(()=>document.querySelector('#chat textarea')?.value==='');
+ assert.equal(await pg.locator('.preview img').count(),0);
+ await choosePhoto('camera');
+ await pg.route('**/api/admin/supplier-hub',route=>route.abort(),{times:1});
+ await click('#chat [type=submit]');
+ await pg.waitForSelector('#chat .error:not(:empty)');
+ assert.equal(await pg.locator('.preview img').count(),1);
+ await sendPhoto();
+ const sentPhoto=(await h.room(env,s,'supplier')).messages.at(-1);
+ assert.equal(sentPhoto.attachment.name,'EVLine.jpg');
+ assert.equal(sentPhoto.cn,'');
  await click('.back');await click('.part');await pg.waitForSelector('#chat');
  assert.equal(await pg.inputValue('textarea'),'Черновик');
- await fill('textarea','Здравствуйте');await click('#chat button');
- await pg.waitForFunction(()=>document.querySelector('#chat textarea')?.value==='');
+ await pg.waitForSelector('.preview img');
+ await fill('textarea','Здравствуйте');
+ if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-photo.png'});
+ await sendPhoto();
+ const sentEvent=p.publicSupplierBundle(await p.loadSupplierRequestByToken(env,last.request.access_token)).tracking_events.find(e=>e.status==='sent'&&e.attachments.length);
+ assert.equal(sentEvent.comment_cn,'你好');
+ assert.equal(sentEvent.attachments[0].mime,'image/jpeg');
  await pg.locator('.mine').filter({hasText:'Здравствуйте'}).first().waitFor();
  await click('.back');await click('[data-tab=done]');await pg.waitForSelector('.empty');
  await pg.getByText('История оплат',{exact:false}).click();await pg.waitForSelector('article.panel');await show();
@@ -208,6 +239,15 @@ try{
  await fill('[name=key]','synthetic-admin');await click('#auth button');await pg.waitForSelector('.tabs');
  for(const sample of samples)await p.deleteSupplierRequest(env,sample.request.id);
  await show();console.log('PASS mobile manager login, switch, chats, history, drafts');
+ const received=async()=>{
+   await pg.waitForFunction(()=>[...document.querySelectorAll('.supplier-chat__attachment img')].some(im=>im.naturalWidth>0));
+   await show();
+ };
+ await pg.goto('https://test.local/supplier/request/'+last.request.access_token);
+ await received();
+ await pg.goto('https://test.local/supplier/dashboard/'+d);
+ await click('[data-tab=chats]');await click('[data-general]');await received();
+ console.log('PASS camera and gallery, isolated drafts, retry, captions and both Chinese chat views');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 

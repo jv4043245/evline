@@ -14,7 +14,7 @@ const empty=s=>'<p class="empty">'+esc(s)+'</p>';
 const dot=n=>n?'<span class="badge">'+n+' нов.</span>':'';
 const loginKey=()=>localStorage.getItem(authKey);
 function signIn(){
-  epoch++;serial++;data=null;drafts.clear();positions.clear();filters.clear();logout.hidden=true;
+  epoch++;serial++;data=null;drafts.clear();photos.clear();positions.clear();filters.clear();logout.hidden=true;
   main.innerHTML='<form class="panel" id="auth"><h1>Поставщики</h1><p>Вход для менеджеров EVLine</p><label>Ключ доступа к CRM<input type="password" name="key" autocomplete="current-password" required></label><button class="primary">Войти</button><p role="alert" class="error"></p></form>';
 }
 async function api(path,body,method='POST',key=loginKey()){
@@ -132,6 +132,83 @@ function log(d){
       ${m.cn&&m.cn!==m.ru&&m.ru?'<details><summary>中文</summary>'+esc(m.cn)+'</details>':''}
       ${(m.files||[]).map(attachment).join('')}</article>`).join('')||empty('Сообщений пока нет'));
 }
+// Only keep a compressed draft in this tab, scoped to the supplier and thread.
+const photos=new Map();
+async function preparePhoto(file){
+  if(file.size>24*1024*1024)throw Error('Фото больше 24 МБ. Выберите снимок поменьше.');
+  if(file.type && !/^image\/(jpeg|jpg|png|webp|heic|heif|avif)$/i.test(file.type))
+    throw Error('Выберите фотографию в формате JPG, PNG или WebP.');
+  const url=URL.createObjectURL(file);
+  const image=new Image(), canvas=document.createElement('canvas');
+  try{
+    image.src=url;
+    await image.decode();
+    // Redraw even small files so GPS, EXIF and the original filename stay on the device.
+    const scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    for(const quality of [.88,.77,.65,.52,.4]){
+      const jpeg=canvas.toDataURL('image/jpeg',quality);
+      if(jpeg.startsWith('data:image/jpeg;base64,')&&jpeg.length<=1500000)return jpeg;
+    }
+  }catch{
+    throw Error('Не удалось открыть фото. Попробуйте JPG или сделайте новый снимок.');
+  }finally{
+    URL.revokeObjectURL(url);
+    canvas.width=canvas.height=0;
+  }
+  throw Error('Не удалось сжать фото. Выберите снимок поменьше.');
+}
+function photoControls(){
+  return `<div class="photo-tools">
+    <input type="file" id="gallery" accept="image/*" hidden>
+    <input type="file" id="camera" accept="image/*" capture="environment" hidden>
+    <button type="button" data-pick="gallery">${icon('M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M16 8a1 1 0 1 0 0 .1z')}Галерея</button>
+    <button type="button" data-pick="camera">${icon('M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0')}Камера</button>
+    </div><div class="preview" role="status"></div>`;
+}
+function updatePhoto(){
+  const form=main.querySelector('#chat');
+  if(!form)return;
+  const photo=photos.get(route.key);
+  const sending=pending===route.key;
+  const preview=form.querySelector('.preview');
+  preview.replaceChildren();
+  if(photo?.url){
+    const img=document.createElement('img');
+    img.src=photo.url;
+    img.alt='Фото к отправке';
+    preview.append(img);
+    if(!sending)preview.insertAdjacentHTML('beforeend','<button type="button" class="link" data-remove>Убрать фото</button>');
+  }
+  if(photo?.busy||sending)preview.append(sending?'Отправляем…':'Подготовка фото…');
+  form.elements.message.readOnly=sending;
+  form.elements.message.required=!photo?.url;
+  for(const b of form.querySelectorAll('button'))b.disabled=sending||!!photo?.busy;
+  form.querySelector('[type=submit]').disabled=!!pending||!!photo?.busy;
+  form.querySelector('[role=alert]').textContent=photo?.error||'';
+}
+main.addEventListener('change',async e=>{
+  const input=e.target;
+  if(!input.matches('#chat input[type=file]'))return;
+  const file=input.files?.[0];
+  if(!file)return;
+  input.value='';
+  const key=route.key, draft={busy:true};
+  photos.set(key,draft);
+  updatePhoto();
+  try{draft.url=await preparePhoto(file)}
+  catch(err){draft.error=err.message}
+  draft.busy=false;
+  if(route.key===key&&photos.get(key)===draft){
+    updatePhoto();
+    scrollTo(0,document.body.scrollHeight);
+  }
+});
 function thread(d){
   const r=d.request, draft=drafts.get(route.key)||'';
   return back(route.id,d.name)+
@@ -143,8 +220,9 @@ function thread(d){
     '<div id="log">'+log(d)+'</div>'+
     (r&&['closed','canceled'].includes(r.status)?empty('Заявка закрыта'):`<form id="chat" class="composer">
       <small>${esc(d.name)} · ${r?esc(r.public_number):'Общий чат'} · Перевод на китайский</small>
+      ${photoControls()}
       <div class="bar"><textarea name="message" rows="1" maxlength="2000" required aria-label="Сообщение" placeholder="Написать по-русски">${esc(draft)}</textarea>
-      <button class="primary" aria-label="Отправить" ${pending?'disabled':''}>${icon('M3 3l18 9-18 9 3-9zM6 12h15')}</button></div><div role="alert" class="error"></div></form>`);
+      <button type="submit" class="primary" aria-label="Отправить" ${pending?'disabled':''}>${icon('M3 3l18 9-18 9 3-9zM6 12h15')}</button></div><div role="alert" class="error"></div></form>`);
 }
 function mark(d){
   const r=d.request;
@@ -189,6 +267,7 @@ async function refresh(poll=false,before=null){
       main.querySelector('#list').innerHTML=list(d);
     }else main.innerHTML=!id?home(d):conversation?thread(d):directory(d);
     if(conversation){
+      updatePhoto();
       if(before)scrollBy(0,document.body.scrollHeight-oldHeight);
       else if(!poll||near)scrollTo(0,document.body.scrollHeight);
       mark(d);
@@ -220,6 +299,14 @@ main.addEventListener('input',e=>{
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.dataset.pick){
+    document.getElementById(b.dataset.pick).click();
+    return;
+  }
+  if(b.hasAttribute('data-remove')){
+    photos.delete(route.key);updatePhoto();
+    return;
+  }
   if(b.dataset.tab){
     route.filter.tab=b.dataset.tab;route.filter.q='';
     main.innerHTML=directory(data);
@@ -229,10 +316,11 @@ main.addEventListener('click',e=>{
 });
 main.addEventListener('submit',async e=>{
   e.preventDefault();
-  const form=e.target, button=form.querySelector('button'), active=route, session=epoch;
+  const form=e.target, active=route, session=epoch;
   const error=form.querySelector('[role=alert]');
   error.textContent='';
   if(form.id==='auth'){
+    const button=form.querySelector('button');
     button.disabled=true;
     const key=form.elements.key.value.trim();
     try{
@@ -243,24 +331,26 @@ main.addEventListener('submit',async e=>{
     return;
   }
   const message=form.elements.message.value.trim();
-  if(!message||pending)return;
-  pending=true;button.disabled=true;form.elements.message.readOnly=true;
   const {id,thread:tid,key}=active;
+  const photo=photos.get(key);
+  if((!message&&!photo?.url)||pending||photo?.busy||location.hash!==key)return;
+  const attachment=photo?.url?{attachment_data_url:photo.url,attachment_name:'EVLine.jpg',attachment_mime:'image/jpeg'}:{};
+  pending=key;updatePhoto();
   try{
-    if(tid==='general')await api(hub,{action:'message',id,message});
-    else await api('/api/admin/supplier-requests/'+encodeURIComponent(tid)+'?compact=1',{manager_comment:message},'PATCH');
+    if(tid==='general')await api(hub,{action:'message',id,message,...attachment});
+    else await api('/api/admin/supplier-requests/'+encodeURIComponent(tid)+'?compact=1',{manager_comment:message,...attachment},'PATCH');
     if(session!==epoch)return;
     if(drafts.get(key)?.trim()===message)drafts.delete(key);
-    if(route===active){
-      form.elements.message.value='';
+    photos.delete(key);
+    if(route.key===key&&main.querySelector('#chat')){
+      main.querySelector('#chat textarea').value='';
       await refresh(true);
       if(route===active)scrollTo(0,document.body.scrollHeight);
     }
-  }catch(e){error.textContent=e.message}
-  finally{
-    pending=false;form.elements.message.readOnly=false;
-    const send=main.querySelector('#chat button');
-    if(send)send.disabled=false;
+  }catch(e){
+    if(session===epoch)photos.set(key,{url:photo?.url,error:/[а-яё]/i.test(e.message)?e.message:'Не удалось отправить. Проверьте соединение и повторите.'});
+  }finally{
+    pending=false;updatePhoto();
   }
 });
 logout.onclick=()=>{localStorage.removeItem(authKey);signIn()};
