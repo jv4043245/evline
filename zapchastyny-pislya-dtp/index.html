@@ -43,7 +43,9 @@
     <script src="../assets/js/main.js?v=20261207-en" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AutoPartsStore","@id":"https://evline.com.ua/#business","name":"EVLine Ukraine","url":"https://evline.com.ua","logo":"https://evline.com.ua/assets/images/logo.png","telephone":"+380935251024","email":"evlineukraine@gmail.com","priceRange":"$$","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"18:00"}],"address":{"@type":"PostalAddress","streetAddress":"Оболонська набережна, 1","addressLocality":"Київ","addressCountry":"UA"},"areaServed":{"@type":"Country","name":"Україна"},"sameAs":["https://t.me/evline_support"]},{"@type":"BreadcrumbList","@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"EVLine","item":"https://evline.com.ua/"},{"@type":"ListItem","position":2,"name":"Запчастини після ДТП","item":"https://evline.com.ua/zapchastyny-pislya-dtp/"}]},{"@type":"WebPage","@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#webpage","url":"https://evline.com.ua/zapchastyny-pislya-dtp/","name":"Запчастини після ДТП для китайських авто BYD і ZEEKR","inLanguage":"uk-UA","breadcrumb":{"@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp","width":1600,"height":900},"mainEntity":{"@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#service"}},{"@type":"Service","@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#service","url":"https://evline.com.ua/zapchastyny-pislya-dtp/","inLanguage":"uk-UA","name":"Підбір комплекту запчастин після ДТП","serviceType":"Підбір і доставка запчастин після ДТП","provider":{"@id":"https://evline.com.ua/#business"},"areaServed":{"@type":"Country","name":"Україна"},"image":"https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp","description":"Підбір кузовних деталей, оптики, SRS, ADAS та електроніки для сучасних китайських автомобілів за VIN і фотографіями пошкоджень."},{"@type":"FAQPage","@id":"https://evline.com.ua/zapchastyny-pislya-dtp/#faq","inLanguage":"uk-UA","mainEntity":[{"@type":"Question","name":"Що надіслати для підбору?","acceptedAnswer":{"@type":"Answer","text":"Марку й модель, VIN, 3–5 фотографій пошкоджень і список деталей, якщо він уже є."}},{"@type":"Question","name":"Ви виконуєте кузовний ремонт?","acceptedAnswer":{"@type":"Answer","text":"Ні. EVLine підбирає і постачає запчастини; ремонт, страхову оцінку та евакуацію ми не надаємо."}},{"@type":"Question","name":"Можна замовити повний комплект?","acceptedAnswer":{"@type":"Answer","text":"Так. Перевіряємо основні деталі, кріплення, оптику, датчики, елементи SRS та електроніку за VIN."}},{"@type":"Question","name":"Можна звернутися від СТО?","acceptedAnswer":{"@type":"Answer","text":"Так. Для постійної роботи із сервісами є окремі умови й технічна підтримка."}}]}]}</script>
   <link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
-</head>
+  <script defer src="/assets/front.js"></script>
+    <link rel="stylesheet" href="/assets/front.css">
+  </head>
   <body class="parts-page brand-seo-page dtp-page">
     <a class="skip-link" href="#main">До змісту</a>
     <div class="topbar">
@@ -87,19 +89,50 @@
             <div class="dtp-hero__facts" aria-label="Переваги"><span>Підбір за VIN</span><span>Перевірка сторін</span><span>Доставка Україною</span></div>
             </div>
           </div>
-          <form class="brand-seo-form" data-telegram-parts-form data-form-name="ДТП комплект UA">
+          <form id="front-request" class="brand-seo-form" data-telegram-parts-form data-form-name="ДТП комплект UA">
             <span class="dtp-form__eyebrow">Відповідь менеджера в робочий час</span>
             <strong>Отримати список і розрахунок</strong>
             <input type="hidden" name="type" value="parts">
             <input type="hidden" name="topic" value="Комплект запчастин після ДТП">
             <label class="dtp-field"><span>Марка, модель і рік авто</span><input name="car" placeholder="Наприклад, ZEEKR 001, 2023" autocomplete="off" required></label>
             <label class="dtp-field"><span>VIN-код <em>необов’язково</em></span><input name="vin" placeholder="17 символів" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-            <label class="dtp-field"><span>Що пошкоджено</span><textarea name="part" placeholder="Бік і зона удару, список деталей (якщо є)" required></textarea></label>
+            <label class="dtp-field"><span>Що потрібно</span><textarea name="part" placeholder="Бік і зона удару, список деталей (якщо є)" required></textarea></label>
             <label class="dtp-field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380..." required></label>
             <button type="submit">Надіслати й відкрити Telegram</button>
             <small>Після відправлення відкриється Telegram — додайте 3–5 фотографій пошкоджень.</small>
             <a href="tel:+380935251024">Або зателефонувати: +38 (093) 525-10-24</a>
           </form>
+        </div>
+      </section>
+
+      <section class="brand-seo-section" id="front-ends">
+        <div class="container">
+          <div class="parts-section-head"><span>Під замовлення</span><h2>Передки в зборі та передні бампери</h2><p>На фото показано, що входить до кожного комплекту. Сумісність перевіримо за VIN.</p></div>
+          <div class="front-grid">
+            <article class="front-card" data-car="BYD" id="byd-front">
+              <a class="front-photo" href="/assets/front-81.webp" target="_blank" rel="noopener"><img src="/assets/thumbs/front-81.webp" alt="Передок BYD у зборі з фарами" width="720" height="540" loading="lazy"></a>
+              <span class="front-status">Під замовлення</span>
+              <h3>Передок BYD у зборі з фарами</h3>
+              <p>Білий бампер з решіткою та двома фарами. На другому фото видно вентилятор і кріплення.</p>
+              <a class="front-extra" href="/assets/front-82.webp" target="_blank" rel="noopener">Вигляд зсередини ↗</a>
+              <a class="front-quote" href="#front-request">Дізнатися ціну</a>
+            </article>
+            <article class="front-card" data-car="ZEEKR 001 FR" id="zeekr-001-fr">
+              <a class="front-photo" href="/assets/front-83.webp" target="_blank" rel="noopener"><img src="/assets/thumbs/front-83.webp" alt="Передній бампер ZEEKR 001 FR без фар" width="720" height="540" loading="lazy"></a>
+              <span class="front-status">Під замовлення</span>
+              <h3>Передній бампер ZEEKR 001 FR без фар</h3>
+              <p>Білий бампер із чорною решіткою, червоними вставками та нижньою накладкою.</p>
+              <a class="front-extra" href="/assets/front-84.webp" target="_blank" rel="noopener">Вигляд збоку ↗</a>
+              <a class="front-quote" href="#front-request">Дізнатися ціну</a>
+            </article>
+            <article class="front-card" data-car="BYD" id="byd-bumper">
+              <a class="front-photo" href="/assets/front-85.webp" target="_blank" rel="noopener"><img src="/assets/thumbs/front-85.webp" alt="Передній бампер BYD без фар" width="720" height="540" loading="lazy"></a>
+              <span class="front-status">Під замовлення</span>
+              <h3>Передній бампер BYD без фар</h3>
+              <p>Один бампер на вибір. Білий з емблемою Song або чорний з написом BYD. Вкажіть потрібний варіант у заявці.</p>
+              <a class="front-quote" href="#front-request">Дізнатися ціну</a>
+            </article>
+          </div>
         </div>
       </section>
 
