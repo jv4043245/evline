@@ -39,7 +39,7 @@
     <link rel="preload" as="image" href="/assets/images/dtp/chinese-ev-parts-after-accident.webp" imagesrcset="/assets/images/dtp/chinese-ev-parts-after-accident-960.webp 960w, /assets/images/dtp/chinese-ev-parts-after-accident.webp 1600w" imagesizes="(max-width: 980px) calc(100vw - 32px), 720px">
     <link rel="stylesheet" href="../../assets/css/styles.css?v=layout-5">
     <link rel="stylesheet" href="../../assets/css/parts-clean.css?v=dtp-pilot-1">
-    <link rel="stylesheet" href="../../assets/css/dtp-landing.css?v=focus-1">
+    <link rel="stylesheet" href="../../assets/css/dtp-landing.css?v=focus-2">
     <script src="../../assets/js/main.js?v=20261207-en" defer></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"AutoPartsStore","@id":"https://evline.com.ua/#business","name":"EVLine Ukraine","url":"https://evline.com.ua","logo":"https://evline.com.ua/assets/images/logo.png","telephone":"+380935251024","email":"evlineukraine@gmail.com","priceRange":"$$","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"10:00","closes":"18:00"}],"address":{"@type":"PostalAddress","streetAddress":"Оболонская набережная, 1","addressLocality":"Киев","addressCountry":"UA"},"areaServed":{"@type":"Country","name":"Украина"},"sameAs":["https://t.me/evline_support"]},{"@type":"BreadcrumbList","@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"EVLine","item":"https://evline.com.ua/ru/"},{"@type":"ListItem","position":2,"name":"Запчасти после ДТП","item":"https://evline.com.ua/ru/zapchasti-posle-dtp/"}]},{"@type":"WebPage","@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#webpage","url":"https://evline.com.ua/ru/zapchasti-posle-dtp/","name":"Запчасти после ДТП для китайских авто BYD и ZEEKR","inLanguage":"ru-UA","breadcrumb":{"@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#breadcrumb"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp","width":1600,"height":900},"mainEntity":{"@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#service"}},{"@type":"Service","@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#service","url":"https://evline.com.ua/ru/zapchasti-posle-dtp/","inLanguage":"ru-UA","name":"Подбор комплекта запчастей после ДТП","serviceType":"Подбор и доставка запчастей после ДТП","provider":{"@id":"https://evline.com.ua/#business"},"areaServed":{"@type":"Country","name":"Украина"},"image":"https://evline.com.ua/assets/images/dtp/chinese-ev-parts-after-accident.webp","description":"Подбор кузовных деталей, оптики, SRS, ADAS и электроники для современных китайских автомобилей по VIN и фотографиям повреждений."},{"@type":"FAQPage","@id":"https://evline.com.ua/ru/zapchasti-posle-dtp/#faq","inLanguage":"ru-UA","mainEntity":[{"@type":"Question","name":"Можно заказать одну деталь?","acceptedAnswer":{"@type":"Answer","text":"Да. Подберём отдельную деталь или комплект. Если нужен бампер, проверим, какие крепления, датчики и направляющие подходят к вашему авто."}},{"@type":"Question","name":"Вы выполняете кузовной ремонт?","acceptedAnswer":{"@type":"Answer","text":"Мы подбираем и поставляем запчасти. Кузовной ремонт, страховую оценку и эвакуацию не выполняем."}},{"@type":"Question","name":"Работаете со СТО?","acceptedAnswer":{"@type":"Answer","text":"Да. Пришлите список деталей от мастера. Для постоянных партнёров есть отдельные условия и техническая поддержка."}}]}]}</script>
   <link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
@@ -84,22 +84,31 @@
             <div class="dtp-hero__content">
             <nav class="brand-seo-breadcrumb" aria-label="Breadcrumb"><a href="../">EVLine</a><span>/</span><strong>Запчасти после ДТП</strong></nav>
             <h1>Запчасти после ДТП для китайских авто</h1>
-            <p class="brand-seo-lead">Подберём детали по VIN, проверим крепления и разъёмы. До оплаты согласуем с вами список, цену и доставку по Украине.</p>
+            <p class="dtp-benefits"><span>Подбор по VIN</span><span>Доставка по Украине</span></p>
             <a class="dtp-jump" href="#detali">Какие детали можно заказать? ↓</a>
             </div>
           </div>
           <button hidden type="button" class="dtp-request-toggle" aria-controls="front-request" aria-expanded="false">Получить расчёт</button>
           <form id="front-request" class="brand-seo-form" data-telegram-parts-form data-form-name="ДТП комплект RU">
-            <strong>Получить список и расчёт</strong>
+            <strong>Узнать цену и срок доставки</strong>
             <input type="hidden" name="type" value="parts">
             <input type="hidden" name="topic" value="Комплект запчастей после ДТП">
-            <label class="dtp-field"><span>Марка, модель и год авто</span><input name="car" placeholder="Например, ZEEKR 001, 2023" autocomplete="off" required></label>
-            <label class="dtp-field"><span>VIN-код <em>необязательно</em></span><input name="vin" placeholder="17 символов" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
-            <label class="dtp-field"><span>Что нужно</span><textarea name="part" placeholder="Сторона и зона удара, список деталей (если есть)" required></textarea></label>
-            <label class="dtp-field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380..." required></label>
-            <button type="submit">Отправить и открыть Telegram</button>
-            <small>В Telegram приложите 3–5 фото повреждений общим планом и крупно. Если есть список от СТО, пришлите и его.</small>
-            <a href="tel:+380935251024">Или позвонить: +38 (093) 525-10-24</a>
+            <div class="dtp-pair">
+              <label class="dtp-field"><span>Марка, модель и год</span><input name="car" placeholder="ZEEKR 001, 2023" autocomplete="off" required></label>
+              <label class="dtp-field"><span>Телефон</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380..." required></label>
+            </div>
+            <label class="dtp-field"><span>Что нужно</span><textarea name="part" rows="2" placeholder="Например, передний бампер и левая фара" required></textarea></label>
+            <div class="dtp-options">
+              <details>
+                <summary>Добавить VIN</summary>
+                <label class="dtp-field"><span>VIN-код <em>необязательно</em></span><input name="vin" placeholder="17 символов" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+              </details>
+              <details>
+                <summary>Как оплатить?</summary>
+                <p data-payment-note>Оплата только на счёт ФОП. До оплаты фиксируем цену в счёте и договоре.</p>
+              </details>
+            </div>
+            <button type="submit">Отправить заявку</button>
           </form>
         </div>
       </section>
