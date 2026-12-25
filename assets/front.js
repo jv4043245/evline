@@ -2,6 +2,27 @@
   const form = document.getElementById('front-request');
   if (!form) return;
   const {car, part} = form.elements;
+  const toggle = document.querySelector('.dtp-request-toggle');
+  function openRequest() {
+    toggle?.setAttribute('aria-expanded', 'true');
+  }
+  if (toggle) {
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      if (!expanded) form.scrollIntoView({block:'nearest'});
+    });
+    const revealTarget = () => {
+      if (location.hash === '#front-request') {
+        openRequest();
+        form.scrollIntoView({block:'center'});
+      }
+    };
+    revealTarget();
+    window.addEventListener('hashchange', revealTarget);
+    if (car.value || part.value || form.elements.phone.value || form.elements.vin.value) openRequest();
+  }
   let lastCar = '', lastPart = '';
   document.querySelectorAll('.front-quote').forEach(link => {
     link.addEventListener('click', event => {
@@ -17,6 +38,7 @@
         ? card.dataset.product + ' — ' + variant.value
         : card.querySelector('h3').textContent;
       part.value = [lastPart, ...notes].join('\n').trim();
+      openRequest();
       form.scrollIntoView({block:'center'});
       car.focus({preventScroll:true});
     });
