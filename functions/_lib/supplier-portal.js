@@ -372,15 +372,16 @@ export function assertSupplierTextSafe(...values) {
   const content = values.map(text).filter(Boolean).join("\n");
   if (!content) return;
   const patterns = [
-    /(?:^|[^\p{L}])(?:грн|гривн|марж|нацен|прибыл|внутренн|себестоим|номер клиента|телефон|телеграм)/iu,
+    /(?:^|[^\p{L}])(?:грн|гривн|марж|нацен|прибыл|внутренн[а-яё]*\s+(?:данн|цен|информац|комментар)|себестоим|номер клиента|телефон(?![а-яё])|телеграм)/iu,
     /(?:^|\s)(?:38)?0(?:[ ()-]*\d){9}(?!\d)/,
     /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i,
     /(?:^|\s)@\w{4,}/,
     /\b(?:telegram|телеграм|tg|phone|телефон|номер клиента)\b/i,
     /\+[\d\s().-]{8,}\d/,
-    /\b(?:uah|грн|гривн|марж|нацен|прибыл|profit|внутренн|себестоим)\w*\b/i,
+    /\b(?:uah|грн|гривн|марж|нацен|прибыл|profit|внутренн[а-яё]*\s+(?:данн|цен|информац|комментар)|себестоим)\w*\b/i,
   ];
-  if (patterns.some((pattern) => pattern.test(content))) {
+  const screened = content.replace(/(?:Bosch|Denso|Toyota)[: ]+0\d{9}(?=\s|$)/gi," ").replace(/(?:^|\s)0\d{4}-\d{5}(?=\s|$)/g," ").replace(/(?:артикул|oem|part number|零件号)[: ]+0\d{9}(?=\s|$)/gi,"");
+  if (patterns.some((pattern) => pattern.test(screened))) {
     const error = new Error("Текст поставщику содержит контактные или внутренние данные");
     error.status = 400;
     throw error;
@@ -655,38 +656,18 @@ async function syncSupplierTrackingToOrder(env, supplierRequest, payload = {}) {
   const order = await loadOrder(env, supplierRequest.order_id).catch(() => null);
   if (!order) return { updated: false };
   const now = new Date().toISOString();
-  const nextOrderStatus = ["china_warehouse"].includes(text(payload.status)) ? "china_warehouse" : "sourcing_china";
-
-  await env.DB.prepare(
-    `UPDATE orders SET
-      updated_at = ?,
-      tracking_number = CASE
-        WHEN COALESCE(NULLIF(tracking_number, ''), '') = '' OR UPPER(tracking_number) = ? THEN ?
-        ELSE tracking_number
-      END,
-      tracking_carrier = COALESCE(NULLIF(tracking_carrier, ''), ?),
-      tracking_url = COALESCE(NULLIF(tracking_url, ''), ?),
-      status = CASE
-        WHEN status IN ('new', 'accepted', 'proposal_sent', 'awaiting_payment', 'paid') THEN ?
-        ELSE status
-      END
-    WHERE id = ?`
-  )
-    .bind(
-      now,
-      trackingNumber,
-      trackingNumber,
-      "China domestic",
-      "",
-      nextOrderStatus,
-      supplierRequest.order_id
-    )
-    .run();
+  const remaining = await env.DB.prepare(`SELECT COUNT(*) AS n FROM supplier_requests
+    WHERE order_id=? AND status NOT IN ('china_warehouse','closed','canceled','draft','no_stock')`).bind(order.id).first();
+  const complete = payload.status==='china_warehouse' && remaining?.n===0;
+  const nextOrderStatus = complete ? 'china_warehouse' : 'sourcing_china';
+  const result = await env.DB.prepare(`UPDATE orders SET updated_at=?, status=?
+    WHERE id=? AND status IN ('new','accepted','proposal_sent','awaiting_payment','paid','sourcing_china')`)
+    .bind(now,nextOrderStatus,order.id).run();
 
   await insertStatusEvent(env, {
     order_id: supplierRequest.order_id,
     previous_status: order.status,
-    status: nextOrderStatus,
+    status: result.meta?.changes ? nextOrderStatus : order.status,
     actor: "supplier",
     comment: `Поставщик добавил китайский трек ${trackingNumber} для ${supplierRequest.public_number || supplierRequest.id}`,
     notify_customer: false,
@@ -1714,8 +1695,14 @@ export async function updateSupplierRequestByToken(env, token, payload = {}, opt
       error.status = 400;
       throw error;
     }
-    const order = await loadOrder(env, supplierRequest.order_id).catch(() => null);
-    const currentTracking = text(order?.tracking_number).toUpperCase();
+    // The customer shipment is independent of domestic parcels. Protect only this line.
+    if (trackingNumber.length>100 || /[\s<>]/.test(trackingNumber)) {
+      throw Object.assign(new Error("Invalid tracking number"),{status:400});
+    }
+    const previous = await env.DB.prepare(`SELECT tracking_number FROM supplier_tracking_events
+      WHERE supplier_request_id=? AND status IN ('china_tracking','china_warehouse')
+      AND tracking_number<>'' ORDER BY created_at DESC,rowid DESC LIMIT 1`).bind(supplierRequest.id).first();
+    const currentTracking = text(previous?.tracking_number).toUpperCase();
     if (currentTracking && currentTracking !== trackingNumber) {
       const error = new Error("CRM already has another tracking number");
       error.status = 409;
@@ -1736,21 +1723,23 @@ export async function updateSupplierRequestByToken(env, token, payload = {}, opt
     ? await translateSupplierText(env, eventCommentCn, supplierTranslationDirections().supplierToManager)
     : "";
   const now = new Date().toISOString();
-  await saveSupplierDeliveryCostPayload(env, supplierRequest, payload, now);
-  await env.DB.prepare(
-    `UPDATE supplier_requests
-    SET status = ?, updated_at = ?, closed_at = CASE WHEN ? IN ('closed') THEN ? ELSE closed_at END
-    WHERE id = ?`
-  )
-    .bind(nextStatus, now, nextStatus, now, supplierRequest.id)
-    .run();
-
+  const changedDelivery=await saveSupplierDeliveryCostPayload(env, supplierRequest, payload, now);
+  const update = env.DB.prepare(`UPDATE supplier_requests
+    SET status = CASE WHEN status=? AND updated_at=? THEN ? ELSE NULL END,
+        updated_at=?, closed_at=CASE WHEN ?='closed' THEN ? ELSE closed_at END WHERE id=?`)
+    .bind(supplierRequest.status,changedDelivery?now:supplierRequest.updated_at,nextStatus,now,nextStatus,now,supplierRequest.id);
+  try {
   await insertSupplierEvent(env, { ...supplierRequest, status: nextStatus }, {
+    before:[update],
     status: nextStatus,
     tracking_number: text(payload.tracking_number),
     comment_cn: eventCommentCn,
     comment_translated: eventCommentRu,
   });
+  } catch(error) {
+    if(String(error.message).includes("supplier_requests.status"))throw Object.assign(new Error("Please refresh the request"),{status:409});
+    throw error;
+  }
 
   if (["china_tracking", "china_warehouse"].includes(nextStatus)) {
     await syncSupplierTrackingToOrder(env, { ...supplierRequest, status: nextStatus }, {
@@ -2103,10 +2092,10 @@ export async function listChinaPreorders(env, options = {}) {
     FROM supplier_requests
     LEFT JOIN orders ON orders.id = supplier_requests.order_id
     ${clauses.length ? `WHERE ${clauses.join(" AND ")}` : ""}
-    ORDER BY supplier_requests.updated_at DESC, supplier_requests.created_at DESC
-    LIMIT ?`,
+    ORDER BY supplier_requests.updated_at DESC, supplier_requests.created_at DESC,supplier_requests.id DESC
+    LIMIT ? OFFSET ?`,
     ...binds,
-    limit
+    limit,Math.max(0,integer(options.offset)||0)
   );
 
   await ensureHub(env);

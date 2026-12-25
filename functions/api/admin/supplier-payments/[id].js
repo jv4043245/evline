@@ -16,12 +16,12 @@ export async function onRequestPatch({ request, params, env }) {
 
     await recordAuditEvent(env, {
       actor: auditActor(request, env),
-      action: "supplier_payment.update",
+      action: payload.allocate_ids ? "supplier_payment.allocate" : "supplier_payment.update",
       entity_type: "supplier_payment",
       entity_id: payment.id,
       entity_label: payment.supplier_name || payment.id,
       order_id: payment.order_id || "",
-      details: {
+      details: { allocation:payload.allocate_ids,
         order_number: order?.order_number,
         supplier_name: payment.supplier_name,
         status: payment.status,

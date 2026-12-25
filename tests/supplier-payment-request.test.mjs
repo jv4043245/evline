@@ -66,14 +66,14 @@ for (const [index, supplier] of ['BYD', 'Zeekr', 'Toyota'].entries()) {
     assert.equal(result.supplier_payment.request_message_id, '101');
     assert.equal(result.supplier_payment.status, 'requested');
     assert.equal(result.supplier_payment.requested_amount, 1234.56);
-    assert.equal(result.order.status, 'awaiting_payment');
+    assert.equal(result.order.status, 'proposal_sent');
     assert.equal(result.order.payment_status, 'unknown', 'Supplier invoice must not mark the client as paid');
     assert.equal(result.supplier_payments.length, 1);
     const stored = db.prepare('SELECT * FROM supplier_payments').get();
     assert.equal(stored.order_id, 'test'); assert.equal(stored.request_message_id, '101');
     const event = db.prepare("SELECT * FROM order_status_events WHERE order_id = 'test'").get();
     assert.equal(event.actor, accounts[index].name);
-    assert.equal(event.status, 'awaiting_payment');
+    assert.equal(event.status, 'proposal_sent');
     assert.equal(db.prepare('SELECT count(*) AS n FROM notification_queue').get().n, 0, 'No client notification for an internal payment request');
   });
 }

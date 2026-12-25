@@ -403,6 +403,9 @@ test('runtime schema works without migration; deleting order cascades documents 
   db.exec('DROP TABLE document_deliveries; DROP TABLE order_documents; DROP TABLE document_seller_settings;');
   await ensureDocuments(env); const saved = await saveDocument(env, req(), orderId, payload());
   db.prepare("INSERT INTO document_deliveries(id,document_id,created_at,actor,recipient,status) VALUES(?,?,?,?,?,?)").run(saved.document.id, saved.document.id, '2026-09-24', 'test', '123456789', 'sent');
+  assert.equal((await deleteOrder({env,request:req(),params:{id:orderId}})).status,409);
+  assert.equal(db.prepare('SELECT count(*) n FROM order_documents').get().n,1);
+  db.prepare("UPDATE orders SET status='new',payment_status='unknown' WHERE id=?").run(orderId);
   await deleteOrder({ env, request: req(), params: { id: orderId } });
   assert.equal(db.prepare('SELECT count(*) n FROM order_documents').get().n, 0); assert.equal(db.prepare('SELECT count(*) n FROM document_deliveries').get().n, 0);
 });

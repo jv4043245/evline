@@ -39,7 +39,10 @@ export async function dashboard(env,supplier,params) {
   const sql=`SELECT CASE
     WHEN r.status IN ('sent','viewed') AND p.id IS NULL THEN 1
     WHEN p.status='paid' AND r.status IN ('accepted','purchased','problem') THEN 2
-    ELSE 4 END AS priority,r.public_number,r.car,r.car_year,r.item_name_cn,r.item_name_ru,r.quantity,r.access_token,
+    ELSE 4 END AS priority,
+    (SELECT MIN(sibling.public_number) FROM supplier_requests sibling WHERE sibling.supplier_id=r.supplier_id
+      AND sibling.order_id=r.order_id AND sibling.status NOT IN ('draft','canceled')) AS parcel_group,
+    r.public_number,r.car,r.car_year,r.item_name_cn,r.item_name_ru,r.quantity,r.access_token,
     r.status,r.updated_at,r.created_at,r.item_name,r.vin,f.received_at,
     p.status AS payment_status,p.paid_at,p.requested_amount,p.requested_currency,p.paid_amount,p.paid_currency,
     a.unit_cny,a.freight_cny, qt.part_number,
@@ -55,7 +58,7 @@ export async function dashboard(env,supplier,params) {
     COALESCE(r.item_name_cn,'')||' '||COALESCE(r.item_name,'')||' '||COALESCE(r.car,'')||' '||
     COALESCE(r.vin,'')||' '||COALESCE(qt.part_number,'')||' '||r.public_number),lower(?))>0)
     ORDER BY ${chats?"(last_reply>seen) DESC,":"CASE WHEN priority<4 THEN priority WHEN last_reply>seen THEN 3 ELSE 4 END,"}
-      r.updated_at DESC,r.id LIMIT 31 OFFSET ?`;
+      parcel_group DESC,r.updated_at DESC,r.id LIMIT 31 OFFSET ?`;
   const {results}=await env.DB.prepare(sql).bind(supplier.id,q,q,offset).all();
   const unread=await env.DB.prepare(`SELECT
     (SELECT COUNT(*) FROM supplier_room m WHERE supplier_id=? AND sender='manager' AND created_at>

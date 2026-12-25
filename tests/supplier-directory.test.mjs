@@ -20,6 +20,8 @@ class FakeStatement {
   }
 
   async first() {
+    if(this.sql.includes('sqlite_master'))return {name:'supplier_followup'};
+    if(this.sql.startsWith('SELECT 1 FROM supplier_room'))return null;
     if (this.sql.startsWith("SELECT 1 FROM suppliers")) return null;
     if (this.sql.includes("FROM suppliers WHERE display_name = ?")) {
       const name = String(this.args[0] || "").toLocaleLowerCase();

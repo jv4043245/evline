@@ -7,7 +7,7 @@ const admin = new URL('../admin/', import.meta.url);
 const html = async path => parse(await readFile(new URL(path, admin), 'utf8'));
 
 test('invoice register and supplier generator are links in the main menu', async () => {
-  const tabs = (await html('index.html')).querySelectorAll('.admin-tabs > .admin-tab');
+  const tabs = (await html('index.html')).querySelectorAll('.admin-tabs > .admin-tab:not(.ux-more)');
   assert.deepEqual(tabs.slice(-4).map(tab => [
     tab.textContent.trim(), tab.tagName, tab.getAttribute('href') ?? null
   ]), [
@@ -21,6 +21,7 @@ test('invoice register and supplier generator are links in the main menu', async
 test('every dedicated CRM page has a real return link, even before its script loads', async () => {
   const directories = (await readdir(admin, { withFileTypes: true })).filter(entry => entry.isDirectory());
   const destinations = {
+    'partners': '/admin/?tab=china',
     'documents': '/admin/invoices/',
     'shipping-pricelist': '/admin/?tab=delivery',
   };

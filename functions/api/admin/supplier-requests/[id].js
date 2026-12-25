@@ -9,6 +9,18 @@ import { auditActor, recordAuditEvent } from "../../../_lib/audit-log.js";
 export async function onRequestPatch({ request, params, env }) {
   try {
     const payload = await readPayload(request);
+    if(payload.action==='archive'){
+      const reason=String(payload.reason||'').trim().slice(0,500);
+      if(!reason)return json({error:'Вкажіть причину'},{status:400});
+      const now=new Date().toISOString();
+      const changed=await env.DB.prepare(`UPDATE supplier_requests SET status='canceled',updated_at=?,closed_at=?
+        WHERE id=? AND status IN ('sent','viewed','quoted','needs_info','no_stock','problem')
+        AND NOT EXISTS (SELECT 1 FROM supplier_payments p WHERE p.supplier_request_id=supplier_requests.id AND
+          (p.status!='canceled' OR p.paid_amount>0))`).bind(now,now,params.id).run();
+      if(!changed.meta.changes)return json({error:'Перевірте статус запиту й оплату'},{status:409});
+      await recordAuditEvent(env,{actor:auditActor(request,env),action:'supplier_request.archive',entity_type:'supplier_request',entity_id:params.id,details:{reason}});
+      return json({ok:true});
+    }
     const supplierRequest = await replySupplierRequestClarification(env, params.id, payload);
     const compact = new URL(request.url).searchParams.get("compact")==="1";
     const preorders = compact ? [] : await listChinaPreorders(env, { status: "active" });

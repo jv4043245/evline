@@ -13,7 +13,7 @@ import { createAccountingProviderView } from "./accounting-provider.js?v=2026100
 import { createAccountingBankExpensesView } from "./accounting-bank-expenses.js?v=20261015-receipts";
 import { createAccountingBankSourcesView } from "./accounting-bank-sources.js?v=20261015-sources";
 import { createBankIncomingView, mountBankOrderSummary } from './bank-incoming.js?v=20261027-invoices';
-import { createOrderPaymentPicker, orderPaymentButton } from './order-payment-picker.js?v=20261027-invoices';
+import { createOrderPaymentPicker, orderPaymentButton } from './order-payment-picker.js?v=20261225-crm';
 import { createBankNotifications } from './bank-notifications.js?v=20261021-badge-states';
 import { repeatOrderDraft } from './repeat-order.js';
 
@@ -21,7 +21,7 @@ const returnUrl = new URL(location.href);
 const returnTab = returnUrl.searchParams.get('tab');
 const state = {
   range: "30d",
-  activeTab: ['orders', 'delivery', 'china'].includes(returnTab) ? returnTab : localStorage.getItem("evline_admin_tab") || "orders",
+  activeTab: ['orders','delivery','china','analytics','bank-incoming','contacts','accounting'].includes(returnTab) ? returnTab : localStorage.getItem("evline_admin_tab") || "orders",
   orders: [],
   selectedOrder: null,
   orderEditorTab: "main",
@@ -1871,7 +1871,7 @@ function latestChinaLogisticsEvent(bundle = {}) {
 
 function chinaSupplierActivityMs(bundle = {}) {
   const request = bundle.request || {};
-  const supplierEventStatuses = new Set(["quoted", "needs_info", "no_stock", "problem"]);
+  const supplierEventStatuses = new Set(["quoted", "needs_info", "no_stock", "problem","china_tracking","china_warehouse"]);
   const quoteTimes = (bundle.quotes || []).map((quote) => dateMs(quote.created_at));
   const eventTimes = (bundle.tracking_events || [])
     .filter((event) => supplierEventStatuses.has(plainText(event.status)))
@@ -1918,11 +1918,10 @@ function chinaSupplierNeedsAttention(bundle = {}) {
 
 function chinaSupplierHasUnread(bundle = {}) {
   const request = bundle.request || {};
-  if (chinaIsLogisticsStatus(request.status)) return false;
   const id = request.id || "";
   const latestSupplier = chinaSupplierActivityMs(bundle);
   if (!id || !latestSupplier) return false;
-  const seen = Number(chinaSeenSupplierActivityMap()[id] || 0);
+  const seen = Math.max(dateMs(request.manager_seen),Number(chinaSeenSupplierActivityMap()[id] || 0));
   return latestSupplier > seen;
 }
 
@@ -2179,10 +2178,10 @@ function renderChinaThread(bundle = {}) {
           </article>
           `).join("")}
         </div>
-      ` : `<p class="muted">Сообщений пока нет.</p>`}
+      ` : `<p class="muted">Повідомлень ще немає.</p>`}
       ${canReply ? `
         <label>
-          <span>Сообщение поставщику</span>
+          <span>Повідомлення · ${escapeHtml(request.supplier_name)} · ${escapeHtml(request.public_number)}</span>
           <textarea rows="2" placeholder="Повідомлення щодо цього запиту" data-china-reply-text></textarea>
         </label>
         <div class="china-preorder-card__thread-actions">
@@ -2216,7 +2215,7 @@ function renderChinaPreorderDetail(bundle = {}) {
       </div>
       <div class="china-preorder-card__grid">
         <div>
-          <span>Заказ CRM</span>
+          <span>Замовлення CRM</span>
           <button class="admin-link-button" type="button" data-open-order="${escapeHtml(request.order_id)}">${escapeHtml(order.order_number || request.order_id || "-")}</button>
         </div>
         <div><span>Авто</span><strong>${escapeHtml(request.car || order.car || "-")}</strong></div>
@@ -2256,12 +2255,13 @@ function renderChinaPreorderDetail(bundle = {}) {
         ${canSendPayment ? `
           <select aria-label="Предложение к оплате" data-offer-for-payment>${bundle.quotes.filter(q=>q.id===quote.id||(!request.selected_quote_id&&q.status==="new"&&q.price_cny>0)).map(q=>`<option value="${escapeHtml(q.id)}">${escapeHtml(chinaQuoteChatText(q))}</option>`).join("")}</select>
           <button class="admin-btn admin-btn--primary admin-btn--small" type="button" data-china-send-payment="${escapeHtml(request.id)}" data-china-quote-id="${escapeHtml(quote.id)}">
-            Надіслати на оплату
+            Оплата постачальнику
           </button>
         ` : ""}
-        <button class="admin-btn admin-btn--icon admin-btn--subtle-danger" type="button" data-delete-china-preorder="${escapeHtml(request.id)}" data-delete-china-preorder-number="${escapeHtml(request.public_number || request.id || "запрос")}" aria-label="Удалить запрос ${escapeHtml(request.public_number || request.id || "")}" title="Удалить запрос">
-          <span aria-hidden="true">🗑</span>
-        </button>
+        <button type="button" class="admin-btn" data-wechat>WeChat · копіювати</button>
+        ${!payment&&!['closed','canceled'].includes(request.status)?`<details><summary>Ще</summary>
+          <button type="button" class="admin-btn" data-archive-request>Скасувати зі збереженням історії</button>
+        </details>`:''}
       </div>
     </div>
   `;
@@ -2306,7 +2306,7 @@ function renderChinaPreorders() {
             <strong>${escapeHtml(request.supplier_name || "поставщик")}</strong>
           </span>
           <span>
-            <small>Заказ CRM</small>
+            <small>Замовлення CRM</small>
             <strong>${escapeHtml(orderNumber)}</strong>
           </span>
           <span>
@@ -2319,20 +2319,18 @@ function renderChinaPreorders() {
             <strong>${escapeHtml(request.item_name || order.item_name || "-")}</strong>
           </span>
           <span>
-            <small>Предложение</small>
+            <small>Пропозиція</small>
             <strong>${escapeHtml(quoteLine)}</strong>
           </span>
           <span>
-            <small>Оплата</small>
+            <small>Оплата постачальнику</small>
             <strong>${escapeHtml(paymentLine)}</strong>
           </span>
           <span class="china-request-row__status">
             ${supplierRequestBadge(request.status)}
           </span>
         </button>
-        <button class="admin-btn admin-btn--icon admin-btn--subtle-danger china-request-row__delete" type="button" data-delete-china-preorder="${escapeHtml(request.id)}" data-delete-china-preorder-number="${escapeHtml(request.public_number || request.id || "запрос")}" aria-label="Удалить запрос ${escapeHtml(request.public_number || request.id || "")}" title="Удалить запрос">
-          <span aria-hidden="true">🗑</span>
-        </button>
+
       </article>
     `;
   }).join("")}
@@ -2404,7 +2402,7 @@ function renderSupplierRequests(order) {
 
       <div class="supplier-request-card__actions">
         <button class="admin-btn admin-btn--primary" type="button" data-order-to-china="${escapeHtml(order.id)}">Запросити пропозицію</button>
-        <button class="admin-btn" type="button" data-open-supplier-payment>Надіслати на оплату</button>
+        <button class="admin-btn" type="button" data-open-supplier-payment>Оплата постачальнику</button>
       </div>
       </div>
 
@@ -2460,8 +2458,18 @@ function renderSupplierRequests(order) {
   `;
 }
 
+function allocationControls(p,rows){
+  if(!p.supplier_request_id||p.receipt_count!==1||!(Number(p.paid_amount)>Number(p.requested_amount)))return '';
+  const others=rows.filter(o=>o.id!==p.id&&o.supplier_request_id&&o.status==='requested'&&!Number(o.paid_amount)&&o.supplier_name===p.supplier_name&&o.requested_currency===p.paid_currency);
+  if(!others.length)return '';
+  return `<details class="allocation"><summary>Розподілити квитанцію · ${Number(p.paid_amount)} ${escapeHtml(p.paid_currency)}</summary>
+  <strong>${escapeHtml(p.supplier_name)} · ${escapeHtml(p.payment_number)} · ${Number(p.requested_amount)}</strong>
+  ${others.map(o=>`<label><input type="checkbox" value="${escapeHtml(o.id)}" data-cost="${Number(o.requested_amount)}"> ${escapeHtml(o.payment_number)} · ${Number(o.requested_amount)} ${escapeHtml(o.requested_currency)}</label>`).join('')}
+  <button type="button" class="admin-btn" data-allocate>Розподілити оплату</button></details>`;
+}
 function renderSupplierPayments(order) {
   const rows = state.selectedSupplierPayments || [];
+  const active=rows.filter(p=>p.status!=='canceled');
   const requestedPlaceholder = order.type === "byd" ? "VDS / програмування" : "постачальник / Taobao / склад";
   return `
     <section class="supplier-payments wide">
@@ -2507,9 +2515,11 @@ function renderSupplierPayments(order) {
       </div>
 
       ${rows.length ? `
+        <p><b>Клієнт · ${escapeHtml(paymentLabels[order.payment_status]||"—")}</b> &nbsp; Постачальнику оплачено ${active.filter(p=>p.status==="paid").length} із ${active.length}</p>
         <div class="supplier-payments__list">
           ${rows.map((payment) => `
             <article class="supplier-payment-card" data-supplier-payment-card="${escapeHtml(payment.id)}">
+              ${allocationControls(payment,rows)}
               <div class="supplier-payment-card__main">
                 <div>
                   <strong>${textOrDash(payment.payment_number || payment.id)}</strong>
@@ -2614,9 +2624,7 @@ function renderOrders() {
                     ${order.type === "parts" ? `<button class="admin-btn admin-btn--small orders-table__china" type="button" data-order-to-china="${escapeHtml(order.id)}" aria-label="Запит у Китай для ${escapeHtml(publicNumber)}" title="Запит у Китай">
                       В Китай
                     </button>` : ""}
-                    <button class="admin-btn admin-btn--icon admin-btn--subtle-danger orders-table__delete" type="button" data-delete-order="${escapeHtml(order.id)}" data-delete-order-number="${escapeHtml(publicNumber)}" aria-label="Видалити заявку ${escapeHtml(publicNumber)}" title="Видалити заявку">
-                      ${trashIcon()}
-                    </button>
+
                   </div>
                 </div>
               </td>
@@ -2750,11 +2758,18 @@ function setChinaPreorderPanelOpen(open, requestId = "") {
   });
 }
 
+const chinaDrafts=new Map();
 function renderChinaPreorderPanel() {
   const body = document.querySelector("[data-china-preorder-detail]");
   const title = document.querySelector("[data-china-preorder-title]");
   const subtitle = document.querySelector("[data-china-preorder-subtitle]");
   if (!body) return;
+  const old=body.querySelector('[data-china-preorder]');
+  if(old){
+    const field=old.querySelector('[data-china-reply-text]'),file=old.querySelector('input[type=file]');
+    if(field?.value||file?.files.length)chinaDrafts.set(old.dataset.chinaPreorder,{value:field?.value||'',file:file?.files[0]});
+    else chinaDrafts.delete(old.dataset.chinaPreorder);
+  }
   const bundle = selectedChinaPreorderBundle();
   if (!bundle) {
     body.innerHTML = `<p class="muted">Оберіть запит у списку.</p>`;
@@ -2769,7 +2784,13 @@ function renderChinaPreorderPanel() {
     subtitle.textContent = `${request.supplier_name || "поставщик"}${order.order_number || request.order_id ? ` · ${order.order_number || request.order_id}` : ""}`;
   }
   body.innerHTML = renderChinaPreorderDetail(bundle);
-  const last=bundle.tracking_events?.find(e=>["quoted","needs_info","no_stock","china_tracking"].includes(e.status));
+  const draft=chinaDrafts.get(request.id), field=body.querySelector('[data-china-reply-text]');
+  if(draft&&field){
+    field.value=draft.value;
+    const file=body.querySelector('input[type=file]');
+    if(file&&draft.file){const dt=new DataTransfer();dt.items.add(draft.file);file.files=dt.files;file.dispatchEvent(new Event('change',{bubbles:true}))}
+  }
+  const last=bundle.tracking_events?.find(e=>["quoted","needs_info","no_stock","problem","china_tracking","china_warehouse"].includes(e.status));
   if(last&&last.created_at>(request.manager_seen||"")&&body.getClientRects().length){
     hubPost({id:request.supplier_id,action:"read",thread:request.id,seen:last.created_at}).catch(()=>{});
   }
@@ -3552,7 +3573,7 @@ function renderOrderEditor(order, preserveDraft = true) {
         <span>${escapeHtml(managerContact)} · ${escapeHtml(serviceIds)}</span>
         <div class="order-editor__actions">
           <button class="admin-btn admin-btn--small" type="button" data-notify-manager="${escapeHtml(order.id)}">Повторити повідомлення менеджеру</button>
-          <button class="admin-btn admin-btn--icon admin-btn--subtle-danger" type="button" data-delete-order="${escapeHtml(order.id)}" data-delete-order-number="${escapeHtml(orderNumber)}" aria-label="Видалити заявку" title="Видалити заявку">${trashIcon()}</button>
+          ${!["paid","partial"].includes(order.payment_status)&&!state.selectedSupplierPayments.some(p=>p.paid_amount>0||p.status==="paid")?`<button class="admin-btn admin-btn--subtle-danger" type="button" data-delete-order="${escapeHtml(order.id)}" data-delete-order-number="${escapeHtml(orderNumber)}" aria-label="Видалити заявку" title="Видалити заявку">Видалити заявку</button>`:""}
         </div>
       </details>
     </div>
@@ -3985,6 +4006,7 @@ const loadOrders = createOrderLoader({
 });
 
 function reloadFilteredOrders() {
+  history.replaceState({...history.state,orderFilters:readOrderFilters(document,state.range)},'');
   clearTimeout(window.__searchTimer);
   loadOrders().catch((error) => { if (error.status === 401) setAuthVisible(true); });
 }
@@ -4021,8 +4043,12 @@ async function loadOrder(id) {
   }
 }
 
+let chinaPage=0,chinaQuery='';
 async function loadChinaPreorders(options = {}) {
   if (chinaPreordersLoading) return;
+  if(options.silent && document.querySelector('[data-china-preorder-detail] select[data-edited]'))return;
+  if(options.silent && document.querySelector('[data-china-preorder-detail] :is(textarea:focus,select:focus,button:disabled,details[open])'))return;
+  if(options.silent && [...document.querySelectorAll('[data-china-preorder-detail] textarea,[data-china-preorder-detail] input[type=file]')].some(el=>el.value))return;
   chinaPreordersLoading = true;
   const params = new URLSearchParams({
     status: document.querySelector("[data-china-status]")?.value || "active",
@@ -4030,7 +4056,13 @@ async function loadChinaPreorders(options = {}) {
     limit: "120",
   });
   try {
+    if(chinaQuery!==params.toString()){chinaPage=0;chinaQuery=params.toString()}
+    params.set('offset',String(chinaPage*120));
     const data = await api(`/api/admin/supplier-requests?${params}`);
+    const pager=document.querySelector('.china-pages');
+    pager.hidden=!chinaPage&&data.preorders?.length!==120;
+    pager.firstElementChild.disabled=!chinaPage;
+    pager.lastElementChild.disabled=data.preorders?.length!==120;
     state.chinaPreorders = data.preorders || [];
     renderChinaPreorders();
   } catch (error) {
@@ -4082,6 +4114,7 @@ async function openOrder(id, options = {}) {
   await loadOrder(id);
   highlightSelectedOrder();
   setOrderDetailOpen(true);
+  rememberView({order:id});
   if (options.scroll !== false) {
     document.querySelector("[data-order-editor]")?.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -4246,13 +4279,15 @@ async function refresh() {
       await loadAuditLog();
     }
     setAuthVisible(false);
+    const requestedPart=new URL(location.href).searchParams.get('part');
+    if(requestedPart&&state.activeTab==='china')setChinaPreorderPanelOpen(true,requestedPart);
     const requestedOrder = new URL(location.href).searchParams.get("order");
     if (requestedOrder && /^[0-9a-f-]{36}$/i.test(requestedOrder)) {
       const url = new URL(location.href);
-      url.searchParams.delete("order");
+
       const supplierDocumentsPanel=url.searchParams.get('panel')==='supplier-documents';
       url.searchParams.delete('panel');
-      history.replaceState(null, "", url);
+      history.replaceState(history.state, "", url);
       await openOrder(requestedOrder);
       if (supplierDocumentsPanel) {
         setOrderEditorTab('payment');
@@ -4699,6 +4734,7 @@ document.querySelector("[data-switch-user]")?.addEventListener("click", async ()
   ]);
   accountingBankSourcesView.reset();
   localStorage.removeItem("evline_admin_token");
+  sessionStorage.removeItem("crmDraft");history.replaceState(null,"","/admin/");
   state.shippingEvidence = null;
   shippingClassifier.clear();
   state.shippingPricelist = null;
@@ -4772,7 +4808,10 @@ document.querySelector("[data-audit-refresh]")?.addEventListener("click", () => 
   loadAuditLog().catch((error) => alert(error.message));
 });
 document.querySelectorAll("[data-admin-tab]").forEach((button) => {
-  button.addEventListener("click", () => { setActiveTab(button.dataset.adminTab); closeFilterMenus(); });
+  button.addEventListener("click", () => {
+    if(setActiveTab(button.dataset.adminTab)!==false && state.activeTab!=='accounting')rememberView({});
+    closeFilterMenus();toggleMore(false);
+  });
 });
 document.querySelectorAll("[data-work-filter]").forEach((button) => {
   button.addEventListener("click", () => {
@@ -5163,6 +5202,7 @@ async function handleChinaPreorderClick(event) {
       await loadChinaPreorders();
       markChinaSupplierActivitySeen(requestId);
       setChinaPreorderPanelOpen(true, requestId);
+      rememberView({part:requestId});
       renderChinaPreorders();
     } catch (error) {
       alert(error.message);
@@ -5214,6 +5254,7 @@ async function handleChinaPreorderClick(event) {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
+      if(textarea)textarea.value="";if(fileInput)fileInput.value="";
       state.chinaPreorders = result.preorders || state.chinaPreorders;
       renderChinaPreorders();
       renderChinaPreorderPanel();
@@ -5235,12 +5276,12 @@ async function handleChinaPreorderClick(event) {
   const quote = bundle.quotes?.find(v=>v.id===chosen)||selectedSupplierQuote(bundle)||{};
   const request = bundle.request || {};
   const confirmText = [
-    "Клиент согласовал цену?",
+    "Клієнт погодив ціну?",
     "",
     `Постачальник: ${request.supplier_name || "-"}`,
     chinaQuoteChatText(quote),
-    `Итого: ${supplierAmount(quote.price_cny, "CNY")}`,
-    "После подтверждения запрос на оплату уйдёт в Telegram.",
+    `Разом: ${supplierAmount(quote.price_cny, "CNY")}`,
+    "Після підтвердження запит на оплату надійде в Telegram.",
   ].join("\n");
   if (!confirm(confirmText)) return;
   paymentButton.disabled = true;
@@ -5255,11 +5296,11 @@ async function handleChinaPreorderClick(event) {
     renderChinaPreorderPanel();
     await loadOrders();
     await refreshAuditLogIfOpen();
-    alert("Запрос на оплату отправлен в Telegram.");
+    alert("Запит на оплату надіслано в Telegram.");
   } catch (error) {
     alert(error.message);
     paymentButton.disabled = false;
-    paymentButton.textContent = "Надіслати на оплату";
+    paymentButton.textContent = "Оплата постачальнику";
   }
 }
 
@@ -5269,7 +5310,7 @@ document.querySelector("[data-china-preorder-panel]")?.addEventListener("click",
 document.addEventListener("click", (event) => {
   if (event.target.closest('[data-repeat-order]')) { repeatSelectedOrder(); return; }
   if (!event.target.closest("[data-close-order]")) return;
-  closeOrderDetail({ clearSelection: true });
+  if(closeOrderDetail({clearSelection:true}))history.state?.detail?history.back():rememberView({},true);
 });
 
 document.addEventListener("click", (event) => {
@@ -5285,6 +5326,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("click", (event) => {
   if (!event.target.closest("[data-china-preorder-close]")) return;
   setChinaPreorderPanelOpen(false);
+  history.state?.detail?history.back():rememberView({},true);
 });
 
 document.addEventListener("click", (event) => {
@@ -5433,6 +5475,10 @@ document.querySelector("[data-order-editor]")?.addEventListener("submit", async 
   const form = event.currentTarget;
   const data = Object.fromEntries(new FormData(form));
   if (!data.id) return;
+  const original=Object.fromEntries(JSON.parse(orderFormBaseline||'[]'));
+  if (data.status!==original.status && !confirm(`${statusLabels[original.status]||original.status} → ${statusLabels[data.status]||data.status}${form.elements.notify_customer?.checked?' · повідомити клієнта':''}?`))return;
+  for(const name of Object.keys(data))if(name!=='id'&&name!=='notify_customer'&&original[name]===data[name])delete data[name];
+  data.expected_updated_at=state.selectedOrder.updated_at;
   if (!form.querySelector("[name='notify_customer']")?.checked) data.notify_customer = "0";
   const errorBox = form.querySelector("[data-order-save-error]");
   errorBox.hidden = true;
@@ -5859,11 +5905,77 @@ document.querySelector("[data-cost-form]")?.addEventListener("submit", async (ev
   await refresh();
 });
 
-setActiveTab(state.activeTab);
-if (['orders', 'delivery', 'china'].includes(returnTab)) {
-  returnUrl.searchParams.delete('tab');
-  history.replaceState(null, '', returnUrl);
+let restoring=false;
+function rememberView({order='',part=''},replace=false){
+  if(restoring)return;
+  const url=new URL(location.href);
+  for(const [k,v] of Object.entries({tab:state.activeTab,order,part})) v?url.searchParams.set(k,v):url.searchParams.delete(k);
+  if(url.href===location.href&&!replace)return;
+  if(!replace)history.replaceState({...history.state,scroll:scrollY,orderFilters:readOrderFilters(document,state.range)},'');
+  history[replace?'replaceState':'pushState']({crm:true,detail:!!(order||part)&&!replace,orderFilters:readOrderFilters(document,state.range)},'',url);
 }
+function restoreFilters(f){
+  if(!f)return;
+  document.querySelector('#search').value=f.q||'';
+  document.querySelector('#status-filter').value=f.status||'all';
+  document.querySelector('#type-filter').value=f.type||'all';
+  document.querySelector('[data-payment-source]').value='payment_status' in f?'customer':'supplier';
+  document.querySelector('[data-shipped-only]').checked=f.shipped_only==='1';
+  document.querySelectorAll('[data-work-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.workFilter===f.work)));
+  syncPaymentSource(document);
+  for(const [key,value] of [['payment',f.payment_status||f.supplier_payment_status],['shipping',f.shipping_mode]]){
+    const el=[...document.querySelectorAll('[data-order-filter]')].find(b=>b.dataset.orderFilter===key&&b.value===value);
+    if(el)selectOrderFilter(document,el);
+  }
+  updateFilterCount();
+}
+restoreFilters(history.state?.orderFilters);
+setActiveTab(state.activeTab);
+if(!location.hash&&!returnUrl.searchParams.has('order')&&!returnUrl.searchParams.has('part'))rememberView({},true);
+window.addEventListener('popstate',async event=>{
+  if(location.hash.startsWith('#accounting'))return;
+  const params=new URLSearchParams(location.search);
+  if(!params.has('tab'))return;
+  if(!allowDiscardOrder()){history.forward();return}
+  restoring=true;
+  try{
+    if(document.body.classList.contains('order-detail-open'))closeOrderDetail({clearSelection:true,force:true});
+    setChinaPreorderPanelOpen(false);
+    if(setActiveTab(params.get('tab'))===false)return;
+    if(state.activeTab==='orders'&&event.state?.orderFilters){
+      restoreFilters(event.state.orderFilters);
+      await loadOrders();
+    }
+    if(params.get('order'))await openOrder(params.get('order'));
+    if(params.get('part'))setChinaPreorderPanelOpen(true,params.get('part'));
+    window.scrollTo(0,event.state?.scroll||0);
+  }catch(err){alert(err.message)}finally{restoring=false}
+});
+function toggleMore(on){
+  document.querySelector('.admin-tabs').classList.toggle('expanded',on);
+  document.querySelector('.ux-more').setAttribute('aria-expanded',String(on));
+}
+document.querySelector('.ux-more').onclick=e=>toggleMore(e.currentTarget.getAttribute('aria-expanded')!=='true');
+for(const name of ['summary','filters']){
+  const btn=document.querySelector('.ux-'+name);
+  btn.onclick=()=>btn.setAttribute('aria-expanded',String(btn.getAttribute('aria-expanded')!=='true'));
+}
+function updateFilterCount(){
+  const count=document.querySelectorAll('[data-order-filter][aria-pressed=true]:not([value=all]),[data-shipped-only]:checked').length+
+    [...document.querySelectorAll('[data-admin-view=orders] .filters select')].filter(x=>x.value&&x.value!=='all').length;
+  const btn=document.querySelector('.ux-filters');
+  btn.textContent='Фільтри'+(count?' · '+count:'')+(btn.getAttribute('aria-expanded')==='true'?' ▴':' ▾');
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-admin-view=orders]'))updateFilterCount();
+  const pager=e.target.closest('[data-china-page]');
+  if(pager&&!chinaPreordersLoading){chinaPage=Math.max(0,chinaPage+Number(pager.dataset.chinaPage));loadChinaPreorders().catch(err=>alert(err.message))}
+});
+document.addEventListener('change',event=>{
+  if(event.target.closest('[data-china-preorder-detail] select'))event.target.dataset.edited='true';
+  updateFilterCount();
+});
+updateFilterCount();
 document.querySelector('[data-order-editor]')?.addEventListener('click',event=>{
   const button=event.target.closest('[data-sd-payment-open]');
   if (!button) return;
@@ -5940,7 +6052,7 @@ async function hubBadge(){
   if(document.hidden||document.querySelector('[data-admin-view="china"]')?.hidden!==false)return;
   const data=await api(hubEndpoint);
   const count=data.suppliers.reduce((sum,s)=>sum+s.unread,0);
-  document.querySelector("[data-hub-open]").textContent="Общие чаты"+(count?" · "+count:"");
+  document.querySelector("[data-hub-open]").textContent="Спільні чати"+(count?" · "+count:"");
   return data;
 }
 setInterval(()=>hubBadge().catch(()=>{}),30000);
@@ -5950,7 +6062,7 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
   try{
     const {suppliers,counts}=await hubBadge();
     if(!d.open)return;
-    d.innerHTML=`<div class="china-hub-head"><h2>Общие чаты</h2><button class="admin-btn" data-close>Закрыть</button></div>
+    d.innerHTML=`<div class="china-hub-head"><h2>Спільні чати</h2><button class="admin-btn" data-close>Закрыть</button></div>
       <select aria-label="Поставщик">${suppliers.map(s=>`<option value="${safe(s.id)}">${safe(s.display_name)} · продаж ${counts[s.id]||0} ${s.unread?" · новых "+s.unread:""}</option>`).join("")}</select>
       <div class="china-hub-head"><button class="admin-btn" data-sales-open>История продаж</button><button class="admin-btn" data-link>Ссылка на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
       ${counts.unassigned?'<small>Без точной привязки · '+counts.unassigned+'. Не показаны партнёрам.</small>':""}
@@ -5981,7 +6093,17 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
       const stamp=room.messages.filter(m=>m.sender==="supplier").at(-1)?.created_at;
       if(!before&&stamp&&seen!==stamp){await hubPost({action:"read",id:select.value,seen:stamp});seen=stamp}
     }
-    select.onchange=()=>{form.reset();last="";link="";log.innerHTML="";older=false;refresh().catch(e=>alert(e.message))};
+    let previousId=select.value;
+    const roomDrafts=new Map();
+    select.onchange=()=>{
+      const field=form.querySelector('textarea'),file=form.querySelector('input[type=file]');
+      roomDrafts.set(previousId,{text:field.value,file:file?.files[0]});
+      previousId=select.value;
+      const saved=roomDrafts.get(previousId);
+      form.reset();field.value=saved?.text||'';
+      if(file){if(saved?.file){const dt=new DataTransfer();dt.items.add(saved.file);file.files=dt.files}
+        file.dispatchEvent(new Event('change',{bubbles:true}))}
+      last="";link="";log.innerHTML="";older=false;refresh().catch(e=>alert(e.message))};
     d.querySelector("[data-link]").onclick=async()=>{
       if(!link)return;
       try{await navigator.clipboard.writeText(link);alert("Ссылка на весь кабинет с историей скопирована")}catch{prompt("Ссылка на кабинет",link)}
@@ -5995,10 +6117,10 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
       try{
         const payload={action:"message",id:select.value,message:form.querySelector("textarea").value};
         await appendChinaReplyAttachmentPayload(form,payload);
-        await hubPost(payload);form.reset();older=false;await refresh();
+        await hubPost(payload);roomDrafts.delete(select.value);form.reset();form.querySelector("input[type=file]")?.dispatchEvent(new Event("change",{bubbles:true}));older=false;await refresh();
       }catch(err){alert(err.message)}finally{select.disabled=false;form.querySelector("button").disabled=false}
     };
-    const timer=setInterval(()=>{if(!document.hidden&&!older)refresh().catch(()=>{})},12000);
+    const timer=setInterval(()=>{if(older&&log.scrollHeight-log.clientHeight-log.scrollTop<30)older=false;if(!document.hidden&&!older)refresh().catch(()=>{})},12000);
     d.onclose=()=>{clearInterval(timer);hubBadge().catch(()=>{})};
     await refresh();
   }catch(error){d.close();alert(error.message)}
@@ -6047,3 +6169,33 @@ async function previewSales(id) {
   prev.onclick=()=>{offset=Math.max(0,offset-30);show()};
   await show();
 }
+
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-allocate],[data-archive-request],[data-wechat]');
+ if(!btn||btn.disabled)return;
+ btn.disabled=true;
+ try{
+   if(btn.hasAttribute('data-allocate')){
+     if(orderIsDirty())throw Error('Спочатку збережіть зміни');
+     const id=btn.closest('[data-supplier-payment-card]').dataset.supplierPaymentCard;
+     const p=state.selectedSupplierPayments.find(x=>x.id===id);
+     const checked=[...btn.closest('details').querySelectorAll('input:checked')];
+     const total=checked.reduce((a,b)=>a+Math.round(Number(b.dataset.cost)*100),Math.round(p.requested_amount*100));
+     if(!checked.length||total!==Math.round(p.paid_amount*100))throw Error('Сума вибраних рахунків має дорівнювати квитанції. Зараз '+total/100+' '+p.paid_currency);
+     if(!confirm(`${p.supplier_name} · ${checked.length+1} рахунків · ${total/100} ${p.paid_currency}. Розподілити квитанцію?`))return;
+     await api('/api/admin/supplier-payments/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({allocate_ids:checked.map(c=>c.value)})});
+     if(state.selectedOrder?.id===p.order_id)await loadOrder(p.order_id);
+     return;
+   }
+   const r=selectedChinaPreorderBundle()?.request;
+   if(!r)return;
+   if(btn.hasAttribute('data-wechat')){
+     await navigator.clipboard.writeText(`您好！请在 EVLine 供应商平台查看询价单 ${r.public_number} 并回复，谢谢！`);
+     btn.textContent='Скопійовано';return;
+   }
+   const reason=prompt('Скасувати '+r.public_number+'? Вкажіть причину. Переписка залишиться в архіві.');
+   if(!reason?.trim())return;
+   await api('/api/admin/supplier-requests/'+encodeURIComponent(r.id),{method:'PATCH',body:JSON.stringify({action:'archive',reason})});
+   setChinaPreorderPanelOpen(false);await loadChinaPreorders();
+ }catch(err){alert(err.message)}finally{btn.disabled=false}
+});

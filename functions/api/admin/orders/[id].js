@@ -114,6 +114,8 @@ export async function onRequestPatch({ request, params, env }) {
   const current = await loadOrder(env, params.id);
   if (!current) return json({ error: "Order not found" }, { status: 404 });
 
+  const conflict = () => json({error:"Замовлення вже змінилося. Скопіюйте свої правки та відкрийте картку повторно."},{status:409});
+  if (payload.expected_updated_at !== undefined && payload.expected_updated_at !== current.updated_at) return conflict();
   const nextStatus = normalizeOrderStatus(payload.status, current.status);
   const statusChanged = nextStatus !== current.status;
   const financeBefore = financeFingerprint(current);
@@ -123,7 +125,7 @@ export async function onRequestPatch({ request, params, env }) {
   // Once a manager saves a card, AI may only propose further edits.
   await lockTelegramOrder(env, params.id);
 
-  await env.DB.prepare(
+  const saved = await env.DB.prepare(
     `UPDATE orders SET
       updated_at = ?,
       status = ?,
@@ -169,7 +171,7 @@ export async function onRequestPatch({ request, params, env }) {
       client_notes = ?,
       loss_reason = ?,
       next_action_at = ?
-    WHERE id = ?`
+    WHERE id = ? AND updated_at IS ?`
   )
     .bind(
       now,
@@ -216,9 +218,10 @@ export async function onRequestPatch({ request, params, env }) {
       text(payload.client_notes ?? current.client_notes),
       text(payload.loss_reason ?? current.loss_reason),
       text(payload.next_action_at ?? current.next_action_at),
-      params.id
+      params.id, current.updated_at ?? null
     )
     .run();
+  if (saved.meta?.changes === 0) return conflict();
 
   let eventId = "";
   let notification = null;
@@ -327,6 +330,9 @@ export async function onRequestDelete({ request, params, env }) {
   const current = await loadOrder(env, params.id);
   if (!current) return json({ error: "Order not found" }, { status: 404 });
 
+  if (current.payment_status==="paid" || current.payment_status==="partial" ||
+    (await env.DB.prepare("SELECT 1 FROM supplier_payments WHERE order_id=? AND (status IN ('paid','partial') OR paid_amount>0) LIMIT 1").bind(params.id).first()))
+    return json({error:"Не можна видалити замовлення з оплатою"},{status:409});
   const leadId = current.lead_id || "";
   const customerId = current.customer_id || "";
 

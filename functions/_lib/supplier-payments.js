@@ -1,14 +1,11 @@
 import { number, text } from "./http.js";
 import {
-  buildCustomerMessage,
   insertStatusEvent,
   loadOrder,
   nextPublicNumber,
-  queueOrderNotification,
   sendTelegramMessageDetailed,
   tableHasColumn,
 } from "./crm.js";
-import { queueGoogleAdsConversionsForStatus } from "./google-ads.js";
 
 const PAYMENT_OCR_MODEL = "@cf/meta/llama-3.2-11b-vision-instruct";
 
@@ -154,90 +151,15 @@ export function supplierPaymentQrImage(supplierName) {
   ) || null;
 }
 
-function canAdvanceOrderStatus(currentStatus, targetStatus) {
-  const current = text(currentStatus) || "new";
-  const target = text(targetStatus);
-  if (!target || current === "completed" || current === "canceled") return false;
-  return (ORDER_STATUS_RANK[target] ?? -1) > (ORDER_STATUS_RANK[current] ?? -1);
-}
-
-function autoStatusDates(status, now) {
-  return {
-    paid: { paid_at: now },
-    sourcing_china: { ordered_at: now },
-    ready_for_pickup: { delivered_at: now },
-    completed: { completed_at: now },
-    canceled: { canceled_at: now },
-  }[status] || {};
-}
-
-async function advanceOrderStatus(env, orderId, targetStatus, {
-  actor = "system",
-  comment = "",
-  notifyCustomer = false,
-  customerMessage = "",
-} = {}) {
-  const current = await loadOrder(env, orderId).catch(() => null);
-  if (!current || !canAdvanceOrderStatus(current.status, targetStatus)) {
-    return { advanced: false, order: current, event_id: "" };
-  }
-
-  const now = new Date().toISOString();
-  const dates = autoStatusDates(targetStatus, now);
-  await env.DB.prepare(
-    `UPDATE orders SET
-      updated_at = ?,
-      status = ?,
-      paid_at = COALESCE(NULLIF(?, ''), paid_at),
-      ordered_at = COALESCE(NULLIF(?, ''), ordered_at),
-      delivered_at = COALESCE(NULLIF(?, ''), delivered_at),
-      completed_at = COALESCE(NULLIF(?, ''), completed_at),
-      canceled_at = COALESCE(NULLIF(?, ''), canceled_at)
-    WHERE id = ?`
-  )
-    .bind(
-      now,
-      targetStatus,
-      text(dates.paid_at || ""),
-      text(dates.ordered_at || ""),
-      text(dates.delivered_at || ""),
-      text(dates.completed_at || ""),
-      text(dates.canceled_at || ""),
-      orderId
-    )
-    .run();
-
-  const updated = await loadOrder(env, orderId);
-  await queueGoogleAdsConversionsForStatus(env, updated, targetStatus).catch((error) => {
-    console.error("Failed to queue Google Ads conversion for auto status", error);
+// A purchase is an internal event, never evidence of a customer's payment.
+async function recordPurchase(env,orderId,{actor,comment}) {
+  const order=await loadOrder(env,orderId);
+  if(!order)return {advanced:false,event_id:""};
+  const event_id=await insertStatusEvent(env,{
+    order_id:orderId,previous_status:order.status,status:order.status,actor,comment,
+    notify_customer:false,notification_status:"not_queued"
   });
-
-  const shouldNotify = Boolean(notifyCustomer);
-  const eventId = await insertStatusEvent(env, {
-    order_id: orderId,
-    previous_status: current.status,
-    status: targetStatus,
-    actor,
-    comment,
-    notify_customer: shouldNotify,
-    notification_status: shouldNotify ? "queued" : "not_queued",
-  });
-
-  if (shouldNotify) {
-    try {
-      const message = customerMessage || await buildCustomerMessage(env, updated, targetStatus);
-      await queueOrderNotification(env, {
-        order: updated,
-        eventId,
-        status: targetStatus,
-        message,
-      });
-    } catch (error) {
-      console.error("Failed to queue customer notification for auto status", error);
-    }
-  }
-
-  return { advanced: true, order: updated, event_id: eventId };
+  return {advanced:false,order,event_id};
 }
 
 async function insertSupplierPayment(env, payment) {
@@ -701,7 +623,7 @@ export async function createSupplierPaymentRequest(env, orderId, payload = {}, o
       .run();
   }
 
-  const statusAdvance = await advanceOrderStatus(env, orderId, "awaiting_payment", {
+  const statusAdvance = await recordPurchase(env, orderId, {
     actor: options.actor || "system",
     comment: `Сформовано запит на оплату постачальнику ${payment.supplier_name || "без назви"}: ${formatAmount(payment.requested_amount, payment.requested_currency)}`,
     notifyCustomer: false,
@@ -720,7 +642,57 @@ export async function createSupplierPaymentRequest(env, orderId, payload = {}, o
   };
 }
 
+// Allocate one verified receipt across exact outstanding invoices in a single D1 transaction.
+async function allocateReceipt(env, sourceId, ids) {
+  const fail = () => { throw Object.assign(new Error("Перевірте суму, постачальника, валюту й стан рахунків. Оновіть картку."),{status:409}); };
+  if (!Array.isArray(ids) || !ids.length || ids.length>15 || new Set([sourceId,...ids]).size!==ids.length+1) fail();
+  const db=env.DB, cents=n=>Math.round(Number(n)*100);
+  const rows=(await db.prepare(`SELECT p.*,r.supplier_id,r.status line_status FROM supplier_payments p
+    JOIN supplier_requests r ON r.id=p.supplier_request_id AND r.order_id=p.order_id AND r.payment_id=p.id
+    WHERE p.id IN (${[sourceId,...ids].map(()=>"?").join(",")})`).bind(sourceId,...ids).all()).results;
+  const src=rows.find(p=>p.id===sourceId);
+  if(!src?.supplier_id || rows.length!==ids.length+1 || !["paid","needs_review"].includes(src.status)
+    || rows.some(p=>p.supplier_id!==src.supplier_id || p.order_id!==src.order_id ||
+      p.requested_currency!==src.paid_currency || !(cents(p.requested_amount)>0) ||
+      !["accepted","purchased"].includes(p.line_status) ||
+      (p!==src && (p.status!=="requested" || Number(p.paid_amount)>0)))) fail();
+  const receipts=await listSupplierPaymentReceipts(env,sourceId);
+  const rec=receipts[0], total=rows.reduce((sum,p)=>sum+cents(p.requested_amount),0);
+  if(receipts.length!==1 || !rec.telegram_file_id || rec.currency!==src.paid_currency ||
+    total!==cents(src.paid_amount) || total!==cents(rec.supplier_amount??rec.amount) ||
+    cents(rec.amount)!==total+cents(rec.commission_amount||0)) fail();
+  const now=new Date().toISOString(), ops=[];
+  for(const p of rows){
+    const original=p.id===sourceId, rid=original?rec.id:crypto.randomUUID();
+    // NOT NULL guard aborts the entire batch on a concurrent payment or cancellation.
+    ops.push(db.prepare(`UPDATE supplier_payments SET status=CASE WHEN updated_at=? AND status=?
+      AND requested_amount=? AND (SELECT COUNT(*) FROM supplier_payment_receipts WHERE supplier_payment_id=?)=?
+      AND EXISTS(SELECT 1 FROM supplier_requests WHERE id=? AND payment_id=? AND status=?)
+      THEN 'paid' ELSE NULL END, updated_at=?,paid_amount=requested_amount,paid_currency=requested_currency,
+      commission_amount=?,receipt_telegram_file_id=?,paid_at=?,matched_by='allocated'
+      WHERE id=?`).bind(p.updated_at,p.status,p.requested_amount,p.id,original?1:0,p.supplier_request_id,p.id,p.line_status,
+        now,original?rec.commission_amount||0:0,rec.telegram_file_id,src.paid_at||rec.created_at,p.id));
+    if(original){
+      ops.push(db.prepare("UPDATE supplier_payment_receipts SET amount=?,matched_by='allocated' WHERE id=?")
+        .bind((cents(p.requested_amount)+cents(rec.commission_amount||0))/100,rid));
+    }else{
+      ops.push(db.prepare(`INSERT INTO supplier_payment_receipts
+        (id,created_at,supplier_payment_id,order_id,supplier_request_id,supplier_quote_id,amount,currency,telegram_file_id,source,matched_by)
+        VALUES(?,?,?,?,?,?,?,?,?,?,'allocated')`).bind(rid,rec.created_at,p.id,p.order_id,p.supplier_request_id,p.supplier_quote_id||"",p.requested_amount,rec.currency,rec.telegram_file_id,"allocation:"+rec.id));
+    }
+    ops.push(db.prepare("INSERT OR REPLACE INTO supplier_payment_receipt_breakdowns(receipt_id,supplier_amount,commission_amount) VALUES(?,?,?)")
+      .bind(rid,p.requested_amount,original?rec.commission_amount||0:0));
+    ops.push(db.prepare("UPDATE supplier_requests SET status='purchased',updated_at=? WHERE id=?").bind(now,p.supplier_request_id));
+  }
+  try{await db.batch(ops)}catch{fail()}
+  return hydrateSupplierPayment(env,await db.prepare("SELECT * FROM supplier_payments WHERE id=?").bind(sourceId).first());
+}
+
 export async function updateSupplierPayment(env, paymentId, payload = {}, options = {}) {
+  if(payload.allocate_ids){
+    await ensureSupplierPaymentReceiptBreakdown(env);
+    return allocateReceipt(env,paymentId,payload.allocate_ids);
+  }
   await ensureSupplierPaymentReceiptBreakdown(env);
   const current = await env.DB.prepare("SELECT * FROM supplier_payments WHERE id = ?").bind(paymentId).first();
   if (!current) {
@@ -782,7 +754,7 @@ export async function updateSupplierPayment(env, paymentId, payload = {}, option
 
   if (updated?.status === "paid") {
     await markSupplierRequestPaymentPaid(env, updated, now);
-    await advanceOrderStatus(env, updated.order_id, "paid", {
+    await recordPurchase(env, updated.order_id, {
       actor: options.actor || "manager",
       comment: `Оплату постачальнику ${updated.supplier_name || "без назви"} позначено як оплачену в CRM${number(updated.paid_amount) > 0 ? `: ${formatAmount(updated.paid_amount, updated.paid_currency)}` : ""}`,
       notifyCustomer: false,
@@ -1175,7 +1147,7 @@ async function attachPaymentReceipt(env, payment, {
     await markSupplierRequestPaymentPaid(env, { ...payment, id: updated.id }, now);
 
     const deltaText = paymentAmountDeltaText(payment, totalPaid, totalCurrency);
-    statusAdvance = await advanceOrderStatus(env, payment.order_id, "paid", {
+    statusAdvance = await recordPurchase(env, payment.order_id, {
       actor: "telegram",
       comment: [
         `Скрин оплати постачальнику ${payment.supplier_name || "без назви"} прив'язано`,

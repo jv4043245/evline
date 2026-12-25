@@ -4835,3 +4835,50 @@ body.audit-log-open .audit-log-panel {
 .china-hub article p{margin:4px 0;white-space:pre-wrap}
 .china-hub small,.china-hub summary{font-size:12px;color:#50665f}
 .china-hub summary{cursor:pointer}
+
+/* CRM lists: keep work visible while filters are collapsed. */
+body .ux-filters,body .ux-summary,body .ux-more{display:none}
+body .orders-table__payment-label{font-size:13px;line-height:1.15;white-space:normal}
+body .orders-table__payment{width:auto;min-width:76px;height:auto;min-height:44px}
+.allocation{grid-column:1/-1;background:#ecf7f1;padding:12px;border-radius:10px}
+.allocation label,.allocation summary,.china-preorder-card summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.allocation input[type=checkbox]{width:22px;height:22px}
+@media(max-width:760px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ body .ux-filters,body .ux-summary,body .ux-more{display:inline-flex;min-height:44px;align-items:center}
+ body .ux-summary[aria-expanded=false]+.summary-grid,body .ux-filters[aria-expanded=false]+.order-detail-filters,
+ body [data-admin-view=orders] .admin-panel:not(:has(.ux-filters[aria-expanded=true])) .filters select{display:none!important}
+ body .admin-header{display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;gap:4px;padding:8px;position:static}
+ body .admin-header__brand img{width:74px;height:auto}
+ body .admin-header__brand{gap:4px;min-width:0}
+ body .admin-header__actions{display:flex;flex-flow:row nowrap;gap:4px;width:auto}
+ body .admin-header__actions #range{width:100px;font-size:14px}
+ body .admin-header__actions [data-refresh]{width:44px;font-size:0;padding:0}
+ body .admin-header__actions [data-refresh]::after{content:'↻';font-size:22px}
+ body .admin-tabs{position:fixed;inset:auto 0 0;z-index:22;background:white;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom));margin:0;width:100%;box-shadow:0 -3px 14px #173a3014;overflow:visible}
+ body .admin-tabs .admin-tab{position:static!important;padding:4px 1px;width:auto;min-width:0;min-height:48px;justify-content:center;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+ body .admin-tabs:not(.expanded) .admin-tab:nth-child(n+4):not(.ux-more){display:none!important}
+ body .admin-tabs.expanded{grid-template-columns:repeat(2,minmax(0,1fr));max-height:80dvh;overflow:auto}
+ body .admin-tabs.expanded .admin-tab{font-size:15px}
+ body:has(.order-detail[aria-hidden=false],.china-preorder-detail[aria-hidden=false],.china-request-detail[aria-hidden=false]) .admin-tabs{visibility:hidden}
+ body .admin-panel__title-actions:has([data-manual-order-toggle]),body .china-workbench .admin-panel__title-actions{display:flex;flex-flow:row wrap;gap:6px}
+ body .admin-panel__title-actions:has([data-manual-order-toggle]) h2,body .china-workbench h2{width:100%;font-size:19px}
+ body .admin-panel__title-actions:has([data-manual-order-toggle]) .admin-btn,body .china-workbench .admin-panel__title-actions .admin-btn{flex:1 1 auto;width:auto;min-width:0;font-size:14px;padding:8px}
+ body .china-workbench .filters{display:flex;gap:8px}
+ body .china-workbench .filters [data-refresh-china]{display:none}
+ body .china-workbench .filters select{flex:1;min-width:0}
+ body .admin-panel:has(.ux-filters) #search{grid-column:1/-1}
+ body .order-work-filters{margin:6px 0}
+ body .admin-btn,body .order-editor__tab{min-height:44px}
+ body .admin-panel input:not([type=checkbox]),body .admin-panel textarea,body .admin-panel select{font-size:16px}
+}
+
+@media(max-width:760px){
+ body .admin-tabs:not(.expanded){grid-template-columns:1.33fr .8fr 1.1fr .65fr}
+ body .admin-tabs .admin-tab{white-space:nowrap;letter-spacing:-.15px}
+ body .china-workbench .filters{display:grid;grid-template-columns:minmax(0,1fr) 44px}
+ body .orders-table__actions .orders-table__primary-stack{display:flex;flex-direction:row;align-items:stretch}
+ body .orders-table__actions .orders-table__payment{display:flex;flex-direction:row;min-width:86px;gap:3px}
+ body .orders-table__actions .orders-table__payment-symbol{display:none}
+ body .ux-summary{margin-bottom:8px}
+}

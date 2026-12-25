@@ -6,7 +6,9 @@ import {listChinaPreorders} from "../../_lib/supplier-portal.js";
 // Never infer fulfilment from payment alone.
 const inbox=`WITH threads AS (
  SELECT r.id,r.supplier_id,r.public_number,r.status,r.updated_at,r.item_name,r.car,r.car_year,
- r.vin,r.quantity,r.order_id,o.order_number,f.received_at,f.resolution,p.status payment_status,p.paid_amount,
+ r.selected_quote_id,r.vin,r.quantity,r.order_id,o.order_number,f.received_at,f.resolution,p.status payment_status,p.paid_amount,
+ COALESCE((SELECT e.status FROM supplier_tracking_events e WHERE e.supplier_request_id=r.id AND e.created_at>COALESCE(done.seen,'')
+ ORDER BY e.created_at DESC,e.rowid DESC LIMIT 1) IN ('quoted','needs_info','problem','no_stock'),0) AS needs_reply,
  CASE WHEN r.status IN ('closed','china_warehouse') THEN 'done'
       WHEN r.status='canceled' OR (r.status='no_stock' AND (f.resolution IS NOT NULL OR COALESCE(p.paid_amount,0)=0)) THEN 'stopped'
       ELSE 'open' END AS bucket,
@@ -15,6 +17,7 @@ const inbox=`WITH threads AS (
    AND e.created_at>COALESCE(rd.seen,'')) AS unread
  FROM supplier_requests r LEFT JOIN orders o ON o.id=r.order_id
  LEFT JOIN supplier_followup f ON f.request_id=r.id
+ LEFT JOIN supplier_reads done ON done.supplier_id=r.supplier_id AND done.thread=r.id AND done.reader='handled'
  LEFT JOIN supplier_reads rd ON rd.supplier_id=r.supplier_id AND rd.thread=r.id AND rd.reader='manager'
  LEFT JOIN supplier_payments p ON p.id=COALESCE(NULLIF(r.payment_id,''),
   (SELECT id FROM supplier_payments WHERE supplier_request_id=r.id ORDER BY created_at DESC LIMIT 1))
@@ -30,7 +33,8 @@ export async function onRequestGet({env,request}){
       SELECT s.id,s.display_name,
        COUNT(CASE WHEN t.bucket='open' THEN 1 END) AS active,
        COUNT(CASE WHEN t.bucket='done' THEN 1 END) AS done,
-       COUNT(CASE WHEN t.status IN ('sent','viewed') THEN 1 END) AS waiting,
+       COUNT(CASE WHEN t.needs_reply AND t.bucket='open' THEN 1 END) AS replies,
+       COUNT(CASE WHEN t.status IN ('sent','viewed') AND NOT t.needs_reply THEN 1 END) AS waiting,
        COALESCE(SUM(t.unread),0) AS unread,
        EXISTS(SELECT 1 FROM supplier_room m WHERE m.supplier_id=s.id AND m.sender='supplier'
          AND m.created_at>COALESCE((SELECT seen FROM supplier_reads WHERE supplier_id=s.id AND reader='manager' AND thread=''),'')) AS general
@@ -50,7 +54,7 @@ export async function onRequestGet({env,request}){
     return json({name,request:{id:r.id,public_number:r.public_number,item_name:r.item_name,
       car:r.car,car_year:r.car_year,vin:r.vin,quantity:r.quantity,status:r.status,
       request_text:r.request_text_ru||r.request_text,manager_comment:r.manager_comment_ru||r.manager_comment,
-      created_at:r.created_at,order_number:b.order.order_number,received_at:r.received_at,resolution:r.resolution,
+      created_at:r.created_at,order_id:r.order_id,order_number:b.order.order_number,received_at:r.received_at,resolution:r.resolution,
       payment_status:b.payment?.status,paid_amount:b.payment?.paid_amount,paid_currency:b.payment?.paid_currency,
       supplier_seen:r.supplier_seen,manager_seen:r.manager_seen},
       images:b.request_images,events:b.tracking_events,quotes:b.quotes});
@@ -66,8 +70,8 @@ export async function onRequestGet({env,request}){
     (SELECT COALESCE(NULLIF(e.comment_translated,''),e.comment_cn) FROM supplier_tracking_events e
      WHERE e.supplier_request_id=t.id ORDER BY e.created_at DESC LIMIT 1) AS snippet,
     (SELECT q.price_cny FROM supplier_quotes q WHERE q.supplier_request_id=t.id
-     ORDER BY q.created_at DESC,q.rowid DESC LIMIT 1) AS price
-    FROM threads t WHERE supplier_id=? ORDER BY unread DESC,updated_at DESC,id`).bind(id).all();
+     ORDER BY (q.id=(SELECT selected_quote_id FROM supplier_requests WHERE id=q.supplier_request_id)) DESC,q.created_at DESC,q.rowid DESC LIMIT 1) AS price
+    FROM threads t WHERE supplier_id=? ORDER BY needs_reply DESC,unread DESC,updated_at DESC,id`).bind(id).all();
   const last=await env.DB.prepare(`SELECT m.sender,m.ru,m.created_at,
     EXISTS(SELECT 1 FROM supplier_room x WHERE x.supplier_id=m.supplier_id AND x.sender='supplier' AND x.created_at>
       COALESCE((SELECT seen FROM supplier_reads WHERE supplier_id=m.supplier_id AND reader='manager' AND thread=''),'')) AS unread

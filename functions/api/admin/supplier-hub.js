@@ -30,6 +30,11 @@ export async function onRequestPost({env,request}){
   if(!s)return json({error:"Поставщик не найден"},{status:404});
   const r=p.thread?await env.DB.prepare("SELECT * FROM supplier_requests WHERE id=? AND supplier_id=?").bind(p.thread,s.id).first():null;
   if(p.thread&&!r)return json({error:"Запрос не найден"},{status:404});
+  if(p.action==="handled"&&r){
+    await markRead(env,s.id,r.id,"handled",p.seen);
+    await recordAuditEvent(env,{actor:auditActor(request,env),action:'supplier_request.handled',entity_type:'supplier_request',entity_id:r.id});
+    return json({ok:true});
+  }
   if(p.action==="read"){
     await markRead(env,s.id,r?.id||"","manager",p.seen);
     return json({ok:true});
