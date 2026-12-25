@@ -12,7 +12,10 @@
         lastCar = car.value = card.dataset.car;
       }
       const notes = part.value.split('\n').filter(line => line !== lastPart);
-      lastPart = card.querySelector('h3').textContent;
+      const variant = card.querySelector('.front-variant');
+      lastPart = variant
+        ? card.dataset.product + ' — ' + variant.value
+        : card.querySelector('h3').textContent;
       part.value = [lastPart, ...notes].join('\n').trim();
       form.scrollIntoView({block:'center'});
       car.focus({preventScroll:true});
