@@ -22,3 +22,39 @@
     });
   });
 })();
+
+(() => {
+  const viewer = document.querySelector('#front-viewer');
+  if (!viewer?.showModal) return;
+  const photo = viewer.querySelector('img');
+  const caption = viewer.querySelector('span');
+  const [close, prev, next] = viewer.querySelectorAll('button');
+  const links = [...document.querySelectorAll('.front-photo, .front-extra')];
+  let current;
+  function show(index) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    const title = link.closest('.front-card').querySelector('h3').textContent;
+    photo.alt = [title, link.textContent.trim()].filter(Boolean).join(' · ');
+    photo.src = link.href;
+    caption.textContent = (current + 1) + ' / ' + links.length + ' · ' + photo.alt;
+  }
+  links.forEach((link, index) => {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      show(index);
+      viewer.showModal();
+    });
+  });
+  close.onclick = () => viewer.close();
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  viewer.addEventListener('click', event => {
+    if (event.target === viewer) viewer.close();
+  });
+  viewer.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+})();
