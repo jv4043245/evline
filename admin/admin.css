@@ -4882,3 +4882,13 @@ body .orders-table__payment{width:auto;min-width:76px;height:auto;min-height:44p
  body .orders-table__actions .orders-table__payment-symbol{display:none}
  body .ux-summary{margin-bottom:8px}
 }
+
+.china-order-group{background:white;border:1px solid #c9d9e9;border-radius:12px;min-width:0}
+.china-order-group summary{cursor:pointer;padding:14px;font-size:16px;overflow-wrap:anywhere}
+.china-order-group summary small,.cash-value,[data-cash-note]{display:block;font-size:14px;line-height:1.45;margin:5px 0;color:#435c72}
+.cash-value{color:#046645;font-weight:650}
+.china-order-group .china-request-row{border-radius:0;border-inline:0}
+@media(max-width:760px){
+.china-order-group .china-request-row__summary{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.china-order-group .china-request-row__summary>span:is(:nth-child(2),:nth-child(3),:nth-child(4)){display:none}
+}

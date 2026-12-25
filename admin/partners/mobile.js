@@ -1,3 +1,4 @@
+import {conversion,showCash} from '../cash.js?v=1';
 const main=document.querySelector('main'), logout=document.querySelector('#logout');
 const authKey='evline_admin_token', hub='/api/admin/supplier-hub', endpoint='/api/admin/partners';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -67,6 +68,11 @@ function directory(d){
     }).join('')}</nav>`)+
     '<input type="search" placeholder="Деталь, заказ, авто или VIN" aria-label="Поиск" value="'+esc(f.q)+'"><div id="list">'+list(d)+'</div>';
 }
+const expanded=new Set();
+main.addEventListener('toggle',e=>{
+  const key=e.target.dataset.group;
+  if(key&&e.target.isConnected&&!route.filter.q)e.target.open?expanded.add(key):expanded.delete(key);
+},true);
 function list(d){
   const f=route.filter, paid=route.thread==='payments';
   const q=f.q.trim().toLowerCase();
@@ -79,22 +85,29 @@ function list(d){
       <div class="row"><small>${r.paid_at?date(r.paid_at):'Запись от '+date(r.created_at)}</small><b>${amount(r.paid_amount,r.paid_currency)}</b></div>
       <p>${esc(r.item_name||r.car||'Запчасти')}</p><small>${esc([r.order_number,r.payment_number,r.part_number].filter(Boolean).join(' · '))}${r.unit_cny!=null?' · '+amount(r.unit_cny)+'/шт.':''}</small></${tag}>`;
   }).join('');
+  queueMicrotask(()=>showCash(api));
   const orders=new Map();
   for(const r of rows){
     const k=r.order_id||r.order_number||r.public_number;
     if(!orders.has(k))orders.set(k,[]);
     orders.get(k).push(r);
   }
-  return (q?'<small>По всем статусам · '+rows.length+'</small>':'')+[...orders].map(([num,items])=>{
+  return '<small data-cash-note></small>'+(q?'<small>По всем статусам · '+rows.length+'</small>':'')+[...orders].map(([num,items])=>{
     const first=items[0];
-    return `<section class="order"><div><div class="row"><b>${esc([first.car,first.car_year].filter(Boolean).join(' ')||'Запчасти')}</b><a href="/admin/?tab=orders&order=${encodeURIComponent(first.order_id)}">${esc(first.order_number||'Заказ')} ›</a></div>
+    const priced=items.filter(r=>r.price>0&&!['no_stock','canceled'].includes(r.status));
+    const total=priced.reduce((n,r)=>n+Math.round(r.price*100),0)/100;
+    const caption=items.length>1?`<details class="order-group" data-group="${esc(num)}" ${q||expanded.has(num)?'open':''}><summary>${esc(first.car||first.order_number||'Заказ')} · ${items.length} поз.
+      <small>${esc(first.order_number)} · С ценой ${priced.length}/${items.length}${items.some(r=>r.unread)?' · Новое':''}</small>
+      ${total?`<b>${amount(total)}</b>${conversion(total)}`:''}</summary>`:'';
+    return caption+`<section class="order"><div><div class="row"><b>${esc([first.car,first.car_year].filter(Boolean).join(' ')||'Запчасти')}</b><a href="/admin/?tab=orders&order=${encodeURIComponent(first.order_id)}">${esc(first.order_number||'Заказ')} ›</a></div>
       ${first.vin?'<small>'+esc(first.vin)+'</small>':''}</div>`+
       items.map(r=>`<a class="part" href="${esc(hash(route.id,r.id))}">
         <div class="row"><small>${esc(r.public_number)} · ${date(r.updated_at)}</small>${dot(r.unread)}</div>
         <b>${esc(r.item_name||'Деталь')}${r.quantity>1?' × '+Number(r.quantity):''}</b>
         ${r.snippet?'<span class="snip">'+esc(r.snippet)+'</span>':''}
         <div class="row">${r.needs_reply&&r.bucket==='open'?'<span class="pill issue">Наш ответ</span>':status(r)}${r.price?'<b>'+(r.selected_quote_id?'':'Вариант · ')+amount(r.price)+'</b>':''}<span class="next">›</span></div>
-      </a>`).join('')+'</section>';
+        ${conversion(r.price)}
+      </a>`).join('')+'</section>'+(caption?'</details>':'');
   }).join('');
 }
 function attachment(a){
@@ -126,6 +139,7 @@ function events(d){
   return items.sort((a,b)=>a.at.localeCompare(b.at));
 }
 function log(d){
+  if(d.request)queueMicrotask(()=>showCash(api));
   const seen=d.seen||d.request?.supplier_seen;
   return (d.more?'<button class="link" data-earlier>Предыдущие сообщения ↑</button>':'')+
     (events(d).map(m=>`<article class="msg ${m.mine?'mine':''}">
@@ -221,7 +235,8 @@ function thread(d){
     <h2>${esc(r.item_name)} × ${Number(r.quantity)}</h2><small>${esc([r.car,r.car_year,r.vin].filter(Boolean).join(' · '))}</small>
     ${r.paid_amount>0?'<p>Оплачено '+amount(r.paid_amount,r.paid_currency)+'</p>':''}
     ${r.resolution?'<p>'+esc(r.resolution.replace(/^refund/,'Возврат').replace(/^replacement/,'Замена'))+'</p>':''}
-    ${d.images.map(attachment).join('')}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1>')+
+    ${d.images.map(attachment).join('')}
+    ${d.quotes?.length?`<small data-cash-note></small>${d.quotes.filter(q=>q.status!=='rejected').map(q=>`<b>${amount(q.price_cny)}</b> ${conversion(q.price_cny)}`).join('')}`:''}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1>')+
     '<div id="log">'+log(d)+'</div>'+
     (r&&['quoted','needs_info','problem','no_stock'].includes(d.events[0]?.status)?'<button class="link" type="button" data-handled>Ответ не требуется</button>':'')+
     (r&&['closed','canceled'].includes(r.status)?empty('Заявка закрыта'):`<form id="chat" class="composer">

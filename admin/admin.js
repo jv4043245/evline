@@ -1,3 +1,4 @@
+import {conversion,showCash} from './cash.js?v=1';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';
 import { filterMarketOffers, summarizeMarketItem, hasMarketIdentity, canSearchMarketItem } from "../assets/js/market-comparison.js?v=20260914-vin";
 import { adminApiError } from "../assets/js/admin-api-errors.js";
@@ -2267,6 +2268,35 @@ function renderChinaPreorderDetail(bundle = {}) {
   `;
 }
 
+function groupRequests(root,rows){
+  const groups=new Map();
+  const list=root.querySelector('.china-request-list');
+  for(const [index,b] of rows.entries()){
+    const r=b.request,key=JSON.stringify([r.supplier_id,r.order_id]);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push({b,node:list.children[index]});
+  }
+  for(const [key,parts] of groups){
+    if(parts.length<2)continue;
+    const group=document.createElement('details');
+    group.className='china-order-group';
+    group.dataset.group=key;
+    const first=parts[0].b;
+    const quotes=parts.filter(p=>!['no_stock','canceled'].includes(p.b.request.status)).map(p=>selectedSupplierQuote(p.b)).filter(Boolean);
+    const total=quotes.reduce((n,q)=>n+Math.round(q.price_cny*100),0)/100;
+    const unread=parts.filter(p=>chinaSupplierHasUnread(p.b)).length;
+    group.innerHTML=`<summary><b>${escapeHtml([first.order.order_number,first.request.car,first.request.supplier_name].filter(Boolean).join(' · '))}</b>
+      ${unread?' · Нові відповіді '+unread:''}
+      <small>З ціною ${quotes.length} із ${parts.length}${total?' · '+supplierAmount(total,'CNY'):''}</small>${conversion(total)}</summary>`;
+    parts[0].node.before(group);
+    for(const {node} of parts)group.append(node);
+    group.open=expandedChina.has(key)||parts.some(({b})=>b.request.id===state.selectedChinaPreorderId);
+    group.ontoggle=()=>{if(group.isConnected)group.open?expandedChina.add(key):expandedChina.delete(key)};
+  }
+  root.insertAdjacentHTML('afterbegin','<small data-cash-note></small>');
+  showCash(api);
+}
+const expandedChina=new Set();
 function renderChinaPreorders() {
   const root = document.querySelector("[data-china-preorders]");
   if (!root) return;
@@ -2320,7 +2350,7 @@ function renderChinaPreorders() {
           </span>
           <span>
             <small>Пропозиція</small>
-            <strong>${escapeHtml(quoteLine)}</strong>
+            <strong>${escapeHtml(quoteLine)}</strong>${conversion(quote?.price_cny)}
           </span>
           <span>
             <small>Оплата постачальнику</small>
@@ -2336,6 +2366,7 @@ function renderChinaPreorders() {
   }).join("")}
     </div>
   `;
+  groupRequests(root,rows);
   if (state.selectedChinaPreorderId) renderChinaPreorderPanel();
 }
 
@@ -2784,6 +2815,11 @@ function renderChinaPreorderPanel() {
     subtitle.textContent = `${request.supplier_name || "поставщик"}${order.order_number || request.order_id ? ` · ${order.order_number || request.order_id}` : ""}`;
   }
   body.innerHTML = renderChinaPreorderDetail(bundle);
+  const price=selectedSupplierQuote(bundle)?.price_cny;
+  if(price){
+    body.insertAdjacentHTML('afterbegin',`<b>${supplierAmount(price)}${conversion(price)}</b><small data-cash-note></small>`);
+    showCash(api);
+  }
   const draft=chinaDrafts.get(request.id), field=body.querySelector('[data-china-reply-text]');
   if(draft&&field){
     field.value=draft.value;
@@ -4057,12 +4093,12 @@ async function loadChinaPreorders(options = {}) {
   });
   try {
     if(chinaQuery!==params.toString()){chinaPage=0;chinaQuery=params.toString()}
-    params.set('offset',String(chinaPage*120));
+    params.set('groups','1');params.set('limit','30');params.set('offset',String(chinaPage*30));
     const data = await api(`/api/admin/supplier-requests?${params}`);
     const pager=document.querySelector('.china-pages');
-    pager.hidden=!chinaPage&&data.preorders?.length!==120;
+    pager.hidden=!chinaPage&&!data.more;
     pager.firstElementChild.disabled=!chinaPage;
-    pager.lastElementChild.disabled=data.preorders?.length!==120;
+    pager.lastElementChild.disabled=!data.more;
     state.chinaPreorders = data.preorders || [];
     renderChinaPreorders();
   } catch (error) {
