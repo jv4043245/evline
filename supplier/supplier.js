@@ -1286,11 +1286,164 @@ function hubTop(title,back=false){
   return '<header class="supplier-topbar">'+(back?'<button type="button" class="hub-back" data-back>‹ '+L("返回","Назад","Back")+'</button>':'')+
     '<strong>'+tx(title)+'</strong>'+languageSwitcher()+'</header>';
 }
-function listCards(data){
+// Only public request numbers enter spreadsheet cells, never access links.
+const openOrders=new Set(), sheets=new Map();
+const orderKey=r=>r.parcel_group||r.public_number;
+const editable=r=>['sent','viewed','needs_info'].includes(r.status)&&!r.line_total&&(!r.payment_status||r.payment_status==='canceled');
+const choices=(items,selected)=>items.map(([key,title])=>`<option value="${key}" ${key===selected?'selected':''}>${title}</option>`).join('');
+const types=()=>[['original',L('原厂','Оригинал','Original')],['oem','OEM'],['aftermarket',L('副厂','Аналог','Aftermarket')],['used',L('拆车件','Б/у','Used')]];
+const stocks=()=>[['in_stock',L('现货','В наличии','In stock')],['order_needed',L('需订货','Под заказ','On order')]];
+function groupCard(rows,key){
+  const first=rows[0],active=rows.filter(editable);
+  if(!sheets.has(key))sheets.set(key,{type:'',stock:'',freight:'',prices:new Map()});
+  const sheet=sheets.get(key);
+  const total=rows.reduce((sum,r)=>sum+Math.round((r.line_total||0)*100),0);
+  const common=(list,k,label)=>`<select aria-label="${label}" data-common="${k}">${choices([['',label],...list],sheet[k])}</select>`;
+  return `<details class="hub-card order-sheet" data-sheet="${tx(key)}" ${openOrders.has(key)?'open':''}>
+    <summary><strong>${tx(first.car||key)} · ${rows.length} ${L('项','поз.','items')}</strong>
+      <small>${tx(first.public_number)}${first.vin?' · VIN …'+tx(first.vin.slice(-6)):''}</small>
+      <span>${active.length?L('待报价','Нужна цена','To quote')+' · '+active.length:L('查看明细','Состав заказа','Details')} ${total?' · ¥ '+(total/100).toFixed(2):''} ⌄</span></summary>
+    <form data-grid>
+    ${active.length?`<div class="grid-settings">${common(types(),'type',L('配件类型','Тип деталей','Type'))}${common(stocks(),'stock',L('库存','Наличие','Stock'))}</div>
+    <details class="grid-excel"><summary>Excel · .xlsx</summary>
+      <small>${L('下载表格，填写 D 列单价，再导入核对。','Скачайте таблицу, заполните колонку D и загрузите для проверки.','Download, fill column D and import for review.')}</small>
+      <button type="button" data-export-grid>↓ ${L('下载','Скачать','Download')}</button>
+      <label>↑ ${L('导入','Загрузить','Import')}<input data-import-grid type="file" accept=".xlsx" hidden></label></details>
+    <small>${L('可从 Excel 粘贴单价列。空白行不提交。','Вставьте столбец цен из Excel. Пустые строки не отправятся.','Paste unit prices from Excel. Blank rows are skipped.')}</small>`:''}
+    ${rows.map(r=>{
+      const index=dashboardData.requests.indexOf(r), v=sheet.prices.get(r.public_number)||{};
+      return `<div class="grid-line" data-line="${index}">
+        <button type="button" data-part="${index}">${tx(localizedItemName(r))} × ${Number(r.quantity)} ›<small>${tx(r.public_number)}</small></button>
+        ${editable(r)?`<input aria-label="${tx(r.public_number)} CNY" placeholder="¥ / ${L('件','шт.','pc')}" inputmode="decimal" maxlength="10" data-unit value="${tx(v.unit||'')}">
+        <details class="line-options"><summary>${v.type||v.stock?L('单独设置','Индивидуально','Custom'):L('修改类型或库存','Изменить тип или наличие','Override defaults')}</summary>
+        <select data-type>${choices([['',L('默认类型','Общий тип','Default type')],...types()],v.type)}</select>
+        <select data-stock>${choices([['',L('默认库存','Общее наличие','Default stock')],...stocks()],v.stock)}</select></details>`:
+        `<div>${r.line_total?'¥ '+Number(r.line_total).toFixed(2):''} ${statusBadge(r.status)}</div>`}
+      </div>`
+    }).join('')}
+    ${active.length?`<label class="grid-line">${L('本次总运费 ¥','Доставка за эти позиции ¥','Freight for these items ¥')}<input data-freight inputmode="decimal" maxlength="10" placeholder="0" value="${tx(sheet.freight)}"></label>
+      <small>${L('运费仅计入首个报价项。','Доставка учитывается один раз в первой заполненной строке.','Freight is included once in the first priced row.')}</small>
+      <output aria-live="polite"></output><button type="submit" class="supplier-button supplier-button--primary">${L('提交报价','Отправить цены','Send prices')}</button>
+      <div role="alert"></div>`:''}</form></details>`;
+}
+function groupedCards(data){
+  const groups=new Map();
+  for(const r of data.requests){
+    const k=orderKey(r);if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(r);
+  }
+  if(!data.requests.length||screen!=='work'||[...groups.values()].every(g=>g.length===1))return listCards(data);
+  const indices=new Map(data.requests.map((r,i)=>[r,i]));
+  return [...groups].map(([key,rows])=>rows.length===1?listCards({requests:rows},indices):groupCard(rows,key)).join('');
+}
+function readSheet(form){
+  const sheet=sheets.get(form.closest('[data-sheet]').dataset.sheet);
+  const items=[];
+  for(const el of form.querySelectorAll('[data-common]'))sheet[el.dataset.common]=el.value;
+  sheet.freight=form.querySelector('[data-freight]')?.value.trim().replace(',','.')||'';
+  for(const input of form.querySelectorAll('[data-unit]')){
+    const line=input.closest('[data-line]'),r=dashboardData.requests[+line.dataset.line];
+    const entry={unit:input.value.trim().replace(',','.'),type:line.querySelector('[data-type]').value,stock:line.querySelector('[data-stock]').value};
+    sheet.prices.set(r.public_number,entry);
+    if(entry.unit)items.push({number:r.public_number,quantity:Number(r.quantity),unit:entry.unit,type:entry.type||sheet.type,stock:entry.stock||sheet.stock});
+  }
+  const freight=sheet.freight||'0',valid=v=>/^\d{1,7}(?:\.\d{1,2})?$/.test(v);
+  const ok=valid(freight)&&items.every(i=>valid(i.unit)&&Number(i.unit)>0);
+  const total=items.reduce((sum,i)=>sum+Math.round(Number(i.unit)*100)*i.quantity,Math.round(Number(freight)*100))/100;
+  const text=ok?items.length+' '+L('项','поз.','items')+' · ¥ '+total.toFixed(2):L('请检查单价和运费','Проверьте цены и доставку','Check prices and freight');
+  form.querySelector('output').textContent=text;
+  return {items,freight,ok,text};
+}
+root.addEventListener('toggle',e=>{
+  if(!e.target.matches('[data-sheet]'))return;
+  const key=e.target.dataset.sheet;
+  if(e.target.open){
+    openOrders.add(key);
+    if(e.target.querySelector('[data-unit]'))readSheet(e.target.querySelector('form'));
+  }else if(e.target.isConnected)openOrders.delete(key);
+},true);
+root.addEventListener('input',e=>{
+  const form=e.target.closest('[data-grid]');
+  if(form){readSheet(form);form.querySelector('[role=alert]').textContent=''}
+});
+root.addEventListener('paste',e=>{
+  if(!e.target.matches('[data-unit]'))return;
+  const text=e.clipboardData.getData('text/plain').trimEnd();
+  if(!/[\r\n\t]/.test(text))return;
+  e.preventDefault();
+  const form=e.target.form,inputs=[...form.querySelectorAll('[data-unit]')];
+  const cells=text.split(/\r?\n/).map(v=>v.trim().replace(',','.'));
+  const start=inputs.indexOf(e.target);
+  if(cells.length+start>inputs.length||cells.some(v=>v&&!/^\d{1,7}(?:\.\d{1,2})?$/.test(v))){
+    form.querySelector('[role=alert]').textContent=L('请只粘贴一列单价并检查行数','Вставьте один столбец цен и проверьте число строк','Check the row count and paste one price column');return;
+  }
+  cells.forEach((v,i)=>inputs[start+i].value=v);
+  readSheet(form);
+});
+async function spreadsheet(form,file){
+  const warning=form.querySelector('[role=alert]');
+  const items=[...form.querySelectorAll('[data-unit]')].map(input=>{
+    const r=dashboardData.requests[Number(input.closest('[data-line]').dataset.line)];
+    return {id:r.public_number,name:localizedItemName(r),qty:Number(r.quantity),unit:input.value.replace(',','.'),input};
+  });
+  form.inert=true;
+  try{
+    const excel=await import('./order-excel.js?v=1');
+    if(!file){
+      if(items.some(i=>i.unit&&!/^\d{1,7}(?:\.\d{1,2})?$/.test(i.unit)))throw Error();
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([excel.workbook(items)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      link.download='EVLine-'+items[0].id+'.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }else{
+      if(file.size>2000000)throw Error();
+      const prices=excel.readPrices(new Uint8Array(await file.arrayBuffer()),items);
+      if(!form.isConnected)return;
+      if(items.some(i=>i.unit&&i.unit!==prices.get(i.id))&&!confirm(L('替换已填写的单价？','Заменить введённые цены?','Replace entered prices?')))return;
+      for(const item of items)item.input.value=prices.get(item.id);
+      readSheet(form);
+      form.querySelector('.grid-excel').open=false;
+    }
+    warning.textContent='';
+  }catch{warning.textContent=L('请核对本订单的表格和 D 列单价，不使用公式。','Проверьте шаблон заказа и цены в D без формул.','Check order template and column D. No formulas.')}
+  finally{form.inert=false}
+}
+root.addEventListener('click',e=>{
+  const button=e.target.closest('[data-export-grid]');
+  if(button)spreadsheet(button.form);
+});
+root.addEventListener('change',e=>{
+  if(!e.target.matches('[data-import-grid]'))return;
+  const file=e.target.files?.[0];e.target.value='';
+  if(file)spreadsheet(e.target.form,file);
+});
+async function sendSheet(form){
+  if(form.inert)return;
+  const {items,freight,ok,text}=readSheet(form);
+  const warning=form.querySelector('[role=alert]');
+  if(!ok||!items.length||items.some(i=>!i.type||!i.stock)){
+    warning.textContent=L('请填写单价，选择类型和库存','Укажите цены, тип и наличие','Enter prices, type and stock');return;
+  }
+  if(!confirm(L('提交报价？','Отправить цены?','Send prices?')+' '+text))return;
+  form.inert=true;
+  const key=form.closest('[data-sheet]').dataset.sheet;
+  try{
+    await post(hubPath,{action:'quoteOrder',items,freight});
+    sheets.delete(key);
+    if(form.isConnected){
+      form.innerHTML='<strong>'+L('已提交','Отправлено','Sent')+' · '+text+'</strong>';
+      await loadDashboard();
+    }
+  }catch{
+    if(form.isConnected){form.inert=false;warning.textContent=L('未确认提交。请刷新并检查报价。','Проверьте отправку после обновления страницы','Refresh to verify whether the quote was received')}
+  }
+}
+
+function listCards(data,indices){
   let previous;
   const headings={1:L("待报价","Нужна цена","To quote"),2:L("待发货","К отправке","To ship"),
     3:L("新消息","Новые сообщения","New messages"),4:L("其他订单","Другие заказы","Other orders")};
   return data.requests.map((r,i)=>{
+    if(indices)i=indices.get(r);
     const group=r.priority<4?r.priority:r.last_reply>r.seen?3:4;
     const heading=screen==="work"&&group!==previous?'<h2 class="hub-group">'+headings[group]+'</h2>':"";
     previous=group;
@@ -1325,7 +1478,7 @@ function renderDashboardPage(data){
     <h1 class="hub-title">${labels[tabs.indexOf(screen)]}</h1>
     ${screen==="chats"?'<button class="hub-card pinned" data-general><strong>'+(unread.general?'<i class="dot"></i>':'')+generalTitle()+' · EVLine</strong></button>':""}
     <input class="hub-search" type="search" value="${tx(searchTerm)}" placeholder="${L("配件、车型、订单号或 VIN","Деталь, авто, заказ или VIN","Part, car, order or VIN")}">
-    <div data-hub-list>${listCards(data)}</div>
+    <div data-hub-list>${groupedCards(data)}</div>
     <div class="hub-pages">${offset?'<button data-page="-30">‹ '+L("上一页","Назад","Previous")+'</button>':""}
     ${data.more?'<button data-page="30">'+L("下一页","Далее","Next")+' ›</button>':""}</div>
     <nav class="hub-nav">${tabs.map((key,i)=>`<button data-tab="${key}" aria-current="${key===screen}">
@@ -1525,7 +1678,7 @@ async function loadRequest(poll=false){
   seen(itemPath(),data.tracking_events.find(e=>e.status==="sent")?.created_at);
 }
 function pollHub(){
- if(composing||document.hidden||!token||root.querySelector("button[type=submit]:disabled"))return;
+ if(composing||document.hidden||!token||root.querySelector("[data-sheet][open]")||root.querySelector("button[type=submit]:disabled"))return;
  (page==="dashboard"?loadDashboard(true):loadRequest(true)).catch(()=>null);
 }
 setInterval(pollHub,15000);
@@ -1545,6 +1698,7 @@ root?.addEventListener("change", (event) => {
 root?.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.target;
+  if(form.matches("[data-grid]"))return sendSheet(form);
   const button = form.querySelector("button[type='submit']");
   const requestToken = supplierTokenForElement(form);
   const destination=current;

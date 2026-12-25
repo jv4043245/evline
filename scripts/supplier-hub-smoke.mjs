@@ -140,6 +140,7 @@ try{
   try{
    const res=path.startsWith("/api/supplier/dashboard/")?await dashApi(ctx):
      path.startsWith("/api/supplier/request/")?await api[({"GET":"onRequestGet","POST":"onRequestPost","PATCH":"onRequestPatch"})[req.method()]](ctx):
+     path==="/api/admin/cash-rates"?Response.json({cny:{rate:6,date:'25.12.2026',time:'10:00'},usd:{rate:40,date:'25.12.2026',time:'10:00'}}):
      path==="/api/admin/partners"?await manager(ctx):
      path.startsWith("/api/admin/supplier-requests/")&&req.method()==="PATCH"?await reply({...ctx,params:{id:path.split('/').at(-1)}}):
      path.startsWith("/api/admin/supplier-hub")?await admin[req.method()==="GET"?"onRequestGet":"onRequestPost"](ctx):
@@ -155,7 +156,13 @@ try{
  });
  const click=s=>pg.locator(s).first().click(),fill=(s,v)=>pg.locator(s).first().fill(v);
  const show=async()=>assert(await pg.evaluate(()=>document.body.scrollWidth<=innerWidth));
- await pg.goto("https://test.local/supplier/dashboard/"+d);await pg.waitForSelector('[data-part]');await show();
+ const openSheet=async()=>{
+  const sheet=pg.locator('.order-sheet').first();
+  await sheet.waitFor();
+  if(!await sheet.evaluate(el=>el.open))await sheet.locator(':scope>summary').click();
+  await pg.waitForSelector('[data-part]');
+ };
+ await pg.goto("https://test.local/supplier/dashboard/"+d);await openSheet();await show();
  const photo=await pg.evaluate(async()=>{
    const canvas=document.createElement("canvas");
    canvas.width=canvas.height=1280;
@@ -189,7 +196,7 @@ try{
  await field.fill("");
  await pg.waitForTimeout(450);
  await click('[data-tab=chats]');await click('[data-general]');await fill('textarea','你好');await click('button[type=submit]');await pg.waitForFunction(()=>document.querySelector('textarea')?.value==='');await show();
- await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");await show();await click('[data-tab=work]');await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
+ await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");await show();await click('[data-tab=work]');await openSheet();await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
  await pg.goBack();await pg.waitForSelector('[data-part]');
  await pg.goForward();await pg.waitForSelector('[data-message-form]');
  await fill('[data-message-form] textarea','草稿');
@@ -200,7 +207,7 @@ try{
  assert.equal(await pg.inputValue('[data-message-form] textarea'),'草稿','draft after changing language');
  await click('[data-back]');await click('[data-tab=chats]');await click('[data-general]');
  assert.equal(await pg.inputValue('[data-message-form] textarea'),'','no cross-thread draft');
- await click('[data-back]');await click('[data-tab=work]');await click('[data-part]');
+ await click('[data-back]');await click('[data-tab=work]');await openSheet();await click('[data-part]');
  assert.equal(await pg.inputValue('[data-message-form] textarea'),'草稿','draft on return');
  await click('[data-supplier-lang=zh]');await pg.waitForFunction(()=>document.documentElement.lang.startsWith("zh"));
  await click('[data-received]');await pg.waitForSelector('[data-received]',{state:'detached'});await fill('[data-message-form] textarea','你好');await click('[data-message-form] button');await pg.waitForSelector('[data-thread] .supplier-chat');await click('.hub-offer summary');
@@ -210,7 +217,10 @@ try{
  await pg.goto("https://test.local/admin/?tab=china");await pg.waitForTimeout(700);await show();
  if(await pg.locator('[data-china-request-panel][aria-hidden=false]').count())await click('[data-china-request-panel] [data-china-request-close]');await click('[data-hub-open]');await pg.waitForSelector('.china-hub select');await show();
  await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
- await click('[data-china-open-preorder]');await pg.waitForSelector('[data-china-reply-text]');console.log("PASS admin room and request");
+ await pg.waitForSelector('.china-order-group summary');
+ assert.equal(await pg.locator('.china-order-group').count(),1);
+ await pg.waitForFunction(()=>document.querySelector('.china-order-group [data-cny]')?.textContent.includes('81,00'));
+ await click('.china-order-group summary');await click('[data-china-open-preorder]');await pg.waitForSelector('[data-china-reply-text]');console.log("PASS admin room and request");
  await click('[data-china-preorder-panel] [data-china-preorder-close]');await click('[data-china-request-open]');
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
  await click('[data-china-preorder-form] button[type=submit]');await pg.waitForSelector('.china-hub [name=item_name_cn]');
@@ -223,7 +233,7 @@ try{
  await show();
  const chooseTest=()=>pg.locator("a.card").filter({hasText:"Test"}).click();
  if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-home.png'});
- await chooseTest();await pg.waitForSelector(".part");await show();
+ await chooseTest();await click(".order-group summary");await pg.waitForSelector(".part");await show();
  assert.equal(await pg.locator('.order').count(),1);
  assert.equal(await pg.locator('.part').count(),5);
  await fill('input[type=search]','SAMPLE12345');
@@ -287,7 +297,7 @@ try{
  assert.equal(await pg.locator('.part').count(),0);
  await click('#logout');await pg.waitForSelector('#auth');
  await fill('[name=key]','synthetic-admin');await click('#auth button');await pg.waitForSelector('.tabs');
- for(const sample of samples)await p.deleteSupplierRequest(env,sample.request.id);
+
  await show();console.log('PASS mobile manager login, switch, chats, history, drafts');
  const received=async()=>{
    await pg.waitForFunction(()=>[...document.querySelectorAll('.supplier-chat__attachment img')].some(im=>im.naturalWidth>0));
@@ -298,6 +308,42 @@ try{
  await pg.goto('https://test.local/supplier/dashboard/'+d);
  await click('[data-tab=chats]');await click('[data-general]');await received();
  console.log('PASS camera and gallery, isolated drafts, retry, captions and both Chinese chat views');
+ db.exec("SAVEPOINT grid");
+ await pg.goto("https://test.local/supplier/dashboard/"+d+"?lang=zh");
+ await openSheet();
+ assert.equal(await pg.locator('.order-sheet').count(),1);
+ await pg.selectOption('[data-common=type]','original');await pg.selectOption('[data-common=stock]','in_stock');
+ await pg.locator('[data-unit]').first().evaluate(el=>{
+   const e=new Event('paste',{bubbles:true,cancelable:true});
+   Object.defineProperty(e,'clipboardData',{value:{getData:()=>'100\n20,50'}});el.dispatchEvent(e);
+ });
+ await fill('[data-freight]','10');
+ assert.equal(await pg.locator('[data-unit]').nth(1).inputValue(),'20.50');
+ const total=await pg.locator('[data-grid] output').textContent();
+ await show();
+ if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-sheet.png',fullPage:true});
+ await click('.grid-excel summary');
+ const [download]=await Promise.all([pg.waitForEvent('download',{timeout:5000}),click('[data-export-grid]')]);
+ const bytes=fs.readFileSync(await download.path());
+ assert.equal(bytes.subarray(0,2).toString(),'PK');
+ await download.delete();
+ for(const input of await pg.locator('[data-unit]').all())await input.fill('');
+ await pg.locator('[data-import-grid]').setInputFiles({name:'prices.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:bytes});
+ await pg.waitForFunction(()=>document.querySelector('[data-unit]')?.value==='100',null,{timeout:4000});
+ assert.equal(await pg.locator('[data-unit]').nth(1).inputValue(),'20.5');
+ assert(await pg.evaluate(async()=>{
+   const excel=await import('/supplier/order-excel.js?v=1');
+   const item={id:'SR-1',name:'车门 & <左>',qty:1,unit:'10'};
+   try{excel.readPrices(excel.workbook([item]),[{...item,id:'SR-2'}]);return false}catch{return true}
+ }));
+ console.log('PASS Excel export, reimport and wrong order rejection');
+ await click('[data-grid] button[type=submit]');
+ await pg.waitForFunction(()=>document.querySelectorAll('[data-unit]').length===1);
+ const prices=db.prepare("SELECT price_cny FROM supplier_quotes WHERE supplier_request_id NOT IN (?,?)").all(b.request.id,last.request.id);
+ assert(total.includes(prices.reduce((v,x)=>v+x.price_cny,0).toFixed(2)));
+ db.exec("ROLLBACK TO grid; RELEASE grid");
+ for(const sample of samples)await p.deleteSupplierRequest(env,sample.request.id);
+ console.log('PASS mobile order sheet and combined submission');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 
@@ -342,7 +388,21 @@ assert.equal(refused.payment.status,"paid");
 assert.equal((await callAdmin({id:s.id,thread:b.request.id,action:"refund",note:"Confirmed"})).status,200);
 assert.equal((await dash("work")).requests.length,1);
 for(let i=0;i<81;i++)await p.createSupplierRequest(env,'test',{item_name:'фара',supplier_name:'Test'});
-n=0;assert.equal((await dash("work",60)).requests.length,22);assert(n<=3);
+n=0;const large=await dash('work');assert.equal(large.requests.length,82);assert(!large.more);assert(n<=3);
+assert.equal((await dash('work',0,large.requests[11].public_number)).requests.length,82);
+assert.equal((await p.listChinaPreorders(env,{grouped:true,limit:1})).length,83);
+const rows=large.requests.filter(r=>r.status==='sent').map(r=>({number:r.public_number,type:'original',stock:'in_stock',quantity:r.quantity,unit:'12.30'}));
+const bulk=(items,who=s,key=d)=>p.quoteOrder(env,who,{items,freight:'10.00'},key);
+await assert.rejects(bulk(rows,{id:'supplier_byd'}),e=>e.status===409);
+await assert.rejects(bulk([...rows,{...rows[0],number:'missing'}]),e=>e.status===409);
+await assert.rejects(bulk([rows[0],rows[0]]),e=>e.status===422);
+const offerResult=await bulk(rows);
+assert.equal(offerResult.count,rows.length);
+assert.equal(offerResult.total,(rows.reduce((n,r)=>n+r.quantity*1230,1000))/100);
+await assert.rejects(bulk(rows),e=>e.status===409);
+assert.equal(db.prepare("SELECT COUNT(*) n FROM supplier_quote_amounts WHERE freight_cny=10 AND unit_cny=12.30").get().n,1);
+console.log('PASS unsplit 82 items, order search, quantity and one freight, invalid rows, supplier isolation and repeat');
+
 n=0;assert.equal((await p.listChinaPreorders(env,{limit:120})).length,83);assert(n<30);
 await assert.rejects(p.createSupplierRequest(env,'test',{supplier_name:'Test',item_name:'фара',request_text:'Цена 500 грн'}));
 await callAdmin({id:s.id,action:"rotate"});

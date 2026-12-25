@@ -2086,17 +2086,24 @@ export async function listChinaPreorders(env, options = {}) {
     binds.push(orderId);
   }
 
-  const rows = await safeSelect(
-    env,
-    `SELECT supplier_requests.*
-    FROM supplier_requests
-    LEFT JOIN orders ON orders.id = supplier_requests.order_id
-    ${clauses.length ? `WHERE ${clauses.join(" AND ")}` : ""}
-    ORDER BY supplier_requests.updated_at DESC, supplier_requests.created_at DESC,supplier_requests.id DESC
-    LIMIT ? OFFSET ?`,
-    ...binds,
-    limit,Math.max(0,integer(options.offset)||0)
-  );
+  const source=` FROM supplier_requests LEFT JOIN orders ON orders.id=supplier_requests.order_id
+    ${clauses.length?'WHERE '+clauses.join(' AND '):''}`;
+  const offset=Math.max(0,integer(options.offset)||0);
+  let rows,more=false;
+  if(options.grouped){
+    const count=Math.min(limit,30);
+    const page=await env.DB.prepare(`WITH eligible AS (SELECT supplier_requests.* ${source}),
+      batches AS (SELECT supplier_id,order_id,ROW_NUMBER() OVER(ORDER BY MAX(updated_at) DESC,order_id,supplier_id) AS pos
+        FROM eligible GROUP BY supplier_id,order_id)
+      SELECT e.*,b.pos FROM eligible e JOIN batches b USING(supplier_id,order_id)
+      WHERE b.pos>? AND b.pos<=? ORDER BY b.pos,e.created_at,e.public_number`).bind(...binds,offset,offset+count+1).all();
+    more=page.results.some(r=>r.pos>offset+count);
+    rows=page.results.filter(r=>r.pos<=offset+count);
+  }else{
+    rows=await safeSelect(env,`SELECT supplier_requests.* ${source}
+      ORDER BY supplier_requests.updated_at DESC,supplier_requests.created_at DESC,supplier_requests.id DESC
+      LIMIT ? OFFSET ?`,...binds,limit,offset);
+  }
 
   await ensureHub(env);
   const bundles=[];
@@ -2134,6 +2141,7 @@ export async function listChinaPreorders(env, options = {}) {
         supplier_link:supplierInterfacePath("/supplier/request/"+row.access_token)});
     }
   }
+  if(options.grouped)bundles.more=more;
   return bundles;
 }
 
@@ -2242,4 +2250,67 @@ export async function supplierReceipt(env,token,payload) {
     env.DB.prepare("UPDATE supplier_requests SET status='viewed',updated_at=? WHERE id=? AND status='sent'").bind(now,row.id)
   ]);
   return {ok:true};
+}
+
+
+// Dashboard quotes only create first offers. Revisions stay in the individual dialogue.
+export async function quoteOrder(env,supplier,payload,token) {
+  const fail=(status=422)=>{throw Object.assign(new Error(status===409?'Order changed':'Invalid quote rows'),{status})};
+  const items=payload.items;
+  if(!Array.isArray(items)||!items.length||items.length>500||new Set(items.map(i=>i?.number)).size!==items.length)fail();
+  const money=value=>{
+    if(!/^\d{1,7}(?:\.\d{1,2})?$/.test(String(value)))fail();
+    return Math.round(Number(value)*100);
+  };
+  const freight=money(payload.freight);
+  const lines=items.map((item,index)=>{
+    if(!item||typeof item.number!=='string'||!QUOTE_TYPES.has(item.type)||
+      !['in_stock','order_needed'].includes(item.stock)||!Number.isSafeInteger(item.quantity)||item.quantity<1)fail();
+    const unit=money(item.unit);
+    if(!unit||!Number.isSafeInteger(unit*item.quantity+freight))fail();
+    return {number:item.number,quantity:item.quantity,type:item.type,stock:item.stock,unit,
+      freight:index===0?freight:0,id:crypto.randomUUID(),event:crypto.randomUUID()};
+  });
+  const db=env.DB,now=new Date().toISOString(),input=JSON.stringify(lines);
+  const join=` FROM json_each(?) j JOIN supplier_requests r ON r.public_number=json_extract(j.value,'$.number')
+    WHERE r.supplier_id=? AND r.status IN ('sent','viewed','needs_info') AND r.public_number NOT LIKE 'SR-QA-%'
+    AND r.quantity=json_extract(j.value,'$.quantity') AND COALESCE(r.selected_quote_id,'')=''
+    AND NOT EXISTS(SELECT 1 FROM supplier_quotes q WHERE q.supplier_request_id=r.id)
+    AND NOT EXISTS(SELECT 1 FROM supplier_payments p WHERE p.supplier_request_id=r.id AND p.status!='canceled')
+    AND EXISTS(SELECT 1 FROM suppliers WHERE id=r.supplier_id AND dashboard_access_token=?)`;
+  const rows=(await db.prepare('SELECT r.id,r.order_id,r.supplier_id,r.supplier_name,r.public_number'+join).bind(input,supplier.id,token).all()).results;
+  if(rows.length!==lines.length||new Set(rows.map(r=>r.order_id)).size!==1)fail(409);
+  // Repeat the complete eligibility check inside the transaction. The NOT NULL
+  // constraint rejects every line together if any price was posted concurrently.
+  const guard=`WITH validated AS (SELECT count(*)=? AND count(DISTINCT r.order_id)=1 AS ok ${join})
+    INSERT INTO supplier_quotes(id,supplier_request_id,order_id,supplier_id,quote_type,availability,price_cny,quantity,status,created_at,updated_at)
+    SELECT j.value->>'$.id',r.id,r.order_id,r.supplier_id,j.value->>'$.type',j.value->>'$.stock',
+      ((j.value->>'$.unit')*r.quantity+(j.value->>'$.freight'))/100.0,r.quantity,
+      CASE WHEN (SELECT ok FROM validated) THEN 'new' ELSE NULL END,?,?
+    FROM json_each(?) j JOIN supplier_requests r ON r.public_number=j.value->>'$.number' AND r.supplier_id=?`;
+  let writes;
+  try{
+    writes=await db.batch([
+      db.prepare(guard).bind(lines.length,input,supplier.id,token,now,now,input,supplier.id),
+      db.prepare(`INSERT INTO supplier_quote_amounts(quote_id,unit_cny,freight_cny)
+        SELECT value->>'$.id',(value->>'$.unit')/100.0,(value->>'$.freight')/100.0 FROM json_each(?)`).bind(input),
+      db.prepare(`UPDATE supplier_requests SET status='quoted',updated_at=?,delivery_cost_updated_at=?,
+        delivery_cost_cny=(SELECT freight_cny FROM supplier_quote_amounts a JOIN supplier_quotes q ON q.id=a.quote_id WHERE q.supplier_request_id=supplier_requests.id)
+        WHERE id IN (SELECT q.supplier_request_id FROM json_each(?) j JOIN supplier_quotes q ON q.id=j.value->>'$.id')`).bind(now,now,input),
+      db.prepare(`INSERT INTO supplier_tracking_events(id,supplier_request_id,order_id,supplier_id,status,tracking_number,comment_cn,comment_translated,created_at)
+        SELECT j.value->>'$.event',q.supplier_request_id,q.order_id,q.supplier_id,'quoted','','','',?
+        FROM json_each(?) j JOIN supplier_quotes q ON q.id=j.value->>'$.id'`).bind(now,input)
+    ]);
+  }catch(error){
+    if(/constraint|unique/i.test(error.message))fail(409);
+    throw error;
+  }
+  if(writes[0].meta.changes!==lines.length)fail(409);
+  const total=lines.reduce((n,l)=>n+l.unit*l.quantity,freight)/100;
+  const chatId=chinaManagerChatId(env,rows[0]);
+  if(chatId&&env.TELEGRAM_BOT_TOKEN){
+    const order=await loadOrder(env,rows[0].order_id).catch(()=>null);
+    await sendTelegramMessageDetailed(env,chatId,`${supplier.display_name} · ${order?.order_number||lines[0].number}\nПолучены цены по заказу · ${lines.length} поз.\nС доставкой ${total.toFixed(2)} CNY\nhttps://evline.com.ua/admin/?tab=china`).catch(()=>null);
+  }
+  return {ok:true,count:lines.length,total};
 }

@@ -1478,3 +1478,30 @@ body .supplier-passport-actions details[open]{flex-basis:100%}
 .parcel summary,.parcel label{display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
 body .parcel label input[type=checkbox]{width:20px;min-height:20px}
 .track-tag{background:#e0f4ed;color:#07533b;padding:5px 8px;border-radius:14px}
+
+.order-sheet summary{cursor:pointer;overflow-wrap:anywhere}
+.order-sheet>summary>span{color:#076849;font-weight:650;margin-top:6px}
+.order-sheet>summary{min-height:48px}
+.order-sheet[open]>summary{padding-bottom:12px;border-bottom:1px solid #dae6df}
+.grid-line,.grid-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,32%);gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid #dbe8e1}
+.grid-settings{grid-template-columns:1fr 1fr;border:none}
+.grid-line button{color:#075642;font-size:16px;font-weight:650;text-align:left;border:none;background:none;padding:0;min-height:44px;overflow-wrap:anywhere}
+.grid-line small{display:block;font-weight:400}
+.order-sheet input,.order-sheet select{max-width:100%;min-width:0;width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #b3c9be;padding:7px;background:white;color:#14382e;box-sizing:border-box}
+.line-options{grid-column:1/-1}
+.line-options summary{color:#436556;font-size:14px;padding:6px 0}
+.line-options select{width:48%}
+.order-sheet output{display:block;font-size:19px;font-weight:700;margin:12px 0}
+.order-sheet button[type=submit]{width:100%;font-size:16px}
+.order-sheet [role=alert]{color:#9b3425}
+.order-sheet .grid-line>div{overflow-wrap:anywhere;font-size:14px}
+
+.grid-excel{margin:4px 0 8px}
+.grid-excel summary{font-size:14px;color:#06664f;padding:10px 0}
+.grid-excel button,.grid-excel label{background:#edf6f1;color:#07503c;border:none;border-radius:8px;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font:inherit;cursor:pointer}
+.grid-excel small{display:block;margin-bottom:8px}
+.grid-settings select{appearance:none}
+.order-sheet input:focus{outline:2px solid #007855}
+.order-sheet>summary{list-style:none}
+.order-sheet>summary::-webkit-details-marker{display:none}
+.order-sheet input{scroll-margin-bottom:120px}

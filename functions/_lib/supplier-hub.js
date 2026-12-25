@@ -36,12 +36,12 @@ export async function dashboard(env,supplier,params) {
   if(history)return historyPage(env,supplier,q,offset);
   const where= chats ? "r.status!='draft'" :
     "r.status NOT IN ('draft','closed','canceled','china_warehouse') AND COALESCE(f.resolution,'')=''";
-  const sql=`SELECT CASE
+  const sql=`WITH eligible AS (SELECT r.order_id AS internal_group, CASE
     WHEN r.status IN ('sent','viewed') AND p.id IS NULL THEN 1
     WHEN p.status='paid' AND r.status IN ('accepted','purchased','problem') THEN 2
     ELSE 4 END AS priority,
-    (SELECT MIN(sibling.public_number) FROM supplier_requests sibling WHERE sibling.supplier_id=r.supplier_id
-      AND sibling.order_id=r.order_id AND sibling.status NOT IN ('draft','canceled')) AS parcel_group,
+    MIN(r.public_number) OVER(PARTITION BY r.order_id) AS parcel_group,
+    qt.price_cny AS line_total,
     r.public_number,r.car,r.car_year,r.item_name_cn,r.item_name_ru,r.quantity,r.access_token,
     r.status,r.updated_at,r.created_at,r.item_name,r.vin,f.received_at,
     p.status AS payment_status,p.paid_at,p.requested_amount,p.requested_currency,p.paid_amount,p.paid_currency,
@@ -50,23 +50,29 @@ export async function dashboard(env,supplier,params) {
     COALESCE(rd.seen,'') AS seen
     FROM supplier_requests r LEFT JOIN supplier_payments p ON p.id=COALESCE(NULLIF(r.payment_id,''),
     (SELECT id FROM supplier_payments WHERE supplier_request_id=r.id ORDER BY created_at DESC LIMIT 1)) AND p.supplier_request_id=r.id
-    LEFT JOIN supplier_quotes qt ON qt.id=COALESCE(NULLIF(p.supplier_quote_id,''),r.selected_quote_id)
+    LEFT JOIN supplier_quotes qt ON qt.id=COALESCE(NULLIF(p.supplier_quote_id,''),NULLIF(r.selected_quote_id,''),
+      (SELECT id FROM supplier_quotes WHERE supplier_request_id=r.id AND status!='rejected' ORDER BY created_at DESC,rowid DESC LIMIT 1))
     LEFT JOIN supplier_quote_amounts a ON a.quote_id=qt.id
     LEFT JOIN supplier_followup f ON f.request_id=r.id
     LEFT JOIN supplier_reads rd ON rd.thread=r.id AND rd.supplier_id=r.supplier_id AND rd.reader='supplier'
-    WHERE r.supplier_id=? AND r.public_number NOT LIKE 'SR-QA-%' AND ${where} AND (?='' OR instr(lower(
-    COALESCE(r.item_name_cn,'')||' '||COALESCE(r.item_name,'')||' '||COALESCE(r.car,'')||' '||
-    COALESCE(r.vin,'')||' '||COALESCE(qt.part_number,'')||' '||r.public_number),lower(?))>0)
-    ORDER BY ${chats?"(last_reply>seen) DESC,":"CASE WHEN priority<4 THEN priority WHEN last_reply>seen THEN 3 ELSE 4 END,"}
-      parcel_group DESC,r.updated_at DESC,r.id LIMIT 31 OFFSET ?`;
-  const {results}=await env.DB.prepare(sql).bind(supplier.id,q,q,offset).all();
+    WHERE r.supplier_id=? AND r.public_number NOT LIKE 'SR-QA-%' AND ${where}),
+    matched AS (SELECT internal_group,MIN(CASE WHEN priority<4 THEN priority WHEN last_reply>seen THEN 3 ELSE 4 END) AS queue,
+      MAX(updated_at) AS recent,MAX(last_reply>seen) AS fresh
+      FROM eligible GROUP BY internal_group HAVING ?='' OR MAX(instr(lower(
+      COALESCE(item_name_cn,'')||' '||COALESCE(item_name,'')||' '||COALESCE(car,'')||' '||
+      COALESCE(vin,'')||' '||COALESCE(part_number,'')||' '||public_number),lower(?)))>0),
+    ranked AS (SELECT *,row_number() OVER(ORDER BY ${chats?'fresh DESC':'queue'}, recent DESC,internal_group) AS pos FROM matched)
+    SELECT e.*,g.pos FROM ranked g JOIN eligible e USING(internal_group)
+    WHERE pos>? AND pos<=? ORDER BY pos,e.priority,e.created_at,e.public_number`;
+  const {results}=await env.DB.prepare(sql).bind(supplier.id,q,q,offset,offset+31).all();
+  const requests=results.filter(row=>row.pos<=offset+30).map(({internal_group,pos,...row})=>row);
   const unread=await env.DB.prepare(`SELECT
     (SELECT COUNT(*) FROM supplier_room m WHERE supplier_id=? AND sender='manager' AND created_at>
     COALESCE((SELECT seen FROM supplier_reads WHERE supplier_id=m.supplier_id AND thread='' AND reader='supplier'),'')) AS general,
     (SELECT COUNT(DISTINCT e.supplier_request_id) FROM supplier_tracking_events e WHERE supplier_id=? AND status='sent' AND created_at>
     COALESCE((SELECT seen FROM supplier_reads WHERE supplier_id=e.supplier_id AND thread=e.supplier_request_id AND reader='supplier'),'')) AS parts`)
     .bind(supplier.id,supplier.id).first();
-  return {supplier:{display_name:supplier.display_name},requests:results.slice(0,30),more:results.length>30,unread};
+  return {supplier:{display_name:supplier.display_name},requests,more:results.some(r=>r.pos>offset+30),unread};
 }
 export async function room(env,supplier,reader,before) {
   await ensureHub(env);

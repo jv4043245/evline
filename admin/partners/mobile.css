@@ -67,3 +67,9 @@ main:has(#chat) .back{position:sticky;top:0;background:#f3f8f6;z-index:3;height:
 .composer small,.recipient{display:block;font-size:14px;color:#103e35;overflow-wrap:anywhere}
 .order .row>a{display:inline-flex;align-items:center;min-height:44px}
 .msg b{display:block;font-size:17px}
+
+.order-group{margin:12px 0;background:white;border:1px solid #d9e6df;border-radius:14px}
+.order-group summary{padding:16px;cursor:pointer;font-size:17px;font-weight:650}
+.order-group .order{margin:0;border:0}
+.order-group small,[data-cash-note],.cash-value{display:block;line-height:1.45;font-weight:400;margin:5px 0}
+.cash-value{color:#075b48;font-size:15px}
