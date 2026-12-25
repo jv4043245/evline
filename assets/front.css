@@ -14,3 +14,12 @@
 .front-link img{width:clamp(84px,16vw,150px);height:auto;border-radius:10px}
 .front-link:hover{text-decoration:underline}
 .front-card .front-variant{margin:0 18px 16px;padding:10px 12px;min-height:44px;min-width:0;border:1px solid #96b5a5;border-radius:10px;font:inherit;font-size:16px;background:white;color:#10261e}
+
+html:has(#front-viewer[open]){overflow:hidden}
+#front-viewer{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:14px;background:#101b17;color:white;width:min(96vw,1120px);max-width:96vw;max-height:96dvh}
+#front-viewer::backdrop{background:rgba(3,10,7,.86)}
+#front-viewer img{display:block;width:100%;height:auto;max-height:calc(96dvh - 100px);object-fit:contain}
+#front-viewer div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;text-align:center;font-size:14px;line-height:1.35}
+#front-viewer button{width:44px;height:44px;flex:none;border:1px solid #ffffff55;border-radius:50%;background:#101b17ed;color:white;cursor:pointer;padding:0;font:25px/42px Arial}
+#front-viewer button:hover{background:#097548}
+#front-viewer>button{position:absolute;top:10px;right:10px}
