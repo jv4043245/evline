@@ -14,6 +14,7 @@ const empty=s=>'<p class="empty">'+esc(s)+'</p>';
 const dot=n=>n?'<span class="badge">'+n+' нов.</span>':'';
 const loginKey=()=>localStorage.getItem(authKey);
 function signIn(){
+  sessionStorage.removeItem('crmDraft');
   epoch++;serial++;data=null;drafts.clear();photos.clear();positions.clear();filters.clear();logout.hidden=true;
   main.innerHTML='<form class="panel" id="auth"><h1>Поставщики</h1><p>Вход для менеджеров EVLine</p><label>Ключ доступа к CRM<input type="password" name="key" autocomplete="current-password" required></label><button class="primary">Войти</button><p role="alert" class="error"></p></form>';
 }
@@ -29,11 +30,11 @@ async function api(path,body,method='POST',key=loginKey()){
 }
 function home(d){
   const pending=d.suppliers.reduce((n,s)=>n+s.waiting,0);
-  return '<h1>Поставщики</h1><p class="muted">Заявок без ответа · '+pending+'</p>'+
+  return '<h1>Поставщики</h1><p class="muted">Ждём поставщика · '+pending+'</p>'+
     (d.suppliers.map(s=>`<a class="card" href="${esc(hash(s.id))}">
-      <span class="avatar">${esc(s.display_name.slice(0,2).toUpperCase())}</span>
+      <span class="avatar">${esc(s.display_name.slice(0,3).toUpperCase())}</span>
       <div class="grow"><strong>${esc(s.display_name)}</strong>${dot(s.unread+s.general)?'<div>'+dot(s.unread+s.general)+'</div>':''}
-      <small>В работе ${s.active} · Выполнено ${s.done}</small>
+      ${s.replies?`<strong>Нужен наш ответ · ${s.replies}</strong>`:""}<small>В работе ${s.active} · Выполнено ${s.done}</small>
       ${s.payments?'<small>Оплат в истории · '+s.payments+'</small>':''}</div></a>`).join('')||empty('Поставщиков пока нет'));
 }
 const statusNames={sent:'Ждём ответ',viewed:'Просмотрено',needs_info:'Нужно уточнение',quoted:'Есть цена',
@@ -55,20 +56,21 @@ function status(r){
 function directory(d){
   const {id,thread}=route, paid=thread==='payments', f=route.filter;
   const tabs=[['open','В работе'],['done','Выполнено'],['all','Все']];
+  if(d.items.some(r=>r.needs_reply&&r.bucket==='open')||f.tab==='reply') tabs.unshift(['reply','Ответить']);
   return back(paid?id:'',paid?d.name:'Поставщики')+'<h1>'+esc(paid?'Оплаты · '+d.name:d.name)+'</h1>'+
     (paid?'':`<a class="card" href="${esc(hash(id,'general'))}"><span class="avatar">${chatIcon}</span>
     <div class="grow"><strong>Общий чат</strong><span class="snip">${esc(d.last?.ru|| (d.last?'Вложение':'Написать поставщику'))}</span></div>${dot(d.last?.unread)}</a>
     <div class="row"><b>Заявки</b><a href="${esc(hash(id,'payments'))}">История оплат ›</a></div>
     <nav class="tabs">${tabs.map(([key,label])=>{
-      const rows=d.items.filter(r=>key==='all'||r.bucket===key);
-      return '<button data-tab="'+key+'" aria-pressed="'+(f.tab===key)+'">'+label+' '+rows.length+(rows.some(r=>r.unread)?' •':'')+'</button>';
+      const rows=d.items.filter(r=>key==='all'||r.bucket===key||(key==='reply'&&r.needs_reply&&r.bucket==='open'));
+      return '<button data-tab="'+key+'" aria-pressed="'+(f.tab===key)+'">'+label+' '+rows.length+(rows.some(r=>r.unread)?' · '+rows.filter(r=>r.unread).length+' нов.':'')+'</button>';
     }).join('')}</nav>`)+
     '<input type="search" placeholder="Деталь, заказ, авто или VIN" aria-label="Поиск" value="'+esc(f.q)+'"><div id="list">'+list(d)+'</div>';
 }
 function list(d){
   const f=route.filter, paid=route.thread==='payments';
   const q=f.q.trim().toLowerCase();
-  const rows=d.items.filter(r=>(paid||q||f.tab==='all'||r.bucket===f.tab)&&
+  const rows=d.items.filter(r=>(paid||q||f.tab==='all'||r.bucket===f.tab||(f.tab==='reply'&&r.needs_reply&&r.bucket==='open'))&&
     [r.public_number,r.order_number,r.payment_number,r.item_name,r.car,r.car_year,r.vin,r.part_number].join(' ').toLowerCase().includes(q));
   if(!rows.length)return empty(q?'Ничего не найдено':paid?'Оплат пока нет':f.tab==='done'?'Завершённых заявок нет':'Здесь пока нет заявок');
   if(paid)return rows.map(r=>{
@@ -85,13 +87,13 @@ function list(d){
   }
   return (q?'<small>По всем статусам · '+rows.length+'</small>':'')+[...orders].map(([num,items])=>{
     const first=items[0];
-    return `<section class="order"><div><div class="row"><b>${esc([first.car,first.car_year].filter(Boolean).join(' ')||'Запчасти')}</b><small>${esc(first.order_number||'')}</small></div>
+    return `<section class="order"><div><div class="row"><b>${esc([first.car,first.car_year].filter(Boolean).join(' ')||'Запчасти')}</b><a href="/admin/?tab=orders&order=${encodeURIComponent(first.order_id)}">${esc(first.order_number||'Заказ')} ›</a></div>
       ${first.vin?'<small>'+esc(first.vin)+'</small>':''}</div>`+
       items.map(r=>`<a class="part" href="${esc(hash(route.id,r.id))}">
         <div class="row"><small>${esc(r.public_number)} · ${date(r.updated_at)}</small>${dot(r.unread)}</div>
         <b>${esc(r.item_name||'Деталь')}${r.quantity>1?' × '+Number(r.quantity):''}</b>
         ${r.snippet?'<span class="snip">'+esc(r.snippet)+'</span>':''}
-        <div class="row">${status(r)}${r.price?'<b>'+amount(r.price)+'</b>':''}<span class="next">›</span></div>
+        <div class="row">${r.needs_reply&&r.bucket==='open'?'<span class="pill issue">Наш ответ</span>':status(r)}${r.price?'<b>'+(r.selected_quote_id?'':'Вариант · ')+amount(r.price)+'</b>':''}<span class="next">›</span></div>
       </a>`).join('')+'</section>';
   }).join('');
 }
@@ -177,12 +179,15 @@ function updatePhoto(){
   const photo=photos.get(route.key);
   const sending=pending===route.key;
   const preview=form.querySelector('.preview');
-  preview.replaceChildren();
+  form.querySelector('.recipient')?.remove();preview.replaceChildren();
   if(photo?.url){
     const img=document.createElement('img');
     img.src=photo.url;
     img.alt='Фото к отправке';
     preview.append(img);
+    const recipient=document.createElement('strong');
+    recipient.textContent='Фото → '+data.name+' · '+(data.request?.public_number||'Общий чат');
+    preview.after(recipient);recipient.className='recipient';
     if(!sending)preview.insertAdjacentHTML('beforeend','<button type="button" class="link" data-remove>Убрать фото</button>');
   }
   if(photo?.busy||sending)preview.append(sending?'Отправляем…':'Подготовка фото…');
@@ -211,17 +216,18 @@ main.addEventListener('change',async e=>{
 });
 function thread(d){
   const r=d.request, draft=drafts.get(route.key)||'';
-  return back(route.id,d.name)+
+  return back(route.id,d.name+' · '+(r?r.public_number+' · '+r.item_name+' × '+r.quantity:'Общий чат'))+
     (r?`<section class="panel"><div class="row"><small>${esc(r.public_number)} · ${esc(r.order_number)}</small>${status(r)}</div>
     <h2>${esc(r.item_name)} × ${Number(r.quantity)}</h2><small>${esc([r.car,r.car_year,r.vin].filter(Boolean).join(' · '))}</small>
     ${r.paid_amount>0?'<p>Оплачено '+amount(r.paid_amount,r.paid_currency)+'</p>':''}
     ${r.resolution?'<p>'+esc(r.resolution.replace(/^refund/,'Возврат').replace(/^replacement/,'Замена'))+'</p>':''}
     ${d.images.map(attachment).join('')}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1>')+
     '<div id="log">'+log(d)+'</div>'+
+    (r&&['quoted','needs_info','problem','no_stock'].includes(d.events[0]?.status)?'<button class="link" type="button" data-handled>Ответ не требуется</button>':'')+
     (r&&['closed','canceled'].includes(r.status)?empty('Заявка закрыта'):`<form id="chat" class="composer">
       <small>${esc(d.name)} · ${r?esc(r.public_number):'Общий чат'} · Перевод на китайский</small>
       ${photoControls()}
-      <div class="bar"><textarea name="message" rows="1" maxlength="2000" required aria-label="Сообщение" placeholder="Написать по-русски">${esc(draft)}</textarea>
+      <div class="bar"><textarea name="message" rows="1" maxlength="2000" required aria-label="Сообщение" placeholder="Написать ${esc(d.name)}">${esc(draft)}</textarea>
       <button type="submit" class="primary" aria-label="Отправить" ${pending?'disabled':''}>${icon('M3 3l18 9-18 9 3-9zM6 12h15')}</button></div><div role="alert" class="error"></div></form>`);
 }
 function mark(d){
@@ -284,21 +290,33 @@ function navigate(){
   if(route&&data)positions.set(route.key,scrollY);
   const key=location.hash, params=new URLSearchParams(key.slice(1));
   const id=params.get('id')||'', tid=id?params.get('thread'):'';
-  if(!filters.has(key))filters.set(key,{tab:'open',q:''});
+  if(!filters.has(key))filters.set(key,{tab:history.state?.filterTab||'open',q:history.state?.session===sessionStorage.getItem('crmDraft')?history.state?.query||'':''});
+  if(!sessionStorage.getItem('crmDraft'))sessionStorage.setItem('crmDraft',crypto.randomUUID());
+  if(history.state?.draft&&history.state.session===sessionStorage.getItem('crmDraft')&&!drafts.has(key))drafts.set(key,history.state.draft);
   route={id,thread:tid,key,filter:filters.get(key)};
   logout.hidden=false;data=null;main.innerHTML='<p role="status">Загрузка…</p>';
   refresh();
 }
 main.addEventListener('input',e=>{
-  if(e.target.name==='message')drafts.set(route.key,e.target.value);
+  if(e.target.name==='message'){
+    drafts.set(route.key,e.target.value);
+    history.replaceState({...history.state,draft:e.target.value,session:sessionStorage.getItem('crmDraft')},'');
+  }
   if(e.target.type==='search'){
     route.filter.q=e.target.value;
+    history.replaceState({...history.state,query:route.filter.q,session:sessionStorage.getItem('crmDraft')},'');
     main.querySelector('#list').innerHTML=list(data);
   }
 });
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.hasAttribute('data-handled')){
+    b.disabled=true;
+    api(hub,{action:'handled',id:route.id,thread:route.thread,seen:data.events[0].created_at})
+      .then(()=>{b.textContent='Готово'}).catch(error=>{alert(error.message);b.disabled=false});
+    return;
+  }
   if(b.dataset.pick){
     document.getElementById(b.dataset.pick).click();
     return;
@@ -308,7 +326,7 @@ main.addEventListener('click',e=>{
     return;
   }
   if(b.dataset.tab){
-    route.filter.tab=b.dataset.tab;route.filter.q='';
+    route.filter.tab=b.dataset.tab;history.replaceState({...history.state,filterTab:route.filter.tab,query:""},'');route.filter.q='';
     main.innerHTML=directory(data);
   }
   if(b.id==='stale')refresh(!!data);
@@ -342,6 +360,7 @@ main.addEventListener('submit',async e=>{
     if(session!==epoch)return;
     if(drafts.get(key)?.trim()===message)drafts.delete(key);
     photos.delete(key);
+    if(route.key===key) history.replaceState({...history.state,draft:''},'');
     if(route.key===key&&main.querySelector('#chat')){
       main.querySelector('#chat textarea').value='';
       await refresh(true);
@@ -364,3 +383,18 @@ function poll(){
 setInterval(poll,15000);
 document.addEventListener('visibilitychange',poll);
 navigate();
+
+main.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  if(a.classList.contains('back') && history.state?.parent===(route.thread?route.id:"")){
+    history.back();return;
+  }
+  if(a.classList.contains('back'))history.replaceState({},'',a.href);
+  else history.pushState({parent:new URL(a.href).hash.includes('thread=')?route.id:''},'',a.href);
+  navigate();
+});
+window.addEventListener("beforeunload",e=>{
+  if(photos.size||pending){e.preventDefault();e.returnValue=''}
+});

@@ -7,8 +7,8 @@ function supplierPageHtml(token) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>EVLine · Supplier request</title>
-    <link rel="stylesheet" href="/supplier/supplier.css?v=20261224-review">
-    <script src="/supplier/supplier.js?v=20261224-review" defer></script>
+    <link rel="stylesheet" href="/supplier/supplier.css?v=20261225-crm">
+    <script src="/supplier/supplier.js?v=20261225-crm" defer></script>
   </head>
   <body class="supplier-shell" data-supplier-page="request" data-token="${safeToken}">
     <main class="supplier-app" data-app>

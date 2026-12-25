@@ -13,7 +13,7 @@ import {onRequestGet as itemShell} from '../functions/supplier/request/[token].j
 // Set PLAYWRIGHT_MODULE to a Playwright installation to also run the offline mobile flow.
 global.fetch=async()=>{return Response.json({ok:true,result:{chat:{id:1},message_id:1}})};
 const db=new DatabaseSync(':memory:');for(let f of fs.readdirSync('migrations').sort().filter(x=>x.endsWith('.sql')))if(!f.startsWith('0048'))try{db.exec(fs.readFileSync('migrations/'+f,'utf8'))}catch(e){throw e}
-let n=0;const env={TELEGRAM_PAYMENTS_CHAT_ID:'1',TELEGRAM_BOT_TOKEN:'mock',SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:'1',DB:{prepare(sql){n++;let a=[],s=db.prepare(sql);return {bind(...args){a=args.map(x=>x??null);return this},first(){return s.get(...a)},run(){let meta=s.run(...a);return {meta:{...meta,last_row_id:meta.lastInsertRowid}}},all(){return {results:s.all(...a)}}}},batch(arr){return arr.map(x=>x.run())}}}
+let n=0;const env={TELEGRAM_PAYMENTS_CHAT_ID:'1',TELEGRAM_BOT_TOKEN:'mock',SUPPLIER_TRANSLATION_DISABLE_PUBLIC_FALLBACK:'1',DB:{prepare(sql){n++;let a=[],s=db.prepare(sql);return {bind(...args){a=args.map(x=>x??null);return this},async first(){return s.get(...a)},run(){let meta=s.run(...a);return {meta:{...meta,last_row_id:meta.lastInsertRowid}}},all(){return {results:s.all(...a)}}}},batch(arr){return arr.map(x=>x.run())}}}
 db.exec("insert into orders(id,created_at,updated_at,request_text,item_name) values('test','2026','2026','Внутренняя пометка заказа','Крыло')")
 let b=await p.createSupplierRequest(env,'test',{supplier_name:'Test',quantity:3,request_text:'',item_name:'фара'});let t=b.request.access_token;
 
@@ -39,6 +39,35 @@ assert.equal(b.quotes[0].unit_cny,100);
 let paid=await p.sendSupplierRequestToPayment(env,b.request.id,{client_approved:true,quote_id:b.quotes[0].id});
 assert.equal(paid.payment.requested_amount,320);
 await assert.rejects(p.updateSupplierRequestByToken(env,t,{status:'china_tracking',tracking_number:'TEST123456'}));
+// A combined transfer must not mark the customer paid or overwrite an international waybill.
+db.exec("SAVEPOINT allocation");
+try {
+ const {updateSupplierPayment}=await import('../functions/_lib/supplier-payments.js');
+ const extra=await p.createSupplierRequest(env,'test',{supplier_name:'Test',quantity:1,item_name:'дверь'});
+ const extraQuote=await p.createSupplierQuoteByToken(env,extra.request.access_token,{...offer,delivery_cost_cny:'0'});
+ const second=await p.sendSupplierRequestToPayment(env,extra.request.id,{client_approved:true,quote_id:extraQuote.quotes[0].id});
+ const src=paid.payment.id,dst=second.payment.id;
+ db.prepare("UPDATE supplier_payments SET status='paid',paid_amount=420,paid_currency='CNY' WHERE id=?").run(src);
+ db.prepare("INSERT INTO supplier_payment_receipts(id,created_at,supplier_payment_id,order_id,amount,currency,telegram_file_id) VALUES('combo','2026',?,'test',420,'CNY','synthetic')").run(src);
+ await assert.rejects(updateSupplierPayment(env,src,{allocate_ids:[dst,dst]}),e=>e.status===409);
+ await updateSupplierPayment(env,src,{allocate_ids:[dst]});
+ await assert.rejects(updateSupplierPayment(env,src,{allocate_ids:[dst]}),e=>e.status===409);
+ assert.equal(db.prepare("SELECT SUM(paid_amount) n FROM supplier_payments WHERE status='paid'").get().n,420);
+ assert.equal(db.prepare("SELECT SUM(amount) n FROM supplier_payment_receipts").get().n,420);
+ db.exec("UPDATE orders SET tracking_number='INTL001' WHERE id='test'");
+ await p.updateSupplierRequestByToken(env,t,{status:'china_tracking',tracking_number:'TEST123456'});
+ await p.updateSupplierRequestByToken(env,extra.request.access_token,{status:'china_tracking',tracking_number:'TEST999999'});
+ assert.equal(db.prepare("SELECT count(distinct tracking_number) n FROM supplier_tracking_events WHERE status='china_tracking'").get().n,2);
+ const parent=db.prepare("SELECT * FROM orders WHERE id='test'").get();
+ assert.equal(parent.tracking_number,'INTL001');
+ assert.notEqual(parent.payment_status,'paid');
+ const {onRequestPatch}=await import('../functions/api/admin/orders/[id].js');
+ const response=await onRequestPatch({params:{id:'test'},env,request:new Request('https://test.local/api/admin/orders/test',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({expected_updated_at:'2025',tracking_number:''})})});
+ assert.equal(response.status,409);
+ for(const sample of ['Внутренняя ручка двери','ШРУС внутренний','зарядка телефона','04465-33471','OEM 0986494123'])p.assertSupplierTextSafe(sample);
+ assert.throws(()=>p.assertSupplierTextSafe('номер клиента 0991234567'));
+ console.log('PASS allocation, duplicate rejection, separate tracks, stale order, part codes');
+}finally{db.exec("ROLLBACK TO allocation; RELEASE allocation")}
 db.exec("update supplier_payments set status='paid',paid_amount=320,paid_at='2026-12-23'");
 assert.equal((await dash("history")).requests.length,1);
 db.exec("insert into supplier_payments(id,order_id,supplier_name,status,paid_amount,paid_at,created_at,updated_at,payment_number) values('old','test',' Test ','paid',850,'2025-11-01','2025','2025','P-111'),('other','test','BYD','paid',150,'2025-11-02','2025','2025','P-112'),('unknown','test','Unknown','paid',123,'2025-10-03','2025','2025','P-113')");
@@ -49,6 +78,17 @@ let last=await p.createSupplierRequest(env,'test',{supplier_name:'Test',quantity
 console.log('PASS: messages, receipts, payment 320, history, isolation');
 
 assert.equal((await p.listChinaPreorders(env)).length,2);
+db.exec("SAVEPOINT archive");
+try{
+ const archive=id=>reply({env,params:{id},request:new Request("https://test.local/api/admin/supplier-requests/"+id,{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({action:"archive",reason:"synthetic"})})});
+ assert.equal((await archive(b.request.id)).status,409);
+ await p.createSupplierMessageByToken(env,last.request.access_token,{comment_cn:"你好"});
+ assert.equal((await archive(last.request.id)).status,200);
+ const archived=await p.listChinaPreorders(env,{status:'canceled'});
+ assert.equal(archived.length,1);
+ assert(archived[0].tracking_events.length);
+ await assert.rejects(p.createSupplierMessageByToken(env,last.request.access_token,{comment_cn:"你好"}));
+}finally{db.exec('ROLLBACK TO archive; RELEASE archive')}
 assert.equal((await p.listChinaPreorders(env)).find(x=>x.request.id===b.request.id).payment.status,'paid');
 await assert.rejects(p.deleteSupplierRequest(env,b.request.id));
 db.exec("INSERT INTO orders(id,created_at,updated_at,item_name) VALUES('legacy','2025','2025','Облицовка багажника');UPDATE supplier_payments SET order_id='legacy' WHERE id='old'");
@@ -150,7 +190,11 @@ try{
  await pg.waitForTimeout(450);
  await click('[data-tab=chats]');await click('[data-general]');await fill('textarea','你好');await click('button[type=submit]');await pg.waitForFunction(()=>document.querySelector('textarea')?.value==='');await show();
  await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");await show();await click('[data-tab=work]');await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
+ await pg.goBack();await pg.waitForSelector('[data-part]');
+ await pg.goForward();await pg.waitForSelector('[data-message-form]');
  await fill('[data-message-form] textarea','草稿');
+ await pg.reload();await pg.waitForSelector('[data-message-form]');
+ assert.equal(await pg.inputValue('[data-message-form] textarea'),'草稿','reload restores part draft');
  await click('[data-supplier-lang=ru]');
  await pg.waitForFunction(()=>document.documentElement.lang.startsWith("ru"));
  assert.equal(await pg.inputValue('[data-message-form] textarea'),'草稿','draft after changing language');
@@ -189,6 +233,12 @@ try{
  await fill('input[type=search]',last.request.public_number);
  assert.equal(await pg.locator('.part').count(),1);
  await click('.part');await pg.waitForSelector('#chat');await show();
+ await pg.goBack();await pg.waitForSelector('.part');
+ await pg.goForward();await pg.waitForSelector('#chat');
+ await fill('#chat textarea','Проверка');
+ await pg.reload();await pg.waitForSelector('#chat');
+ assert.equal(await pg.inputValue('#chat textarea'),'Проверка');
+ await fill('#chat textarea','');
  const choosePhoto=async source=>{
    const [picker]=await Promise.all([pg.waitForEvent('filechooser'),click('[data-pick='+source+']')]);
    assert.equal(await picker.element().getAttribute('capture'),source==='camera'?'environment':null);

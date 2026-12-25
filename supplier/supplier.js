@@ -635,7 +635,7 @@ function supplierFileButton() {
   return `
     <label class="supplier-file-button" aria-label="${escapeHtml(t("ui.attachFile"))}" title="${escapeHtml(t("ui.attachFile"))}">
       <input name="attachment" type="file" accept="image/png,image/jpeg,image/webp,application/pdf" data-supplier-chat-file>
-      ${paperclipIcon()}
+      ${paperclipIcon()} ${L("照片","Фото","Photo")}
       <span data-supplier-file-name></span>
     </label>
   `;
@@ -823,17 +823,11 @@ function chatAttachments(attachments = []) {
 function requestData(request = {}) {
   const description = localizedRequestText(request);
   const itemName = localizedItemName(request);
-  return `
-    <div class="supplier-data supplier-data--request">
-      <div><span>${escapeHtml(t("data.vin"))}</span><strong>${escapeHtml(request.vin || "-")}</strong>
-        ${request.vin?'<button type="button" class="hub-back" data-vin>'+L("复制","Копировать","Copy")+'</button>':""}</div>
-      <div><span>${escapeHtml(t("data.car"))}</span><strong>${escapeHtml(request.car || "-")}</strong></div>
-      <div><span>${escapeHtml(t("data.year"))}</span><strong>${escapeHtml(request.car_year || "-")}</strong></div>
-      <div><span>${escapeHtml(t("data.detail"))}</span><strong>${escapeHtml(itemName || "-")}</strong></div>
-      <div><span>${escapeHtml(t("data.quantity"))}</span><strong>${Number(request.quantity || 1).toLocaleString(supplierLocale())}</strong></div>
-      <div class="supplier-data--wide"><span>${escapeHtml(t("data.description"))}</span><strong>${escapeHtml(description || "-")}</strong></div>
-    </div>
-  `;
+  return `<div class="supplier-data supplier-data--request">
+    <strong>${tx([request.car,request.car_year].filter(Boolean).join(" · "))} ${tx(itemName)} × ${Number(request.quantity||1)}</strong>
+    ${request.vin?`<div>VIN · ${tx(request.vin)} <button type="button" class="hub-back" data-vin>${L("复制","Копировать","Copy")}</button></div>`:""}
+    ${description?`<p>${tx(description)}</p>`:""}
+  </div>`;
 }
 
 function localizedItemName(request = {}) {
@@ -896,7 +890,7 @@ function renderPayment(payment = {}, tokenValue = token) {
       <div class="supplier-data">
         <div><span>${escapeHtml(t("ui.account"))}</span><strong>${Number(payment.requested_amount || 0).toLocaleString(supplierLocale())} ${escapeHtml(payment.requested_currency || "CNY")}</strong></div>
         ${payment.paid_amount ? `<div><span>${escapeHtml(t("ui.paid"))}</span><strong>${Number(payment.paid_amount || 0).toLocaleString(supplierLocale())} ${escapeHtml(payment.paid_currency || payment.requested_currency || "CNY")}</strong></div>` : ""}
-        ${payment.paid_at ? `<div><span>${escapeHtml(t("ui.date"))}</span><strong>${escapeHtml(shortDateTime(payment.paid_at))}</strong></div>` : ""}
+        ${payment.paid_at ? `<div><span>${escapeHtml(t("ui.date"))}</span><strong>${escapeHtml(shortDateTime(payment.paid_at))} ${L("当地时间","местн.","local")}</strong></div>` : ""}
         ${receiptCount > 1 ? `<div><span>${escapeHtml(t("ui.receipts"))}</span><strong>${receiptCount.toLocaleString(supplierLocale())}</strong></div>` : ""}
       </div>
       ${delta.amount ? `
@@ -1157,7 +1151,7 @@ function renderPassportTrackingWidget(data = {}) {
   if (trackingEvent) {
     return `
       <div class="supplier-passport-tracking supplier-passport-tracking--done">
-        <span>${escapeHtml(t("ui.chinaShipping"))}</span>
+        <span>${L("填写运单号","Ввести трек","Enter tracking number")}</span>
         <strong>${escapeHtml(trackingEvent.status === "china_warehouse" ? t("meta.chinaWarehouse") : t("meta.chinaTracking"))}</strong>
         <b>${escapeHtml(trackingEvent.tracking_number)}</b>
       </div>
@@ -1167,7 +1161,7 @@ function renderPassportTrackingWidget(data = {}) {
     <form class="supplier-passport-tracking ${active ? "supplier-passport-tracking--active" : "supplier-passport-tracking--disabled"}" data-tracking-form>
       <input name="status" type="hidden" value="china_tracking">
       <label>
-        <span>${escapeHtml(t("ui.chinaShipping"))}</span>
+        <span>${L("填写运单号","Ввести трек","Enter tracking number")}</span>
         <strong>${escapeHtml(active ? t("ui.nextTrack") : t("ui.trackAfterPayment"))}</strong>
         <input name="tracking_number" placeholder="${escapeHtml(t("placeholder.tracking"))}" ${active ? "required" : "disabled"}>
       </label>
@@ -1176,6 +1170,12 @@ function renderPassportTrackingWidget(data = {}) {
   `;
 }
 
+function parcelPeers(){
+  if(page!=='dashboard'||!current)return [];
+  const rows=dashboardData?.requests||[], own=rows.find(r=>r.access_token===current);
+  return rows.filter(r=>own?.parcel_group&&r.parcel_group===own.parcel_group&&r!==own&&
+    r.payment_status==='paid'&&['purchased','accepted'].includes(r.status)&&r.access_token);
+}
 function renderBottomTrackingForm(data = {}) {
   const request = data.request || {};
   const payment = data.payment || null;
@@ -1187,7 +1187,7 @@ function renderBottomTrackingForm(data = {}) {
     <section class="supplier-section supplier-section--tracking">
       <form class="supplier-form supplier-tracking-form supplier-tracking-form--compact" data-tracking-form>
         <div class="supplier-form__inline-head">
-          <h2>${escapeHtml(t("ui.chinaShipping"))}</h2>
+          <h2>${L("填写运单号","Ввести трек","Enter tracking number")}</h2>
           <button class="supplier-button supplier-button--primary supplier-button--small" type="submit">${escapeHtml(t("ui.save"))}</button>
         </div>
         <div class="supplier-tracking-form__grid">
@@ -1201,6 +1201,9 @@ function renderBottomTrackingForm(data = {}) {
             <textarea name="comment_cn" rows="1" placeholder="${escapeHtml(t("placeholder.trackingComment"))}"></textarea>
           </label>
         </div>
+        ${parcelPeers().length?`<details class="parcel"><summary>${L("同一包裹还有其他配件","В этой посылке есть ещё детали","More items in this parcel")}</summary>
+          ${parcelPeers().map((r,i)=>`<label><input type="checkbox" data-parcel="${i}"> ${tx(r.public_number)} · ${tx(localizedItemName(r))} × ${Number(r.quantity)}</label>`).join("")}
+        </details>`:""}
       </form>
     </section>
   `;
@@ -1209,6 +1212,7 @@ function renderBottomTrackingForm(data = {}) {
 function renderRequestDetail(data = {}, tokenValue = token) {
   const request = data.request || {};
   return `
+    ${renderBottomTrackingForm(data)}
     <section class="supplier-card supplier-card--request-passport">
       <div class="supplier-card__head supplier-card__head--request">
         <div class="supplier-card__title">
@@ -1217,7 +1221,7 @@ function renderRequestDetail(data = {}, tokenValue = token) {
         </div>
         <div class="supplier-passport-actions">
           ${request.status==="sent"&&!request.received_at?'<button class="supplier-button supplier-button--primary" data-received>'+L("确认收到","Получено","Received")+'</button>':""}
-          ${canMarkNoSupply(data) ? noSupplyButton("supplier-button--passport-action") : ""}
+          ${canMarkNoSupply(data) ? `<details><summary>${L("更多","Ещё","More")}</summary>${noSupplyButton("supplier-button--passport-action")}</details>` : ""}
         </div>
       </div>
       ${requestImages(data.request_images || [])}
@@ -1226,7 +1230,6 @@ function renderRequestDetail(data = {}, tokenValue = token) {
     </section>
 
     ${renderPayment(data.payment, tokenValue)}
-    ${renderBottomTrackingForm(data)}
     <section class="supplier-section supplier-section--dialog">
       ${renderQuoteForm(data)}
       <div data-thread>${renderSupplierChat(data)}</div>
@@ -1295,7 +1298,7 @@ function listCards(data){
     const needTrack=r.payment_status==="paid"&&["accepted","purchased","problem"].includes(r.status);
     const unit=r.unit_cny!=null?'¥ '+r.unit_cny+L(" / 件"," / шт."," / pc"):"";
     const money=supplierAmount(r.paid_amount,r.paid_currency);
-    const status=sale?'<b>'+(unit||money)+'</b>':needTrack?'<b>'+L("待填运单号","Нужен трек","Add tracking")+'</b>':statusBadge(r.status);
+    const status=sale?'<b>'+(unit||money)+'</b>':needTrack?'<b class="track-tag">'+L("待填运单号","Нужен трек","Add tracking")+'</b>':statusBadge(r.status);
     if(sale&&!r.access_token)return `<details class="hub-card"><summary>
       <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small><b>${money}</b></span>
       <strong>${tx(r.car||L("配件","Запчасти","Parts"))}</strong>
@@ -1306,7 +1309,7 @@ function listCards(data){
     return heading+`<button class="hub-card" data-part="${i}">
       <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small>${status}</span>
       <strong>${r.last_reply>r.seen?'<i class="dot"></i>':""}${tx(localizedItemName(r)||L("配件","Запчасти","Parts"))}${r.quantity?" × "+Number(r.quantity):""}</strong>
-      <span><small>${tx([r.car,r.car_year,r.part_number].filter(Boolean).join(" · "))}</small> ›</span>
+      <span><small>${tx([r.car,r.car_year,r.vin&&"VIN …"+r.vin.slice(-6),r.part_number].filter(Boolean).join(" · "))}</small> ›</span>
       ${sale&&unit?'<small>'+L("实付总额","Оплачено всего","Paid total")+' '+money+'</small>':""}
     </button>`;
   }).join("")||'<p class="supplier-muted">'+L("暂无订单","Заказов нет","No orders")+'</p>';
@@ -1394,11 +1397,15 @@ function rememberForms(exclude=null){
   }
   if(!root.querySelector(draftForms.join(",")))return;
   const key=current||token;
+  if(history.state?.supplierPart && (current==='general'||requestDataCache?.request?.public_number===history.state.supplierPart)){
+    const values=Object.fromEntries(Object.entries(draft).map(([name,obj])=>[name,{values:obj.values,open:obj.open}]));
+    history.replaceState({...history.state,formValues:values},"");
+  }
   if(Object.keys(draft).length)drafts.set(key,draft);
   else drafts.delete(key);
 }
 function restoreForms(){
-  const draft=drafts.get(current||token);
+  const draft=drafts.get(current||token)||history.state?.formValues;
   if(!draft)return;
   for(const [selector,entry] of Object.entries(draft)){
     const form=root.querySelector(selector);
@@ -1424,9 +1431,11 @@ function navigate(target){
 }
 let composing=false;
 root.addEventListener("compositionstart",e=>{
+  if(history.state?.supplierPart)rememberForms();
   if(e.target.matches(".hub-search")){composing=true;generation++;clearTimeout(searchTimer)}
 });
 root.addEventListener("compositionend",e=>{
+  if(history.state?.supplierPart)rememberForms();
   if(e.target.matches(".hub-search")){composing=false;searchChanged(e.target)}
 });
 function searchChanged(input){
@@ -1434,6 +1443,7 @@ function searchChanged(input){
   searchTimer=setTimeout(()=>loadDashboard().catch(fail),350);
 }
 root.addEventListener("input",e=>{
+  if(history.state?.supplierPart)rememberForms();
   if(e.target.matches(".hub-search")&&!composing&&!e.isComposing)searchChanged(e.target);
   const f=e.target.closest("[data-answer-form]");
   if(f){
@@ -1452,16 +1462,33 @@ root.addEventListener("click",async e=>{
        b.textContent=L("已复制","Скопировано","Copied");
      }catch{window.prompt("VIN",vin)}
    }else if(d.part!==undefined||d.general!==undefined){
-     history.pushState({supplierPart:true},"");
+     history.replaceState({screen,offset,searchTerm,y:scrollY},"");
+     history.pushState({screen,offset,searchTerm,supplierPart:d.general!==undefined?"general":dashboardData.requests[Number(d.part)].public_number},"");
      navigate(d.general!==undefined?"general":dashboardData.requests[Number(d.part)].access_token);
    }else if(d.back!==undefined){if(history.state?.supplierPart)history.back();else navigate("")}
-   else if(d.tab){screen=d.tab;searchTerm="";offset=0;navigate("")}
-   else if(d.page){offset=Math.max(0,offset+Number(d.page));navigate("")}
+   else if(d.tab){screen=d.tab;searchTerm="";offset=0;history.replaceState({screen},"");navigate("")}
+   else if(d.page){offset=Math.max(0,offset+Number(d.page));history.replaceState({screen,offset,searchTerm},"");navigate("")}
    else if(d.earlier!==undefined)await general(true);
    else if(d.received!==undefined){b.disabled=true;await post(itemPath(),{action:"received"});b.remove()}
  }catch(error){b.disabled=false;fail(error)}
 });
-window.addEventListener("popstate",()=>{if(page==="dashboard")navigate("")});
+async function restoreDashboard(){
+  const state=history.state||{};
+  screen=state.screen||"work";offset=state.offset||0;searchTerm=state.searchTerm||"";
+  const part=state.supplierPart;
+  if(part==="general")return navigate("general");
+  if(current)rememberForms();
+  current="";requestDataCache=null;
+  await loadDashboard();
+  if(history.state?.supplierPart!==part)return;
+  const row=part&&dashboardData.requests.find(r=>r.public_number===part);
+  if(row)navigate(row.access_token);
+  else window.scrollTo(0,state.y||0);
+}
+window.addEventListener("popstate",()=>{if(page==="dashboard")restoreDashboard().catch(fail)});
+window.addEventListener("beforeunload",e=>{
+  if(root.querySelector('input[type=file]')?.files.length){e.preventDefault();e.returnValue=""}
+});
 function setButtonBusy(button, busy, text) {
   if (!button) return;
   if (busy) {
@@ -1541,10 +1568,23 @@ root?.addEventListener("submit", async (event) => {
     }
     if (form.matches("[data-tracking-form]")) {
       const payload = Object.fromEntries(new FormData(form));
+      const peers=parcelPeers();
+      const also=[...form.querySelectorAll('[data-parcel]:checked')].map(el=>peers[Number(el.dataset.parcel)]);
+      if(also.length&&!confirm(L("确认合并发货？","Применить трек ко всем отмеченным деталям? ","Ship selected items together? ") + String(payload.tracking_number)+'\n'+also.map(r=>r.public_number+' · '+localizedItemName(r)).join('\n')))return;
       const data = await supplierApi(`/api/supplier/request/${encodeURIComponent(requestToken)}`, {
         method: "PATCH",
         body: JSON.stringify(payload),
       });
+      const failed=[];
+      for(const r of also){
+        try{
+          await supplierApi('/api/supplier/request/'+encodeURIComponent(r.access_token),{
+            method:'PATCH',body:JSON.stringify({status:'china_tracking',tracking_number:payload.tracking_number})
+          });
+          r.status='china_tracking';
+        }catch{failed.push(r.public_number)}
+      }
+      if(failed.length)alert(L("以下配件未保存，请重试：","Не сохранились, повторите для ","Retry for ")+failed.join(', '));
       delivered();
       if(root.contains(form)&&current===destination)await renderAfterSupplierMutation(data);
       return;
@@ -1627,7 +1667,7 @@ if (!token && root) {
     </section>
   `;
 } else {
-  (page === "dashboard" ? loadDashboard() : loadRequest()).catch((error) => {
+  (page === "dashboard" ? restoreDashboard() : loadRequest()).catch((error) => {
   if (!root) return;
   root.innerHTML = `
     <section class="supplier-empty">

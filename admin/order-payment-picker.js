@@ -5,13 +5,13 @@ const money=n=>new Intl.NumberFormat('uk-UA',{style:'currency',currency:'UAH'}).
 const paymentTitle=linked=>linked?'Є прив’язана оплата. Можна додати ще один платіж':'Прив’язати оплату';
 export function orderPaymentButton(id,number,linked=false) {
   linked=Boolean(Number(linked));
-  return `<button class="admin-btn orders-table__payment${linked?' orders-table__payment--linked':''}" type="button" data-order-payment="${escape(id)}" data-order-payment-number="${escape(number)}" aria-expanded="false" aria-haspopup="dialog" aria-label="${paymentTitle(linked)} — ${escape(number)}" title="${paymentTitle(linked)}"><span class="orders-table__payment-symbol" aria-hidden="true">₴<span class="orders-table__payment-caret">▾</span></span><span class="orders-table__payment-label">${linked?'Є оплата':'Оплата'}</span></button>`;
+  return `<button class="admin-btn orders-table__payment${linked?' orders-table__payment--linked':''}" type="button" data-order-payment="${escape(id)}" data-order-payment-number="${escape(number)}" aria-expanded="false" aria-haspopup="dialog" aria-label="${paymentTitle(linked)} — ${escape(number)}" title="${paymentTitle(linked)}"><span class="orders-table__payment-symbol" aria-hidden="true">₴<span class="orders-table__payment-caret">▾</span></span><span class="orders-table__payment-label">${linked?'Є оплата клієнта':'Оплата клієнта'}</span></button>`;
 }
 function updatePaymentButton(button,linked) {
   if(!button)return;
   linked=Boolean(Number(linked));button.classList.toggle('orders-table__payment--linked',linked);
   button.title=paymentTitle(linked);button.setAttribute('aria-label',`${paymentTitle(linked)} — ${button.dataset.orderPaymentNumber || button.dataset.orderPayment}`);
-  const label=button.querySelector('.orders-table__payment-label');if(label)label.textContent=linked?'Є оплата':'Оплата';
+  const label=button.querySelector('.orders-table__payment-label');if(label)label.textContent=linked?'Є оплата клієнта':'Оплата клієнта';
 }
 
 // Body-level overlay avoids table clipping and never inserts rows or shifts orders.

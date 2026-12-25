@@ -8,6 +8,7 @@ export async function onRequestGet({ request, env }) {
       status: text(url.searchParams.get("status") || "active"),
       q: text(url.searchParams.get("q")),
       order_id: text(url.searchParams.get("order_id")),
+      offset: integer(url.searchParams.get("offset")) || 0,
       limit: integer(url.searchParams.get("limit")) || 120,
     });
     return json({ ok: true, preorders });

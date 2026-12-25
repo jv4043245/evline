@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <link rel="icon" href="/assets/images/favicon.png">
     <link rel="stylesheet" href="/assets/css/styles.css">
-    <link rel="stylesheet" href="/admin/admin.css?v=20261224-review">
+    <link rel="stylesheet" href="/admin/admin.css?v=20261225-crm">
     <link rel="stylesheet" href="/admin/supplier-documents.css?v=20261122-invoice-menu">
     <link rel="stylesheet" href="/admin/accounting.css?v=20261010-igor">
     <link rel="stylesheet" href="/admin/accounting-profit.css?v=20261009-profit">
@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="/admin/accounting-bank-expenses.css?v=20261015-receipts">
     <link rel="stylesheet" href="/admin/accounting-bank-sources.css?v=20261015-sources">
     <link rel="stylesheet" href="/admin/bank-incoming.css?v=20261022-receipt-order-link">
-    <script type="module" src="/admin/admin.js?v=20261224-review"></script>
+    <script type="module" src="/admin/admin.js?v=20261225-crm"></script>
   </head>
   <body class="admin-shell">
     <header class="admin-header">
@@ -75,6 +75,7 @@
         <button class="admin-tab" type="button" data-admin-tab="bank-incoming" aria-selected="false">Надходження <span class="bank-new-badge" data-bank-new-badge aria-live="polite" hidden></span></button>
         <a class="admin-tab" href="/admin/supplier-invoice/">Генератор інвойсів</a>
         <a class="admin-tab" href="/admin/lanheng/">Каталог Lanheng</a>
+        <button class="admin-tab ux-more" type="button" aria-expanded="false">Ще ▴</button>
       </nav>
       <nav class="admin-subnav" data-analytics-nav hidden aria-label="Аналітика">
         <button class="admin-btn admin-btn--small" type="button" data-admin-tab="analytics">Результати реклами</button>
@@ -82,6 +83,7 @@
       </nav>
 
       <section class="admin-view admin-view--active" data-admin-view="orders">
+        <button class="admin-btn ux-summary" aria-expanded="false" type="button">Зведення ▾</button>
         <section class="summary-grid summary-grid--manager" aria-label="Показники менеджера">
           <article class="summary-card">
             <span>Заявки</span>
@@ -144,6 +146,7 @@
             <button type="button" data-work-filter="response" aria-pressed="false">Без пропозиції</button>
             <button type="button" data-work-filter="overdue" aria-pressed="false">Прострочена дія</button>
           </div>
+          <button type="button" class="admin-btn ux-filters" aria-expanded="false">Фільтри</button>
           <div class="order-detail-filters">
             <fieldset>
               <legend>Оплата</legend>
@@ -288,7 +291,7 @@
               <h2>Картка замовлення</h2>
               <p class="muted" data-order-detail-subtitle>Оберіть замовлення в таблиці.</p>
             </div>
-            <button class="admin-btn admin-btn--small order-detail__close" type="button" data-close-order>Закрити</button>
+            <button class="admin-btn admin-btn--small order-detail__close" type="button" data-close-order>‹ Назад</button>
           </div>
           <form class="order-editor" data-order-editor>
             <p class="muted">Оберіть замовлення в таблиці.</p>
@@ -382,27 +385,27 @@
           <div class="admin-panel__head">
             <div class="admin-panel__title-actions">
               <h2>Запити в Китай</h2>
-              <a class="admin-btn" href="/admin/partners/">Поставщики</a>
-              <button type="button" class="admin-btn" data-hub-open>Общие чаты</button>
+              <a class="admin-btn" href="/admin/partners/">Постачальники</a>
+              <button type="button" class="admin-btn" data-hub-open>Чати</button>
               <button class="admin-btn admin-btn--primary" type="button" data-china-request-open>+ Додати запит</button>
             </div>
             <div class="filters">
               <select data-china-status>
                 <option value="active">Активні</option>
-                <option value="sent">Ждём ответ</option>
-                <option value="quoted">Цена получена</option>
-                <option value="accepted">Согласовано</option>
+                <option value="sent">Очікуємо відповідь</option>
+                <option value="quoted">Отримано ціну</option>
+                <option value="accepted">Узгоджено</option>
                 <option value="purchased">Оплачено</option>
-                <option value="china_tracking">Трек получен</option>
-                <option value="all">Все</option>
+                <option value="china_tracking">Отримано трек</option>
+                <option value="canceled">Архів</option><option value="all">Усі</option>
               </select>
-              <button class="admin-btn" type="button" data-refresh-china>Обновить</button>
+              <button class="admin-btn" type="button" data-refresh-china>Оновити</button>
               <div class="filters-more" data-filter-menu>
                 <button class="admin-btn admin-btn--icon" type="button" data-filter-menu-button aria-label="Додаткові фільтри" aria-expanded="false">...</button>
                 <div class="filters-more__panel" data-filter-menu-panel hidden>
                   <label>
                     <span>Поиск</span>
-                    <input type="search" data-china-search placeholder="№, VIN, авто, поставщик...">
+                    <input type="search" data-china-search placeholder="№, VIN, авто, постачальник...">
                   </label>
                   <button class="admin-link-button admin-header-more__item" type="button" data-china-telegram-settings>Проверка перевода и Telegram</button>
                 </div>
@@ -410,6 +413,7 @@
             </div>
           </div>
 
+          <div class="china-pages" hidden><button type="button" class="admin-btn" data-china-page="-1">‹ Назад</button> <button type="button" class="admin-btn" data-china-page="1">Далі ›</button></div>
           <div class="china-preorders" data-china-preorders>
             <p class="muted">Завантажуємо запити...</p>
           </div>
@@ -500,7 +504,7 @@
               <h2 data-china-preorder-title>Карточка запроса</h2>
               <p class="muted" data-china-preorder-subtitle>Оберіть запит у списку.</p>
             </div>
-            <button class="admin-btn admin-btn--small china-preorder-detail__close" type="button" data-china-preorder-close>Закрити</button>
+            <button class="admin-btn admin-btn--small china-preorder-detail__close" type="button" data-china-preorder-close>‹ Назад</button>
           </div>
           <div class="china-preorder-detail__body" data-china-preorder-detail>
             <p class="muted">Оберіть запит у списку.</p>

@@ -76,9 +76,10 @@ try {
         if (failNextPayment) { failNextPayment = false; return route.fulfill({ status: 503, json: { error: 'Тестова помилка Telegram' } }); }
         const created = { id: 'pay-new', payment_number: 'P-900002', supplier_name: payload.supplier_name, requested_amount: Number(payload.requested_amount), requested_currency: payload.requested_currency, status: 'requested', request_message_id: '101', request_chat_id: '-100123456', qr_photo_sent: true };
         supplierPayments = [created, ...supplierPayments];
-        order = { ...order, status: 'awaiting_payment' };
+        // An outgoing supplier payment leaves the customer status unchanged.
         body = { ok: true, order, supplier_payment: created, supplier_payments: supplierPayments };
       }
+      else if(url.pathname==='/api/admin/supplier-hub')body=request.method()==='POST'?{item_name_cn:'大灯',request_text_cn:'右前大灯',manager_comment_cn:'请确认'}:{suppliers:[],counts:{}};
       else if (url.pathname.endsWith('/supplier-requests') && request.method() === 'POST') {
         supplierPayload = request.postDataJSON();
         body = { order, supplier_request: { supplier_url: 'https://example.test/supplier-access' } };
@@ -113,6 +114,7 @@ try {
       await page.locator('[data-orders][aria-busy="false"]').waitFor();
       assert.deepEqual(await page.locator('[data-orders] .orders-table__open').evaluateAll(nodes => nodes.map(node => node.dataset.openOrder)), ids);
     };
+    if(await page.locator('.ux-filters').isVisible())await page.locator('.ux-filters').click();
     await page.locator('[data-order-filter="payment"][value="paid"]').click();
     await checkFilteredRows(['smoke-order']);
     assert.ok(requests.at(-1).query.includes('supplier_payment_status=paid'));
@@ -246,9 +248,9 @@ try {
     assert.doesNotMatch(await form.innerText(), /<!DOCTYPE|<html>|cf-wrapper/);
     const estimate = form.locator('[data-shipping-estimate-root]');
     await estimate.locator('[data-estimate-mode="air"]').click();
-    await estimate.locator('[data-air-guide-result]').waitFor();
-    assert.match(await estimate.locator('[data-air-guide-result]').innerText(), /Робочий орієнтир/);
-    assert.match(await estimate.locator('[data-air-guide-result]').innerText(), /Діапазон/);
+    await estimate.locator('[data-shipping-recommendation]').waitFor();
+    assert.match(await estimate.locator('[data-shipping-recommendation]').innerText(), /Робочий орієнтир/);
+    assert.match(await estimate.locator('[data-shipping-recommendation]').innerText(), /діапазон/i);
     assert.equal(await estimate.locator('[data-air-rate], [data-air-weight]').count(), 0);
     await estimate.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${output}/market-air-${width}.png` });
@@ -263,9 +265,11 @@ try {
     await form.locator('[name="status"]').selectOption('accepted');
     assert.equal(await form.locator('[data-status-message]').isVisible(), true);
     await form.locator('[name="notify_customer"]').uncheck();
+    page.once('dialog',dialog=>dialog.accept());
     await form.locator('[data-order-save-bar] button').click();
     await form.locator('[data-order-save-error]:not([hidden])').waitFor();
     assert.equal(await form.locator('[name="manager_notes"]').inputValue(), 'Незбережена нотатка');
+    page.once('dialog',dialog=>dialog.accept());
     await form.locator('[data-order-save-bar] button').click();
     await page.waitForFunction(() => document.querySelector('[data-save-state]')?.textContent === 'Усі зміни збережено');
     assert.equal(saved.notify_customer, '0');
@@ -340,7 +344,7 @@ try {
     await form.locator('[data-supplier-payment-card="pay-new"]').waitFor();
     assert.equal(paymentAttempts.length, 2, 'Double click must send only one request');
     assert.deepEqual(paymentAttempts[1], { supplier_name: 'BYD', requested_amount: '1234.56', requested_currency: 'CNY', notes: '' });
-    assert.equal(await form.locator('[name="status"]').inputValue(), 'awaiting_payment');
+    assert.equal(await form.locator('[name="status"]').inputValue(), order.status);
     assert.equal(await form.locator('.supplier-payments__create').isVisible(), true);
     assert.equal(await paymentAmount.inputValue(), '', 'Successful send clears the payment fields');
     await page.screenshot({ path: `${output}/payment-sent-${width}.png` });
@@ -362,6 +366,7 @@ try {
     await china.locator('input[type="file"]').setInputFiles({ name: 'test-part.png', mimeType: 'image/png', buffer: await readFile(path.join(root, 'assets/images/logo.png')) });
     await page.waitForFunction(() => document.querySelector('[data-china-photo-data]')?.value.startsWith('data:image/'));
     await china.locator('[type="submit"]').click();
+    await page.locator('.china-hub button[type=submit]').click();
     await page.waitForFunction(() => document.querySelector('[data-china-preorder-form] a[href="https://example.test/supplier-access"]'));
     assert.match(supplierPayload.image_url, /^data:image\//);
     assert.equal(supplierPayload.supplier_name, 'BYD');
@@ -370,9 +375,10 @@ try {
     await page.screenshot({ path: `${output}/supplier-${width}.png` });
     const overflow = await page.evaluate(() => ({ page: document.documentElement.scrollWidth > innerWidth + 1, panels: [...document.querySelectorAll('[aria-hidden="false"]')].filter((el) => el.getBoundingClientRect().width > 0 && el.scrollWidth > el.clientWidth + 2).map((el) => el.className) }));
     assert.deepEqual(overflow, { page: false, panels: [] });
-    assert.equal(requests.some((request) => request.method !== 'GET' && !['/api/admin/orders/smoke-order', '/api/admin/orders/smoke-order/supplier-requests', '/api/admin/orders/smoke-order/supplier-payments', '/api/admin/market-feedback', '/api/admin/orders/smoke-order/market-research'].includes(request.path)), false);
+    assert.equal(requests.some((request) => request.method !== 'GET' && !['/api/admin/supplier-hub','/api/admin/orders/smoke-order', '/api/admin/orders/smoke-order/supplier-requests', '/api/admin/orders/smoke-order/supplier-payments', '/api/admin/market-feedback', '/api/admin/orders/smoke-order/market-research'].includes(request.path)), false);
     await page.locator('[data-china-request-close]').last().click();
     await page.screenshot({ path: `${output}/china-list-${width}.png` });
+    if(await page.locator('.ux-more').isVisible())await page.locator('.ux-more').click();
     await page.locator('.admin-tabs [data-admin-tab="analytics"]').click();
     assert.equal(await page.locator('[data-analytics-nav]').isVisible(), true);
     assert.equal(await page.locator('[data-google-ads-conversions]').isVisible(), false);
@@ -466,7 +472,8 @@ try {
     assert.equal(await page.locator('.shipping-source-card').isVisible(), false);
     await page.screenshot({ path: `${output}/shipping-calculator-${width}.png` });
     await page.locator('[data-freight-mode="air"]').click();
-    await page.locator('[data-air-guide-result]').waitFor();
+    await page.locator('[data-request]').fill('Фара права');
+    await page.locator('[data-shipping-recommendation]').waitFor();
     assert.equal(await page.locator('[data-air-advanced]').evaluate(el => el.open), false);
     await page.screenshot({ path: `${output}/air-guide-${width}.png`, fullPage: true });
     await page.locator('[data-air-advanced] > summary').click();
