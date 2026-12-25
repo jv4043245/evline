@@ -884,6 +884,7 @@ function pageHtml(page, lang) {
     <link rel="stylesheet" href="${rel}assets/css/parts-clean.css?v=byd-seo-1">
     <script src="${rel}assets/js/main.js?v=20261110-next-steps-1" defer></script>
     <script type="application/ld+json">${jsonLd(page, lang)}</script>
+  <link rel="stylesheet" href="/assets/css/compact-parts.css">
   </head>
   <body class="parts-page brand-seo-page byd-seo-page">
     <a class="skip-link" href="#main">${lang === "uk" ? "До змісту" : "К содержанию"}</a>
