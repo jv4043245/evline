@@ -239,6 +239,7 @@ function page({ path, title, description, schema, content, item }) {
 ${item?.image ? `  <meta property="og:image" content="${escape(new URL(item.image, site).href)}">\n` : ""}  <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replace(/</g, "\\u003c")}</script>
   <script src="/assets/js/${checkout ? "main.js" : "contact-tracking.js"}" defer></script>
   <script src="/assets/js/stock-card.js?v=20261119-card-5" defer></script>
+<link rel="stylesheet" href="/assets/css/compact-stock.css">
 </head>
 <body>
   <header class="stock-header">

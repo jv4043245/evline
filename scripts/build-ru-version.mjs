@@ -1183,6 +1183,7 @@ function brandPageRu(brand) {
     <link rel="stylesheet" href="../../assets/css/parts-clean.css?v=language-switch-3">
     <script src="../../assets/js/main.js?v=20261110-next-steps-1" defer></script>
     <script type="application/ld+json">${ruJsonLd(brand)}</script>
+  <link rel="stylesheet" href="/assets/css/compact-parts.css">
   </head>
   <body class="parts-page brand-seo-page">
     <a class="skip-link" href="#main">К содержанию</a>
@@ -1385,6 +1386,7 @@ function hubPageRu() {
         },
       ],
     })}</script>
+  <link rel="stylesheet" href="/assets/css/compact-parts.css">
   </head>
   <body class="parts-page brand-seo-page brand-hub-page">
     <a class="skip-link" href="#main">К содержанию</a>

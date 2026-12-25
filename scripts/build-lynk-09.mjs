@@ -87,6 +87,7 @@ ${alt}
   <link rel="stylesheet" href="/assets/css/lynk-09.css?v=4">
   <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>
   <script defer src="/assets/js/main.js?v=${leadTrackingVersion}"></script>
+<link rel="stylesheet" href="/assets/css/compact-service.css">
 </head>
 <body>
   <header class="lynk-header">
