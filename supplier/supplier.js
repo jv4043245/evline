@@ -1,3 +1,13 @@
+import {fixed,prepareCash,cashInfo,pair,usdPerYuan} from './prices.js?v=1';
+function loadRates(){
+  return prepareCash(()=>supplierApi((page==='dashboard'?hubPath:itemPath())+'?cash=1'));
+}
+function rateNote(){
+  const r=cashInfo();
+  const note=r?(r.previous?L('上次汇率 · ','Последний доступный курс · ','Last available rate · '):'')+L('美元仅供参考','Доллары ориентировочно','Estimated USD')+' · '+r.cny.date+' '+r.cny.time+' · ¥1 ≈ $'+usdPerYuan().toFixed(4):
+    L('暂时无法换算美元','Пересчёт временно недоступен','Conversion unavailable');
+  return '<small class="cash-note">'+tx(note)+'</small>';
+}
 const root = document.querySelector("[data-app]");
 const query = new URLSearchParams(location.search);
 const pathParts = location.pathname.split("/").filter(Boolean);
@@ -738,7 +748,7 @@ async function compressChatImage(file) {
   throw new Error(t("validation.imageTooLargeCompress"));
 }
 
-async function prepareChatAttachment(input) {
+export async function prepareChatAttachment(input) {
   const file = input?.files?.[0];
   if (!file) return null;
   const mime = normalizedAttachmentMime(file);
@@ -888,16 +898,16 @@ function renderPayment(payment = {}, tokenValue = token) {
         <span class="supplier-muted">${escapeHtml(paymentStatusText(payment))}</span>
       </div>
       <div class="supplier-data">
-        <div><span>${escapeHtml(t("ui.account"))}</span><strong>${Number(payment.requested_amount || 0).toLocaleString(supplierLocale())} ${escapeHtml(payment.requested_currency || "CNY")}</strong></div>
-        ${payment.paid_amount ? `<div><span>${escapeHtml(t("ui.paid"))}</span><strong>${Number(payment.paid_amount || 0).toLocaleString(supplierLocale())} ${escapeHtml(payment.paid_currency || payment.requested_currency || "CNY")}</strong></div>` : ""}
+        <div><span>${escapeHtml(t("ui.account"))}</span><strong>${supplierAmount(payment.requested_amount,payment.requested_currency)}</strong></div>
+        ${payment.paid_amount ? `<div><span>${escapeHtml(t("ui.paid"))}</span><strong>${supplierAmount(payment.paid_amount,payment.paid_currency || payment.requested_currency)}</strong></div>` : ""}
         ${payment.paid_at ? `<div><span>${escapeHtml(t("ui.date"))}</span><strong>${escapeHtml(shortDateTime(payment.paid_at))} ${L("当地时间","местн.","local")}</strong></div>` : ""}
         ${receiptCount > 1 ? `<div><span>${escapeHtml(t("ui.receipts"))}</span><strong>${receiptCount.toLocaleString(supplierLocale())}</strong></div>` : ""}
       </div>
       ${delta.amount ? `
         <p class="supplier-payment-note ${delta.significant ? "supplier-payment-note--warning" : ""}">
           ${delta.amount > 0
-            ? t("paymentStatus.overpaid", { amount: Number(delta.amount).toLocaleString(supplierLocale()), currency: escapeHtml(delta.currency) })
-            : t("paymentStatus.underpaid", { amount: Number(Math.abs(delta.amount)).toLocaleString(supplierLocale()), currency: escapeHtml(delta.currency) })}
+            ? t("paymentStatus.overpaid", { amount: supplierAmount(delta.amount,delta.currency), currency: "" })
+            : t("paymentStatus.underpaid", { amount: supplierAmount(Math.abs(delta.amount),delta.currency), currency: "" })}
         </p>
       ` : ""}
       ${receiptAttached ? `
@@ -914,8 +924,8 @@ function quoteChatText(quote = {}) {
   return [
     quote.unit_cny!=null ? [({original:L("原厂","Оригинал","Original"),aftermarket:L("副厂","Аналог","Aftermarket"),oem:"OEM",used:L("拆车件","Б/у","Used")})[quote.quote_type],
       quote.availability==="in_stock"?L("现货","В наличии","In stock"):L("需订货","Под заказ","On order"),quote.part_number,
-      "¥ "+quote.unit_cny+" × "+quote.quantity+" + ¥ "+quote.freight_cny+" = ¥ "+quote.price_cny].filter(Boolean).join(" · ") :
-    quote.price_cny ? `${Number(quote.price_cny || 0).toLocaleString(supplierLocale())} CNY` : "",
+      pair(quote.unit_cny)+" × "+quote.quantity+" + "+pair(quote.freight_cny)+" = "+pair(quote.price_cny)].filter(Boolean).join(" · ") :
+    quote.price_cny ? pair(quote.price_cny) : "",
     quote.purchase_days ? t("meta.purchaseDays", { days: Number(quote.purchase_days).toLocaleString(supplierLocale()) }) : "",
     localizedQuoteComment(quote),
   ].filter(Boolean).join("\n");
@@ -1258,6 +1268,7 @@ function renderRequestPage(data) {
       </div>
     </header>`}
 
+    ${rateNote()}
     <section class="supplier-hero supplier-hero--compact">
       <h1>${escapeHtml(itemName || t("page.requestFallback"))}</h1>
     </section>
@@ -1268,7 +1279,7 @@ function renderRequestPage(data) {
 }
 
 function supplierAmount(value, currency = "CNY") {
-  return `${Number(value || 0).toLocaleString(supplierLocale())} ${escapeHtml(currency || "CNY")}`;
+  return pair(value,escapeHtml(currency||'CNY'));
 }
 
 function L(zh,ru,en){return supplierLang==="zh"?zh:supplierLang==="ru"?ru:en}
@@ -1302,7 +1313,7 @@ function groupCard(rows,key){
   return `<details class="hub-card order-sheet" data-sheet="${tx(key)}" ${openOrders.has(key)?'open':''}>
     <summary><strong>${tx(first.car||key)} · ${rows.length} ${L('项','поз.','items')}</strong>
       <small>${tx(first.public_number)}${first.vin?' · VIN …'+tx(first.vin.slice(-6)):''}</small>
-      <span>${active.length?L('待报价','Нужна цена','To quote')+' · '+active.length:L('查看明细','Состав заказа','Details')} ${total?' · ¥ '+(total/100).toFixed(2):''} ⌄</span></summary>
+      <span>${active.length?L('待报价','Нужна цена','To quote')+' · '+active.length:L('查看明细','Состав заказа','Details')} ${total?' · '+pair(total/100):''} ⌄</span></summary>
     <form data-grid>
     ${active.length?`<div class="grid-settings">${common(types(),'type',L('配件类型','Тип деталей','Type'))}${common(stocks(),'stock',L('库存','Наличие','Stock'))}</div>
     <details class="grid-excel"><summary>Excel · .xlsx</summary>
@@ -1314,14 +1325,14 @@ function groupCard(rows,key){
       const index=dashboardData.requests.indexOf(r), v=sheet.prices.get(r.public_number)||{};
       return `<div class="grid-line" data-line="${index}">
         <button type="button" data-part="${index}">${tx(localizedItemName(r))} × ${Number(r.quantity)} ›<small>${tx(r.public_number)}</small></button>
-        ${editable(r)?`<input aria-label="${tx(r.public_number)} CNY" placeholder="¥ / ${L('件','шт.','pc')}" inputmode="decimal" maxlength="10" data-unit value="${tx(v.unit||'')}">
+        ${editable(r)?`<span><input aria-label="${tx(r.public_number)} CNY" placeholder="¥ / ${L('件','шт.','pc')}" inputmode="decimal" maxlength="10" data-unit value="${tx(v.unit||'')}"><small data-equivalent></small></span>
         <details class="line-options"><summary>${v.type||v.stock?L('单独设置','Индивидуально','Custom'):L('修改类型或库存','Изменить тип или наличие','Override defaults')}</summary>
         <select data-type>${choices([['',L('默认类型','Общий тип','Default type')],...types()],v.type)}</select>
         <select data-stock>${choices([['',L('默认库存','Общее наличие','Default stock')],...stocks()],v.stock)}</select></details>`:
-        `<div>${r.line_total?'¥ '+Number(r.line_total).toFixed(2):''} ${statusBadge(r.status)}</div>`}
+        `<div>${r.line_total?pair(r.line_total):''} ${statusBadge(r.status)}</div>`}
       </div>`
     }).join('')}
-    ${active.length?`<label class="grid-line">${L('本次总运费 ¥','Доставка за эти позиции ¥','Freight for these items ¥')}<input data-freight inputmode="decimal" maxlength="10" placeholder="0" value="${tx(sheet.freight)}"></label>
+    ${active.length?`<label class="grid-line">${L('本次总运费 ¥','Доставка за эти позиции ¥','Freight for these items ¥')}<span><input data-freight inputmode="decimal" maxlength="10" placeholder="0" value="${tx(sheet.freight)}"><small data-equivalent></small></span></label>
       <small>${L('运费仅计入首个报价项。','Доставка учитывается один раз в первой заполненной строке.','Freight is included once in the first priced row.')}</small>
       <output aria-live="polite"></output><button type="submit" class="supplier-button supplier-button--primary">${L('提交报价','Отправить цены','Send prices')}</button>
       <div role="alert"></div>`:''}</form></details>`;
@@ -1348,9 +1359,13 @@ function readSheet(form){
     if(entry.unit)items.push({number:r.public_number,quantity:Number(r.quantity),unit:entry.unit,type:entry.type||sheet.type,stock:entry.stock||sheet.stock});
   }
   const freight=sheet.freight||'0',valid=v=>/^\d{1,7}(?:\.\d{1,2})?$/.test(v);
+  for(const input of form.querySelectorAll('[data-unit],[data-freight]')){
+    const value=input.value.trim().replace(',','.');
+    input.nextElementSibling.textContent=valid(value)&&usdPerYuan()?'/ ≈$'+fixed(Number(value)*usdPerYuan()):'';
+  }
   const ok=valid(freight)&&items.every(i=>valid(i.unit)&&Number(i.unit)>0);
   const total=items.reduce((sum,i)=>sum+Math.round(Number(i.unit)*100)*i.quantity,Math.round(Number(freight)*100))/100;
-  const text=ok?items.length+' '+L('项','поз.','items')+' · ¥ '+total.toFixed(2):L('请检查单价和运费','Проверьте цены и доставку','Check prices and freight');
+  const text=ok?items.length+' '+L('项','поз.','items')+' · '+pair(total):L('请检查单价和运费','Проверьте цены и доставку','Check prices and freight');
   form.querySelector('output').textContent=text;
   return {items,freight,ok,text};
 }
@@ -1388,11 +1403,11 @@ async function spreadsheet(form,file){
   });
   form.inert=true;
   try{
-    const excel=await import('./order-excel.js?v=1');
+    const excel=await import('./order-excel.js?v=2');
     if(!file){
       if(items.some(i=>i.unit&&!/^\d{1,7}(?:\.\d{1,2})?$/.test(i.unit)))throw Error();
       const link=document.createElement('a');
-      link.href=URL.createObjectURL(new Blob([excel.workbook(items)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      link.href=URL.createObjectURL(new Blob([excel.workbook(items,usdPerYuan(),cashInfo()?.cny.date)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
       link.download='EVLine-'+items[0].id+'.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     }else{
       if(file.size>2000000)throw Error();
@@ -1449,7 +1464,7 @@ function listCards(data,indices){
     previous=group;
     const sale=screen==="history", date=sale?r.paid_at||r.recorded_at:r.updated_at;
     const needTrack=r.payment_status==="paid"&&["accepted","purchased","problem"].includes(r.status);
-    const unit=r.unit_cny!=null?'¥ '+r.unit_cny+L(" / 件"," / шт."," / pc"):"";
+    const unit=r.unit_cny!=null?pair(r.unit_cny)+L(" / 件"," / шт."," / pc"):"";
     const money=supplierAmount(r.paid_amount,r.paid_currency);
     const status=sale?'<b>'+(unit||money)+'</b>':needTrack?'<b class="track-tag">'+L("待填运单号","Нужен трек","Add tracking")+'</b>':statusBadge(r.status);
     if(sale&&!r.access_token)return `<details class="hub-card"><summary>
@@ -1462,6 +1477,7 @@ function listCards(data,indices){
     return heading+`<button class="hub-card" data-part="${i}">
       <span><small>${tx(r.public_number)} · ${tx((date||"").slice(0,10))}</small>${status}</span>
       <strong>${r.last_reply>r.seen?'<i class="dot"></i>':""}${tx(localizedItemName(r)||L("配件","Запчасти","Parts"))}${r.quantity?" × "+Number(r.quantity):""}</strong>
+      ${!sale&&r.line_total?'<b>'+pair(r.line_total)+'</b>':''}
       <span><small>${tx([r.car,r.car_year,r.vin&&"VIN …"+r.vin.slice(-6),r.part_number].filter(Boolean).join(" · "))}</small> ›</span>
       ${sale&&unit?'<small>'+L("实付总额","Оплачено всего","Paid total")+' '+money+'</small>':""}
     </button>`;
@@ -1478,7 +1494,7 @@ function renderDashboardPage(data){
     <h1 class="hub-title">${labels[tabs.indexOf(screen)]}</h1>
     ${screen==="chats"?'<button class="hub-card pinned" data-general><strong>'+(unread.general?'<i class="dot"></i>':'')+generalTitle()+' · EVLine</strong></button>':""}
     <input class="hub-search" type="search" value="${tx(searchTerm)}" placeholder="${L("配件、车型、订单号或 VIN","Деталь, авто, заказ или VIN","Part, car, order or VIN")}">
-    <div data-hub-list>${groupedCards(data)}</div>
+    <div data-hub-list>${screen==="chats"?"":rateNote()}${groupedCards(data)}</div>
     <div class="hub-pages">${offset?'<button data-page="-30">‹ '+L("上一页","Назад","Previous")+'</button>':""}
     ${data.more?'<button data-page="30">'+L("下一页","Далее","Next")+' ›</button>':""}</div>
     <nav class="hub-nav">${tabs.map((key,i)=>`<button data-tab="${key}" aria-current="${key===screen}">
@@ -1525,7 +1541,7 @@ async function loadDashboard(poll=false){
   if(current==="general")return general(false,poll);
   if(current)return loadRequest(poll);
   const gen=++generation;
-  const d=await supplierApi(hubPath+"?"+new URLSearchParams({tab:screen,q:searchTerm,offset}));
+  const [d]=await Promise.all([supplierApi(hubPath+"?"+new URLSearchParams({tab:screen,q:searchTerm,offset})),loadRates()]);
   if(gen!==generation||poll&&document.activeElement?.matches(".hub-search"))return;
   if(poll&&JSON.stringify(d)===JSON.stringify(dashboardData))return;
   renderDashboardPage(d);
@@ -1601,7 +1617,7 @@ root.addEventListener("input",e=>{
   const f=e.target.closest("[data-answer-form]");
   if(f){
     const u=f.elements.unit_cny.value,ship=f.elements.delivery_cost_cny.value;
-    f.querySelector("output").textContent=u&&ship!==""?"¥ "+u+" × "+requestDataCache.request.quantity+" + ¥ "+ship+" = ¥ "+(Number(u)*requestDataCache.request.quantity+Number(ship)).toFixed(2):"";
+    f.querySelector("output").textContent=[u?pair(u)+" × "+requestDataCache.request.quantity:"",ship!==""?pair(ship):""].filter(Boolean).join(" + ")+(u&&ship!==""?" = "+pair(Number(u)*requestDataCache.request.quantity+Number(ship)):"");
   }
 });
 root.addEventListener("click",async e=>{
@@ -1665,7 +1681,7 @@ function renderAfterSupplierMutation(data){
 }
 async function loadRequest(poll=false){
   const gen=++generation;
-  const data=await supplierApi(itemPath());
+  const [data]=await Promise.all([supplierApi(itemPath()),loadRates()]);
   if(gen!==generation)return;
   if(poll&&requestDataCache){
     if(JSON.stringify(data)===JSON.stringify(requestDataCache))return;
