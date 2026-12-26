@@ -1314,29 +1314,66 @@ function groupCard(rows,key){
     <summary><strong>${tx(first.car||key)} · ${rows.length} ${L('项','поз.','items')}</strong>
       <small>${tx(first.public_number)}${first.vin?' · VIN …'+tx(first.vin.slice(-6)):''}</small>
       <span>${active.length?L('待报价','Нужна цена','To quote')+' · '+active.length:L('查看明细','Состав заказа','Details')} ${total?' · '+pair(total/100):''} ⌄</span></summary>
-    <form data-grid>
+    <form data-grid data-mode="${active.length&&sheet.table?'table':'cards'}">
+    ${active.length?`<div class="quote-switch" role="group" aria-label="${L('报价方式','Вид заказа','Quote view')}">
+      <button type="button" data-view="cards" aria-pressed="${!sheet.table}">${L('卡片','Карточки','Cards')}</button>
+      <button type="button" data-view="table" aria-pressed="${!!sheet.table}"><svg aria-hidden="true" viewBox="0 0 18 18"><path d="M1 2h16v14H1zM1 7h16M1 11.5h16M6 7v9M12 7v9"/></svg>${L('表格','Таблица','Table')} · Excel</button>
+    </div>
+    <small class="view-hint" data-hint="cards">${L('配件多？切换到表格，像用 Excel 一样直接填写。','Много деталей? Заполните таблицу прямо здесь, как в Excel.','Many parts? Fill in the table here just like in Excel.')}</small>
+    <small class="view-hint" data-hint="table">${L('填写绿色单价列，按回车键跳到下一行。可左右滑动。','Вводите цены в зелёный столбец. Enter — вниз. Листайте вбок.','Fill the green price column. Enter moves down. Swipe for more.')}</small>`:''}
     ${active.length?`<div class="grid-settings">${common(types(),'type',L('配件类型','Тип деталей','Type'))}${common(stocks(),'stock',L('库存','Наличие','Stock'))}</div>
-    <details class="grid-excel"><summary>Excel · .xlsx</summary>
+    <details class="grid-excel"><summary>${L('下载 / 导入','Скачать / загрузить','Download / import')} .xlsx</summary>
       <small>${L('下载表格，填写 D 列单价，再导入核对。','Скачайте таблицу, заполните колонку D и загрузите для проверки.','Download, fill column D and import for review.')}</small>
       <button type="button" data-export-grid>↓ ${L('下载','Скачать','Download')}</button>
       <label>↑ ${L('导入','Загрузить','Import')}<input data-import-grid type="file" accept=".xlsx" hidden></label></details>
     <small>${L('可从 Excel 粘贴单价列。空白行不提交。','Вставьте столбец цен из Excel. Пустые строки не отправятся.','Paste unit prices from Excel. Blank rows are skipped.')}</small>`:''}
-    ${rows.map(r=>{
-      const index=dashboardData.requests.indexOf(r), v=sheet.prices.get(r.public_number)||{};
-      return `<div class="grid-line" data-line="${index}">
-        <button type="button" data-part="${index}">${tx(localizedItemName(r))} × ${Number(r.quantity)} ›<small>${tx(r.public_number)}</small></button>
-        ${editable(r)?`<span><input aria-label="${tx(r.public_number)} CNY" placeholder="¥ / ${L('件','шт.','pc')}" inputmode="decimal" maxlength="10" data-unit value="${tx(v.unit||'')}"><small data-equivalent></small></span>
-        <details class="line-options"><summary>${v.type||v.stock?L('单独设置','Индивидуально','Custom'):L('修改类型或库存','Изменить тип или наличие','Override defaults')}</summary>
-        <select data-type>${choices([['',L('默认类型','Общий тип','Default type')],...types()],v.type)}</select>
-        <select data-stock>${choices([['',L('默认库存','Общее наличие','Default stock')],...stocks()],v.stock)}</select></details>`:
-        `<div>${r.line_total?pair(r.line_total):''} ${statusBadge(r.status)}</div>`}
-      </div>`
-    }).join('')}
+    <div data-lines>${quoteLines(rows,sheet,active.length&&sheet.table)}</div>
     ${active.length?`<label class="grid-line">${L('本次总运费 ¥','Доставка за эти позиции ¥','Freight for these items ¥')}<span><input data-freight inputmode="decimal" maxlength="10" placeholder="0" value="${tx(sheet.freight)}"><small data-equivalent></small></span></label>
       <small>${L('运费仅计入首个报价项。','Доставка учитывается один раз в первой заполненной строке.','Freight is included once in the first priced row.')}</small>
       <output aria-live="polite"></output><button type="submit" class="supplier-button supplier-button--primary">${L('提交报价','Отправить цены','Send prices')}</button>
       <div role="alert"></div>`:''}</form></details>`;
 }
+function quoteLines(rows,sheet,table){
+  const typeLabel=L('类型','Тип','Type'),stockLabel=L('库存','Наличие','Stock');
+  const body=rows.map((r,i)=>{
+    const index=dashboardData.requests.indexOf(r),v=sheet.prices.get(r.public_number)||{};
+    const name=tx(localizedItemName(r)),id=tx(r.public_number),qty=Number(r.quantity);
+    const part=`<button type="button" data-part="${index}">${name}${table?'':' × '+qty} ›<small>${id}</small></button>`;
+    const price=`<span><input aria-label="${id} CNY" placeholder="¥ / ${L('件','шт.','pc')}" inputmode="decimal" enterkeyhint="next" maxlength="10" data-unit value="${tx(v.unit||'')}"><small data-equivalent></small></span>`;
+    const type=`<select aria-label="${id} ${typeLabel}" data-type>${choices([['',L('默认类型','Общий тип','Default type')],...types()],v.type)}</select>`;
+    const stock=`<select aria-label="${id} ${stockLabel}" data-stock>${choices([['',L('默认库存','Общее наличие','Default stock')],...stocks()],v.stock)}</select>`;
+    const locked=`${r.line_total?pair(r.line_total):''} ${statusBadge(r.status)}`;
+    if(table)return `<tr data-line="${index}"><td>${i+1}</td><th scope="row">${part}</th><td>${qty}</td>
+      ${editable(r)?`<td class="price-cell">${price}</td><td>${type}</td><td>${stock}</td><td data-subtotal></td>`:`<td>${r.line_total?'<small>'+L('总价','Итого','Total')+'</small><br>'+pair(r.line_total):'—'}</td><td colspan="3">${statusBadge(r.status)}</td>`}</tr>`;
+    return `<div class="grid-line" data-line="${index}">${part}
+      ${editable(r)?`${price}<details class="line-options"><summary>${v.type||v.stock?L('单独设置','Индивидуально','Custom'):L('修改类型或库存','Изменить тип или наличие','Override defaults')}</summary>
+      ${type}${stock}</details>`:`<div>${locked}</div>`}</div>`;
+  }).join('');
+  if(!table)return body;
+  const headings=['#',L('配件','Деталь','Part'),L('数量','Кол.','Qty'),L('单价 ¥','Цена ¥','Unit ¥'),typeLabel,stockLabel,L('小计','Сумма','Subtotal')];
+  return `<div class="quote-scroll"><table class="quote-table"><thead><tr>${headings.map(h=>'<th scope="col">'+h+'</th>').join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+root.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-view]');
+  if(!button||button.getAttribute('aria-pressed')==='true')return;
+  const form=button.form, lines=form.querySelector('[data-lines]');
+  const rows=[...lines.querySelectorAll('[data-line]')].map(el=>dashboardData.requests[+el.dataset.line]);
+  const sheet=sheets.get(form.closest('[data-sheet]').dataset.sheet);
+  readSheet(form);
+  sheet.table=button.dataset.view==='table';
+  form.dataset.mode=button.dataset.view;
+  for(const b of form.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b===button));
+  lines.innerHTML=quoteLines(rows,sheet,sheet.table);
+  readSheet(form);
+});
+root.addEventListener('keydown',e=>{
+  if(e.isComposing||!e.target.matches('.quote-table [data-unit]')||!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();
+  const inputs=[...e.target.form.querySelectorAll('[data-unit]')];
+  const next=inputs[inputs.indexOf(e.target)+(e.key==='ArrowUp'||(e.key==='Enter'&&e.shiftKey)?-1:1)];
+  if(next){next.focus();next.select()}
+  else if(e.key==='Enter'&&!e.shiftKey)e.target.form.querySelector('[data-freight]').focus();
+});
 function groupedCards(data){
   const groups=new Map();
   for(const r of data.requests){
@@ -1347,7 +1384,7 @@ function groupedCards(data){
   const indices=new Map(data.requests.map((r,i)=>[r,i]));
   return [...groups].map(([key,rows])=>rows.length===1?listCards({requests:rows},indices):groupCard(rows,key)).join('');
 }
-function readSheet(form){
+function readSheet(form,changed){
   const sheet=sheets.get(form.closest('[data-sheet]').dataset.sheet);
   const items=[];
   for(const el of form.querySelectorAll('[data-common]'))sheet[el.dataset.common]=el.value;
@@ -1355,12 +1392,25 @@ function readSheet(form){
   for(const input of form.querySelectorAll('[data-unit]')){
     const line=input.closest('[data-line]'),r=dashboardData.requests[+line.dataset.line];
     const entry={unit:input.value.trim().replace(',','.'),type:line.querySelector('[data-type]').value,stock:line.querySelector('[data-stock]').value};
+    const subtotal=line.querySelector('[data-subtotal]');
+    if(subtotal&&(!changed||changed===input||changed.matches('[data-common]')||line.contains(changed))){
+      subtotal.textContent=Number(entry.unit)>0?pair(Math.round(Number(entry.unit)*100)*Number(r.quantity)/100):'—';
+      for(const key of ['type','stock']){
+        const select=line.querySelector('[data-'+key+']');
+        const common=form.querySelector('[data-common="'+key+'"]');
+        const label='↳ '+common.selectedOptions[0].textContent;
+        if(select.options[0].textContent!==label)select.options[0].textContent=label;
+        select.classList.toggle('custom',!!select.value);
+      }
+    }
     sheet.prices.set(r.public_number,entry);
     if(entry.unit)items.push({number:r.public_number,quantity:Number(r.quantity),unit:entry.unit,type:entry.type||sheet.type,stock:entry.stock||sheet.stock});
   }
   const freight=sheet.freight||'0',valid=v=>/^\d{1,7}(?:\.\d{1,2})?$/.test(v);
   for(const input of form.querySelectorAll('[data-unit],[data-freight]')){
     const value=input.value.trim().replace(',','.');
+    if(changed&&changed!==input)continue;
+    input.setAttribute('aria-invalid',String(!!value&&(!valid(value)||(input.hasAttribute('data-unit')&&Number(value)<=0))));
     input.nextElementSibling.textContent=valid(value)&&usdPerYuan()?'/ ≈$'+fixed(Number(value)*usdPerYuan()):'';
   }
   const ok=valid(freight)&&items.every(i=>valid(i.unit)&&Number(i.unit)>0);
@@ -1379,7 +1429,7 @@ root.addEventListener('toggle',e=>{
 },true);
 root.addEventListener('input',e=>{
   const form=e.target.closest('[data-grid]');
-  if(form){readSheet(form);form.querySelector('[role=alert]').textContent=''}
+  if(form){readSheet(form,e.target);form.querySelector('[role=alert]').textContent=''}
 });
 root.addEventListener('paste',e=>{
   if(!e.target.matches('[data-unit]'))return;
@@ -1392,7 +1442,10 @@ root.addEventListener('paste',e=>{
   if(cells.length+start>inputs.length||cells.some(v=>v&&!/^\d{1,7}(?:\.\d{1,2})?$/.test(v))){
     form.querySelector('[role=alert]').textContent=L('请只粘贴一列单价并检查行数','Вставьте один столбец цен и проверьте число строк','Check the row count and paste one price column');return;
   }
+  if(cells.some((v,i)=>inputs[start+i].value&&inputs[start+i].value!==v)&&
+    !confirm(L('替换已填写的单价？','Заменить введённые цены?','Replace entered prices?')))return;
   cells.forEach((v,i)=>inputs[start+i].value=v);
+  form.querySelector('[role=alert]').textContent='';
   readSheet(form);
 });
 async function spreadsheet(form,file){

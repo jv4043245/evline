@@ -7,8 +7,8 @@ function dashboardPageHtml(token) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>EVLine · Supplier requests</title>
-    <link rel="stylesheet" href="/supplier/supplier.css?v=20261226-usd">
-    <script type="module" src="/supplier/supplier.js?v=20261226-usd" defer></script>
+    <link rel="stylesheet" href="/supplier/supplier.css?v=20261226-grid">
+    <script type="module" src="/supplier/supplier.js?v=20261226-grid" defer></script>
   </head>
   <body class="supplier-shell" data-supplier-page="dashboard" data-token="${safeToken}">
     <main class="supplier-app" data-app>

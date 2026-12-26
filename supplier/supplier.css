@@ -1510,3 +1510,52 @@ body .parcel label input[type=checkbox]{width:20px;min-height:20px}
 .grid-line>span{min-width:0}
 .grid-line>span input{width:100%;box-sizing:border-box}
 .hub-card b,.order-sheet summary,.supplier-data strong{overflow-wrap:anywhere}
+
+.quote-switch{display:flex;margin:12px 0 5px;border-radius:10px;background:#eef4f1;padding:3px;gap:2px}
+.quote-switch button{display:flex;flex:1;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;border-radius:8px;color:#275646;min-height:42px;cursor:pointer}
+.quote-switch button[aria-pressed=true]{background:#096745;color:white}
+.quote-switch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.4}
+.view-hint{display:none}
+[data-mode=cards] [data-hint=cards],[data-mode=table] [data-hint=table]{display:block;line-height:1.5}
+.supplier-app:has(.order-sheet[open] [data-mode=table]){width:min(100% - 24px,1080px);max-width:none}
+.quote-scroll{overflow:auto;max-height:60vh;max-height:60dvh;scroll-padding:48px 0 16px;border:1px solid #aec9bd;border-radius:8px;margin-top:10px}
+.quote-table{border-spacing:0;width:100%;min-width:650px;table-layout:fixed;font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+.quote-table :is(th,td){text-align:center;border-right:1px solid #cbded5;border-bottom:1px solid #cbded5;padding:3px;overflow-wrap:anywhere}
+.quote-table thead th{position:sticky;top:0;background:#e9f1ed;color:#26493e;font-weight:600;z-index:2;height:38px}
+.quote-table thead th:nth-child(1){width:32px}
+.quote-table thead th:nth-child(3){width:44px}
+.quote-table thead th:nth-child(4){width:112px;background:#096745;color:white}
+.quote-table thead th:nth-child(5),.quote-table thead th:nth-child(6){width:116px}
+.quote-table thead th:nth-child(7){width:128px}
+.quote-table tr:focus-within{background:#eef8f2}
+.quote-table tbody td:first-child{color:#59756a;background:#f4f8f6;font-size:12px}
+.quote-table button{display:block;min-height:44px;width:100%;background:transparent;border:0;text-align:left;cursor:pointer;color:#075642;font:inherit;overflow-wrap:anywhere;padding:2px}
+.quote-table button small{display:block;font-size:11px;margin-top:3px}
+.quote-table .price-cell{background:#f0faf3;padding:0}
+.quote-table .price-cell span{display:block}
+.quote-table :is(input,select){background:transparent;border:none;border-radius:0;min-height:42px;padding:4px;scroll-margin:2px}
+.quote-table select{font-size:14px;color:#466759}
+.quote-table select.custom{color:#00593c;font-weight:bold;background:#e2f5ec}
+.quote-table input{text-align:right;font-weight:600;padding-right:8px}
+.quote-table input:focus{outline-offset:-2px;background:white}
+.quote-table [data-equivalent]{text-align:right;margin:0;padding:0 8px 3px 0;white-space:nowrap}
+.quote-table [data-equivalent]:empty{display:none}
+.quote-table [data-subtotal]{text-align:right;padding-right:8px}
+@media(max-width:760px){
+ .order-sheet [data-mode=table] .quote-scroll{margin-left:-10px;margin-right:-10px}
+ .quote-table{width:630px;min-width:630px}
+ .quote-table thead th:nth-child(1){width:28px}
+ .quote-table thead th:nth-child(3){width:38px}
+ .quote-table thead th:nth-child(4){width:100px}
+ .quote-table thead th:nth-child(5),.quote-table thead th:nth-child(6){width:112px}
+ .quote-table thead th:nth-child(7){width:124px}
+}
+
+.order-sheet .grid-line>span{display:block}
+.grid-line [data-equivalent]{text-align:right;margin:2px 0 0}
+.order-sheet input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #af3726;background:#fff4ef}
+.quote-table :is(input,select){scroll-margin-top:42px}
+.quote-table tbody th{position:sticky;left:0;background:#fff;z-index:1}
+.quote-table thead th:nth-child(2){left:0;z-index:3}
+.quote-table tr:focus-within th{background:#eef8f2}
+.quote-table td[colspan]{text-align:left}
