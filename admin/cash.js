@@ -1,4 +1,6 @@
-let rates,until=0,loading;
+import {prepareCash,cashInfo,pair} from '../supplier/prices.js?v=1';
+export {pair};
+export const loadCash=api=>prepareCash(()=>api('/api/admin/cash-rates'));
 const format=n=>n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
 export function conversion(n){
   if(!(Number(n)>0))return '';
@@ -6,20 +8,17 @@ export function conversion(n){
 }
 export function showCash(api){
   const paint=()=>{
-    const r=rates;
+    const r=cashInfo();
     document.querySelectorAll('[data-cny]').forEach(el=>{
       const uah=Number(el.dataset.cny)*r?.cny?.rate;
-      el.textContent=r?'≈ $'+format(uah/r.usd.rate)+' · '+format(uah)+' ₴':'';
+      el.textContent=r?'≈ ' + format(uah)+' ₴':'';
     });
     document.querySelectorAll('[data-cash-note]').forEach(el=>{
       const ru=document.documentElement.lang==='ru';
-      el.textContent=r?(ru?'Обменники Киева · продажа':'Обмінники Києва · продаж')+
+      el.textContent=r?(r.previous?(ru?'Последний доступный курс · ':'Останній доступний курс · '):'')+(ru?'Обменники Киева · продажа':'Обмінники Києва · продаж')+
         ' · '+r.cny.date+' · ¥1 = '+format(r.cny.rate)+' ₴ ('+r.cny.time+') · $1 = '+format(r.usd.rate)+' ₴ ('+r.usd.time+')':
-        (ru?'Курс обменников недоступен · цены в CNY':'Курс обмінників недоступний · ціни в CNY');
+        (ru?'Курс обменников недоступен · исходная валюта':'Курс обмінників недоступний · вихідна валюта');
     });
   };
-  if(Date.now()<until)return paint();
-  if(!loading)loading=api('/api/admin/cash-rates').then(v=>{
-    rates=v.cny?.rate>0&&v.usd?.rate>0?v:null;
-  }).catch(()=>{rates=null}).finally(()=>{until=Date.now()+(rates?600000:60000);loading=null;paint()});
+  paint();
 }

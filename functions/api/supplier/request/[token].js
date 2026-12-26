@@ -1,3 +1,4 @@
+import {cashRates} from "../../../_lib/cash-rates.js";
 import {serveMedia} from "../../../_lib/supplier-media.js";
 import { json, readPayload } from "../../../_lib/http.js";
 import { recordAuditEvent } from "../../../_lib/audit-log.js";
@@ -43,6 +44,7 @@ export async function onRequestGet({ params, env, request }) {
     if(id)return await serveMedia(env,id,{token:params.token});
     const bundle = await loadSupplierRequestByToken(env, params.token, { markViewed: false });
     if (!bundle) return json({ error: "Supplier request not found" }, { status: 404 });
+    if(request && new URL(request.url).searchParams.has("cash"))return cashRates();
     return json({ ok: true, ...publicSupplierBundle(bundle) });
   } catch (error) {
     return json(

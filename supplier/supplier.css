@@ -1505,3 +1505,8 @@ body .parcel label input[type=checkbox]{width:20px;min-height:20px}
 .order-sheet>summary{list-style:none}
 .order-sheet>summary::-webkit-details-marker{display:none}
 .order-sheet input{scroll-margin-bottom:120px}
+
+.cash-note,[data-equivalent]{display:block;color:#406b5a;line-height:1.45;font-size:13px;margin:4px 0;overflow-wrap:anywhere}
+.grid-line>span{min-width:0}
+.grid-line>span input{width:100%;box-sizing:border-box}
+.hub-card b,.order-sheet summary,.supplier-data strong{overflow-wrap:anywhere}

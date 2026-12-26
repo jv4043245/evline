@@ -1,4 +1,4 @@
-import {conversion,showCash} from './cash.js?v=1';
+import {conversion,showCash,loadCash,pair} from './cash.js?v=2';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';
 import { filterMarketOffers, summarizeMarketItem, hasMarketIdentity, canSearchMarketItem } from "../assets/js/market-comparison.js?v=20260914-vin";
 import { adminApiError } from "../assets/js/admin-api-errors.js";
@@ -1549,11 +1549,7 @@ function moneyCell(order) {
 }
 
 function supplierAmount(amount, currency = "CNY") {
-  const value = Number(amount || 0);
-  const formatted = new Intl.NumberFormat("uk-UA", {
-    maximumFractionDigits: value % 1 ? 2 : 0,
-  }).format(value);
-  return `${formatted} ${escapeHtml(currency || "CNY")}`;
+  return pair(amount,escapeHtml(currency||'CNY'));
 }
 
 function supplierDeliveryCostLine(value) {
@@ -1834,7 +1830,7 @@ function chinaQuoteChatText(quote = {}) {
   return [
     quote.unit_cny!=null ? [({original:"Оригинал",oem:"OEM",aftermarket:"Аналог",used:"Б/у"})[quote.quote_type],
       quote.availability==="in_stock"?"В наличии":"Под заказ",quote.part_number,
-      quote.unit_cny+" × "+quote.quantity+" + доставка "+quote.freight_cny+" = "+quote.price_cny+" CNY"].filter(Boolean).join(" · ") :
+      supplierAmount(quote.unit_cny)+" × "+quote.quantity+" + доставка "+supplierAmount(quote.freight_cny)+" = "+supplierAmount(quote.price_cny)].filter(Boolean).join(" · ") :
     quote.price_cny ? `${supplierAmount(quote.price_cny, "CNY")}` : "",
     quote.purchase_days ? `Срок поставки: ${Number(quote.purchase_days)} дн.` : "",
     plainText(quote.comment_ru || quote.comment_translated || quote.comment_cn),
@@ -4067,6 +4063,7 @@ async function loadContactEvents() {
 
 async function loadOrder(id) {
   const data = await api(`/api/admin/orders/${encodeURIComponent(id)}`);
+  if(data.supplier_payments?.length)await loadCash(api);
   state.selectedOrder = data.order;
   state.selectedEvents = data.events || [];
   state.selectedNotifications = data.notifications || [];
@@ -4094,7 +4091,7 @@ async function loadChinaPreorders(options = {}) {
   try {
     if(chinaQuery!==params.toString()){chinaPage=0;chinaQuery=params.toString()}
     params.set('groups','1');params.set('limit','30');params.set('offset',String(chinaPage*30));
-    const data = await api(`/api/admin/supplier-requests?${params}`);
+    const [data] = await Promise.all([api(`/api/admin/supplier-requests?${params}`),loadCash(api)]);
     const pager=document.querySelector('.china-pages');
     pager.hidden=!chinaPage&&!data.more;
     pager.firstElementChild.disabled=!chinaPage;
@@ -6234,4 +6231,22 @@ document.addEventListener('click',async e=>{
    await api('/api/admin/supplier-requests/'+encodeURIComponent(r.id),{method:'PATCH',body:JSON.stringify({action:'archive',reason})});
    setChinaPreorderPanelOpen(false);await loadChinaPreorders();
  }catch(err){alert(err.message)}finally{btn.disabled=false}
+});
+
+// Supplier settlement fields only. Never modify the original amount or currency.
+document.addEventListener('input',async event=>{
+  const field=event.target.closest('[data-supplier-payment-input],[data-supplier-payment-field]');
+  const box=field?.closest('[data-supplier-payment-create],.supplier-payment-card__edit');
+  if(!box)return;
+  await loadCash(api);
+  const currency=box.querySelector('[data-supplier-payment-input="requested_currency"],[data-supplier-payment-field="paid_currency"]')?.value;
+  for(const input of box.querySelectorAll('input[type=number]')){
+    let hint=input.parentElement.querySelector('[data-cash-preview]');
+    if(!hint){
+      hint=document.createElement('small');
+      hint.dataset.cashPreview='';
+      input.after(hint);
+    }
+    hint.textContent=input.valueAsNumber>0?pair(input.valueAsNumber,currency):'';
+  }
 });

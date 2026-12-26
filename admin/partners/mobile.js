@@ -1,10 +1,10 @@
-import {conversion,showCash} from '../cash.js?v=1';
+import {conversion,showCash,loadCash,pair} from '../cash.js?v=2';
 const main=document.querySelector('main'), logout=document.querySelector('#logout');
 const authKey='evline_admin_token', hub='/api/admin/supplier-hub', endpoint='/api/admin/partners';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?esc(String(v).slice(0,10).split('-').reverse().join('.')):'';
 const stamp=v=>v&&!isNaN(Date.parse(v))?new Date(v).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
-const amount=(v,c)=>Number(v).toLocaleString('ru-RU')+' '+esc(c||'CNY');
+const amount=(v,c)=>pair(v,esc(c||'CNY'));
 const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 const chatIcon=icon('M3 4h18v13H9l-6 4z M7 9h10M7 13h6');
 const drafts=new Map(), filters=new Map(), positions=new Map();
@@ -79,12 +79,15 @@ function list(d){
   const rows=d.items.filter(r=>(paid||q||f.tab==='all'||r.bucket===f.tab||(f.tab==='reply'&&r.needs_reply&&r.bucket==='open'))&&
     [r.public_number,r.order_number,r.payment_number,r.item_name,r.car,r.car_year,r.vin,r.part_number].join(' ').toLowerCase().includes(q));
   if(!rows.length)return empty(q?'Ничего не найдено':paid?'Оплат пока нет':f.tab==='done'?'Завершённых заявок нет':'Здесь пока нет заявок');
-  if(paid)return rows.map(r=>{
+  if(paid){
+    queueMicrotask(()=>showCash(api));
+    return '<small data-cash-note></small>'+rows.map(r=>{
     const tag=r.id?'a':'article';
     return `<${tag} class="panel" style="display:block;color:inherit" ${r.id?'href="'+esc(hash(route.id,r.id))+'"':''}>
       <div class="row"><small>${r.paid_at?date(r.paid_at):'Запись от '+date(r.created_at)}</small><b>${amount(r.paid_amount,r.paid_currency)}</b></div>
       <p>${esc(r.item_name||r.car||'Запчасти')}</p><small>${esc([r.order_number,r.payment_number,r.part_number].filter(Boolean).join(' · '))}${r.unit_cny!=null?' · '+amount(r.unit_cny)+'/шт.':''}</small></${tag}>`;
   }).join('');
+  }
   queueMicrotask(()=>showCash(api));
   const orders=new Map();
   for(const r of rows){
@@ -130,7 +133,7 @@ function events(d){
   }
   for(const q of d.quotes){
     const type={original:'Оригинал',oem:'OEM',aftermarket:'Аналог',used:'Б/у'}[q.quote_type];
-    const price=q.unit_cny!=null?q.unit_cny+' × '+q.quantity+' + доставка '+q.freight_cny+' = '+amount(q.price_cny):amount(q.price_cny);
+    const price=q.unit_cny!=null?amount(q.unit_cny)+' × '+q.quantity+' + доставка '+amount(q.freight_cny)+' = '+amount(q.price_cny):amount(q.price_cny);
     const info=[type,q.availability==='in_stock'?'В наличии':'Под заказ',q.part_number,q.purchase_days?q.purchase_days+' дн.':'',price].filter(Boolean).join(' · ');
     const comment=q.comment_ru||q.comment_translated;
     const duplicate=d.events.some(e=>e.status==='quoted'&&e.comment_cn===q.comment_cn&&Math.abs(Date.parse(e.created_at)-Date.parse(q.created_at))<5000);
@@ -261,7 +264,7 @@ async function refresh(poll=false,before=null){
   else if(tid)args.set('thread',tid);
   if(before)args.set('before',before);
   try{
-    const d=await api(endpoint+'?'+args);
+    const [d]=await Promise.all([api(endpoint+'?'+args),id&&loadCash(api)]);
     if(active!==route||run!==serial)return;
     if(d.messages&&data?.messages){
       if(before)d.messages.push(...data.messages);

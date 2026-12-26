@@ -122,6 +122,20 @@ assert.equal((await protect('')).status,401);
 assert.equal((await protect(d)).status,401);
 assert.equal((await protect('synthetic-admin')).headers.get('cache-control'),'no-store');
 console.log("PASS manager isolation, counts, paid history, statuses, auth");
+const {onRequestGet:ratesApi}=await import('../functions/api/admin/cash-rates.js');
+const priorFetch=global.fetch;
+global.fetch=async url=>{
+ if(!String(url).startsWith('https://minfin.com.ua/ua/'))return new Response(null,{status:503});
+ const date=new Date().toLocaleDateString('de-DE',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'});
+ const code=url.includes('/usd/')?'USD':'CNY';
+ return new Response('<h2>Курс в обмінних пунктах</h2>'+date+', 10:00 Продаж<table><tr><td>'+code+'</td><td><div type="exchanger">5</div></td><td><div type="exchanger">'+(code==='USD'?40:6)+'</div></td></tr></table>');
+};
+const rateRequest=token=>({env,params:{token},request:new Request('https://test.local/?cash=1')});
+assert.equal((await dashApi(rateRequest('missing'))).status,404);
+assert.equal((await (await dashApi(rateRequest(d))).json()).cny.rate,6);
+assert.equal((await (await api.onRequestGet(rateRequest(t))).json()).usd.rate,40);
+global.fetch=priorFetch;
+console.log('PASS cash fallback and both authenticated supplier endpoints');
 if(process.env.PLAYWRIGHT_MODULE){
 const {webkit}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||"playwright");
 const browser=await webkit.launch();
@@ -138,9 +152,9 @@ try{
   const request=new Request(req.url(),{method:req.method(),headers:req.headers(),body:req.postData()||undefined});
   const ctx={request,env,params:{token:path.split('/').at(-1)}};
   try{
-   const res=path.startsWith("/api/supplier/dashboard/")?await dashApi(ctx):
+   const res=path==="/api/admin/cash-rates"?await ratesApi():
+     path.startsWith("/api/supplier/dashboard/")?await dashApi(ctx):
      path.startsWith("/api/supplier/request/")?await api[({"GET":"onRequestGet","POST":"onRequestPost","PATCH":"onRequestPatch"})[req.method()]](ctx):
-     path==="/api/admin/cash-rates"?Response.json({cny:{rate:6,date:'25.12.2026',time:'10:00'},usd:{rate:40,date:'25.12.2026',time:'10:00'}}):
      path==="/api/admin/partners"?await manager(ctx):
      path.startsWith("/api/admin/supplier-requests/")&&req.method()==="PATCH"?await reply({...ctx,params:{id:path.split('/').at(-1)}}):
      path.startsWith("/api/admin/supplier-hub")?await admin[req.method()==="GET"?"onRequestGet":"onRequestPost"](ctx):
@@ -170,6 +184,7 @@ try{
    for(let i=0;i<pixels.data.length;i+=65536)crypto.getRandomValues(pixels.data.subarray(i,i+65536));
    ctx.putImageData(pixels,0,0);
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+   const {prepareChatAttachment}=await import(document.querySelector('script[src*="supplier.js"]').src);
    const prepared=await prepareChatAttachment({files:[new File([blob],"part.png",{type:"image/png"})]});
    return {bytes:blob.size,prepared};
  });
@@ -196,7 +211,7 @@ try{
  await field.fill("");
  await pg.waitForTimeout(450);
  await click('[data-tab=chats]');await click('[data-general]');await fill('textarea','你好');await click('button[type=submit]');await pg.waitForFunction(()=>document.querySelector('textarea')?.value==='');await show();
- await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");await show();await click('[data-tab=work]');await openSheet();await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
+ await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");assert((await pg.locator("details.hub-card").first().textContent()).includes("/ ≈$"));await show();await click('[data-tab=work]');await openSheet();await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
  await pg.goBack();await pg.waitForSelector('[data-part]');
  await pg.goForward();await pg.waitForSelector('[data-message-form]');
  await fill('[data-message-form] textarea','草稿');
@@ -219,7 +234,7 @@ try{
  await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
  await pg.waitForSelector('.china-order-group summary');
  assert.equal(await pg.locator('.china-order-group').count(),1);
- await pg.waitForFunction(()=>document.querySelector('.china-order-group [data-cny]')?.textContent.includes('81,00'));
+ await pg.waitForFunction(()=>document.querySelector('.china-order-group summary')?.textContent.includes('¥ 540.00 / ≈$81.00'));
  await click('.china-order-group summary');await click('[data-china-open-preorder]');await pg.waitForSelector('[data-china-reply-text]');console.log("PASS admin room and request");
  await click('[data-china-preorder-panel] [data-china-preorder-close]');await click('[data-china-request-open]');
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
@@ -235,6 +250,7 @@ try{
  if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-home.png'});
  await chooseTest();await click(".order-group summary");await pg.waitForSelector(".part");await show();
  assert.equal(await pg.locator('.order').count(),1);
+ assert((await pg.locator('.order-group summary').textContent()).includes('¥ 540.00 / ≈$81.00'));
  assert.equal(await pg.locator('.part').count(),5);
  await fill('input[type=search]','SAMPLE12345');
  assert.equal(await pg.locator('.part').count(),3);
@@ -320,6 +336,8 @@ try{
  await fill('[data-freight]','10');
  assert.equal(await pg.locator('[data-unit]').nth(1).inputValue(),'20.50');
  const total=await pg.locator('[data-grid] output').textContent();
+ assert(total.includes('¥ 130.50 / ≈$19.58'),total);
+ assert.equal(await pg.locator('[data-equivalent]').first().textContent(),'/ ≈$15.00');
  await show();
  if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-sheet.png',fullPage:true});
  await click('.grid-excel summary');
