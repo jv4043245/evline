@@ -24,7 +24,9 @@ export function withPartsMobileFunnel(html) {
   if (!canonical || !partsMobilePages.includes(new URL(canonical).pathname)) return html;
   let output = html;
   if (!doc.querySelector("[data-parts-mobile-style]")) {
-    output = output.replace("</head>", `<link rel="stylesheet" href="${partsMobileStylesheet}" data-parts-mobile-style>\n</head>`);
+    // The gallery and compact overrides must stay after the mobile defaults.
+    const boundary = /^[ \t]*<link rel="stylesheet" href="\/assets\/front\.css"|<link rel="stylesheet" href="\/assets\/css\/compact-parts\.css"|<\/head>/m;
+    output = output.replace(boundary, `<link rel="stylesheet" href="${partsMobileStylesheet}" data-parts-mobile-style>\n$&`);
   }
   if (!doc.querySelector("[data-parts-mobile-contactbar]")) {
     const ru = doc.querySelector("html")?.getAttribute("lang")?.startsWith("ru");
