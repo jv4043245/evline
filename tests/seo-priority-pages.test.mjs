@@ -65,7 +65,10 @@ test('responsive home images keep originals, gallery and first-viewport prioriti
     const html = await read(file);
     const document = parse(html);
     assert.equal(withResponsivePartsImages(html), html);
-    assert.equal(document.querySelectorAll('head link[rel="stylesheet"]').length, 0);
+    // The Lynk & Co gallery is the only external stylesheet on both home pages.
+    assert.deepEqual(document.querySelectorAll('head link[rel="stylesheet"]').map(link => link.getAttribute('href')), ['/assets/lynk09.css']);
+    assert.ok(document.querySelector('#lynk09.glass-case'));
+    await access(new URL('assets/lynk09.css', root));
     const footerStyle = document.querySelector('style[data-footer-contacts-inline]');
     assert.equal(footerStyle.textContent.trim(), (await read('assets/css/footer-contacts.css')).trim());
     assert.equal(withFooterContacts(html), html);
