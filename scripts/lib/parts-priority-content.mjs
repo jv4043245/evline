@@ -109,6 +109,7 @@ export const priorityPartsPages = [
       ['/zapchastyny-zeekr/', '/ru/zapchasti-zeekr/', 'Усі моделі ZEEKR', 'Все модели ZEEKR'],
       ['/zapchastyny-zeekr/001/', '/ru/zapchasti-zeekr/001/', 'Деталі ZEEKR 001', 'Детали ZEEKR 001'],
       ['/zapchastyny-zeekr/x/', '/ru/zapchasti-zeekr/x/', 'Деталі ZEEKR X', 'Детали ZEEKR X'],
+      ['/zapchastyny-pislya-dtp/', '/ru/zapchasti-posle-dtp/', 'Запчастини після ДТП', 'Запчасти после ДТП'],
     ],
   },
 ];
