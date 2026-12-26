@@ -243,5 +243,229 @@
     "width": 960,
     "height": 572,
     "bytes": 171340
+  },
+  {
+    "source": "assets/images/seo-photos/avatr.jpg",
+    "output": "assets/responsive/avatr-400.webp",
+    "width": 400,
+    "height": 235,
+    "bytes": 32078
+  },
+  {
+    "source": "assets/images/seo-photos/avatr.jpg",
+    "output": "assets/responsive/avatr-640.webp",
+    "width": 640,
+    "height": 377,
+    "bytes": 70292
+  },
+  {
+    "source": "assets/images/seo-photos/avatr.jpg",
+    "output": "assets/responsive/avatr-800.webp",
+    "width": 800,
+    "height": 471,
+    "bytes": 100864
+  },
+  {
+    "source": "assets/images/seo-photos/avatr.jpg",
+    "output": "assets/responsive/avatr-1120.webp",
+    "width": 1120,
+    "height": 659,
+    "bytes": 169794
+  },
+  {
+    "source": "assets/images/seo-photos/changan.jpg",
+    "output": "assets/responsive/changan-400.webp",
+    "width": 400,
+    "height": 300,
+    "bytes": 52990
+  },
+  {
+    "source": "assets/images/seo-photos/changan.jpg",
+    "output": "assets/responsive/changan-640.webp",
+    "width": 640,
+    "height": 480,
+    "bytes": 132220
+  },
+  {
+    "source": "assets/images/seo-photos/changan.jpg",
+    "output": "assets/responsive/changan-800.webp",
+    "width": 800,
+    "height": 600,
+    "bytes": 208600
+  },
+  {
+    "source": "assets/images/seo-photos/changan.jpg",
+    "output": "assets/responsive/changan-1120.webp",
+    "width": 1120,
+    "height": 840,
+    "bytes": 405786
+  },
+  {
+    "source": "assets/images/seo-photos/volkswagen-id.jpg",
+    "output": "assets/responsive/volkswagen-id-400.webp",
+    "width": 400,
+    "height": 237,
+    "bytes": 33560
+  },
+  {
+    "source": "assets/images/seo-photos/volkswagen-id.jpg",
+    "output": "assets/responsive/volkswagen-id-640.webp",
+    "width": 640,
+    "height": 379,
+    "bytes": 73738
+  },
+  {
+    "source": "assets/images/seo-photos/volkswagen-id.jpg",
+    "output": "assets/responsive/volkswagen-id-800.webp",
+    "width": 800,
+    "height": 474,
+    "bytes": 105548
+  },
+  {
+    "source": "assets/images/seo-photos/volkswagen-id.jpg",
+    "output": "assets/responsive/volkswagen-id-1120.webp",
+    "width": 1120,
+    "height": 664,
+    "bytes": 184626
+  },
+  {
+    "source": "assets/images/seo-photos/polestar.jpg",
+    "output": "assets/responsive/polestar-400.webp",
+    "width": 400,
+    "height": 209,
+    "bytes": 29532
+  },
+  {
+    "source": "assets/images/seo-photos/polestar.jpg",
+    "output": "assets/responsive/polestar-640.webp",
+    "width": 640,
+    "height": 334,
+    "bytes": 66938
+  },
+  {
+    "source": "assets/images/seo-photos/polestar.jpg",
+    "output": "assets/responsive/polestar-800.webp",
+    "width": 800,
+    "height": 418,
+    "bytes": 102016
+  },
+  {
+    "source": "assets/images/seo-photos/polestar.jpg",
+    "output": "assets/responsive/polestar-1120.webp",
+    "width": 1120,
+    "height": 585,
+    "bytes": 186938
+  },
+  {
+    "source": "assets/images/seo-photos/smart.jpg",
+    "output": "assets/responsive/smart-400.webp",
+    "width": 400,
+    "height": 216,
+    "bytes": 30362
+  },
+  {
+    "source": "assets/images/seo-photos/smart.jpg",
+    "output": "assets/responsive/smart-640.webp",
+    "width": 640,
+    "height": 345,
+    "bytes": 70890
+  },
+  {
+    "source": "assets/images/seo-photos/smart.jpg",
+    "output": "assets/responsive/smart-800.webp",
+    "width": 800,
+    "height": 432,
+    "bytes": 106756
+  },
+  {
+    "source": "assets/images/seo-photos/smart.jpg",
+    "output": "assets/responsive/smart-1120.webp",
+    "width": 1120,
+    "height": 605,
+    "bytes": 201296
+  },
+  {
+    "source": "assets/images/seo-photos/volvo-ex30.jpg",
+    "output": "assets/responsive/volvo-ex30-400.webp",
+    "width": 400,
+    "height": 230,
+    "bytes": 28560
+  },
+  {
+    "source": "assets/images/seo-photos/volvo-ex30.jpg",
+    "output": "assets/responsive/volvo-ex30-640.webp",
+    "width": 640,
+    "height": 367,
+    "bytes": 61990
+  },
+  {
+    "source": "assets/images/seo-photos/volvo-ex30.jpg",
+    "output": "assets/responsive/volvo-ex30-800.webp",
+    "width": 800,
+    "height": 460,
+    "bytes": 97600
+  },
+  {
+    "source": "assets/images/seo-photos/volvo-ex30.jpg",
+    "output": "assets/responsive/volvo-ex30-1120.webp",
+    "width": 1120,
+    "height": 643,
+    "bytes": 172926
+  },
+  {
+    "source": "assets/images/seo-photos/audi-q5-etron.jpg",
+    "output": "assets/responsive/audi-q5-etron-400.webp",
+    "width": 400,
+    "height": 248,
+    "bytes": 33022
+  },
+  {
+    "source": "assets/images/seo-photos/audi-q5-etron.jpg",
+    "output": "assets/responsive/audi-q5-etron-640.webp",
+    "width": 640,
+    "height": 397,
+    "bytes": 76932
+  },
+  {
+    "source": "assets/images/seo-photos/audi-q5-etron.jpg",
+    "output": "assets/responsive/audi-q5-etron-800.webp",
+    "width": 800,
+    "height": 496,
+    "bytes": 119044
+  },
+  {
+    "source": "assets/images/seo-photos/audi-q5-etron.jpg",
+    "output": "assets/responsive/audi-q5-etron-1120.webp",
+    "width": 1120,
+    "height": 695,
+    "bytes": 229742
+  },
+  {
+    "source": "assets/images/seo-photos/mg.jpg",
+    "output": "assets/responsive/mg-400.webp",
+    "width": 400,
+    "height": 205,
+    "bytes": 26320
+  },
+  {
+    "source": "assets/images/seo-photos/mg.jpg",
+    "output": "assets/responsive/mg-640.webp",
+    "width": 640,
+    "height": 328,
+    "bytes": 61074
+  },
+  {
+    "source": "assets/images/seo-photos/mg.jpg",
+    "output": "assets/responsive/mg-800.webp",
+    "width": 800,
+    "height": 410,
+    "bytes": 92700
+  },
+  {
+    "source": "assets/images/seo-photos/mg.jpg",
+    "output": "assets/responsive/mg-1120.webp",
+    "width": 1120,
+    "height": 574,
+    "bytes": 171304
   }
 ]

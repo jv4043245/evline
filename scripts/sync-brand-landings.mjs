@@ -45,7 +45,7 @@ function render(html, home, slug, language) {
       </div>` : "";
   const review = slug === "zeekr" ? home.querySelectorAll(".rev").find(el => el.textContent.includes("Zeekr 001")) : null;
   const proof = review ? `<blockquote>${review.querySelector("p").innerHTML}<cite>${review.querySelector(".who").innerHTML}</cite></blockquote>` : "";
-  const intro = t("Оригінал або OEM від наших постачальників. Перевіримо деталь і доставимо в Україну.",
+  const intro = slug === "avatr" ? get(".brand-seo-lead").innerHTML : t("Оригінал або OEM від наших постачальників. Перевіримо деталь і доставимо в Україну.",
     "Оригинал или OEM от наших поставщиков. Проверим деталь и доставим в Украину.",
     "We source original and OEM parts from our suppliers in China, check them and arrange delivery to Ukraine.");
   const hero = `<section class="quote-hero" id="quote">
