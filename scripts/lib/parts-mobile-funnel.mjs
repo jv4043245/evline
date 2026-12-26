@@ -24,7 +24,8 @@ export function withPartsMobileFunnel(html) {
   if (!canonical || !partsMobilePages.includes(new URL(canonical).pathname)) return html;
   let output = html;
   if (!doc.querySelector("[data-parts-mobile-style]")) {
-    output = output.replace("</head>", `<link rel="stylesheet" href="${partsMobileStylesheet}" data-parts-mobile-style>\n</head>`);
+    const before = output.match(/  <link rel="stylesheet" href="\/assets\/front\.css">|<link rel="stylesheet" href="\/assets\/css\/compact-parts\.css">/)?.[0] || "</head>";
+    output = output.replace(before, `<link rel="stylesheet" href="${partsMobileStylesheet}" data-parts-mobile-style>\n${before}`);
   }
   if (!doc.querySelector("[data-parts-mobile-contactbar]")) {
     const ru = doc.querySelector("html")?.getAttribute("lang")?.startsWith("ru");

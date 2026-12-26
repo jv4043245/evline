@@ -454,6 +454,35 @@ document.querySelectorAll("form[data-telegram-parts-form]").forEach((form) => {
   form.append(note);
 });
 
+document.querySelectorAll(".quote-hero").forEach((hero) => {
+  const form = hero.querySelector("form[data-quote]");
+  if (!form) return;
+  const car = form.elements.car;
+  const bar = document.querySelector("[data-parts-mobile-contactbar]");
+  if (bar && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      bar.classList.toggle("quote-bar-hidden", entry.isIntersecting);
+    });
+    observer.observe(hero);
+  }
+  const buttons = hero.querySelectorAll("[data-model]");
+  function highlightModel() {
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(car.value === button.dataset.model));
+    }
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      car.value = button.dataset.model;
+      car.dispatchEvent(new Event("input", { bubbles: true }));
+      form.elements.part.focus({ preventScroll: true });
+    });
+  }
+  car.addEventListener("input", highlightModel);
+  form.addEventListener("reset", () => queueMicrotask(highlightModel));
+  window.addEventListener("pageshow", highlightModel);
+});
+
 document.querySelectorAll("[data-telegram-parts-form]").forEach((form) => {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -524,9 +553,15 @@ document.querySelectorAll("[data-telegram-parts-form]").forEach((form) => {
           button.disabled = false;
           button.textContent = originalButtonText;
         }
+        if (form.hasAttribute("data-quote")) {
+          form.querySelector("[data-form-message]")?.scrollIntoView?.({ block: "nearest" });
+        }
       });
 
-    openTelegramMessage(lines.join("\n"), telegramUsernameForType(type), submitText);
+    // On brand pages Telegram is a separate explicit action, including after a failed request.
+    if (!form.hasAttribute("data-quote")) {
+      openTelegramMessage(lines.join("\n"), telegramUsernameForType(type), submitText);
+    }
   });
 });
 

@@ -1,0 +1,1174 @@
+{
+  "zeekr": [
+    {
+      "label": "001",
+      "file": "zeekr-001.webp",
+      "license": "CC BY 2.0",
+      "title": "Zeekr 001 front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zeekr_001_front.jpg",
+      "author": "bfishadow",
+      "url": "https://creativecommons.org/licenses/by/2.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "7X",
+      "file": "zeekr-7x.webp",
+      "license": "CC0",
+      "title": "Moscow, Zeekr 7X, May 2026 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Zeekr_7X,_May_2026_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "X",
+      "file": "zeekr-x.webp",
+      "license": "CC0",
+      "title": "Moscow, Zeekr X, July 2025 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Zeekr_X,_July_2025_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "007",
+      "file": "zeekr-007.webp",
+      "license": "CC BY 3.0",
+      "title": "2024 Zeekr 007 front view.png",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Zeekr_007_front_view.png",
+      "author": "iMoD Official",
+      "url": "https://creativecommons.org/licenses/by/3.0",
+      "width": 320,
+      "height": 160
+    },
+    {
+      "label": "009",
+      "file": "zeekr-009.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Zeekr 009 01 China 2023-04-17.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zeekr_009_01_China_2023-04-17.jpg",
+      "author": "Navigator84",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 207
+    }
+  ],
+  "byd": [
+    {
+      "label": "Song Plus",
+      "file": "byd-song-plus.webp",
+      "license": "CC0",
+      "title": "BYD Song Plus Champion Edition 003.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:BYD_Song_Plus_Champion_Edition_003.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 239
+    },
+    {
+      "label": "Yuan Up",
+      "file": "byd-yuan-up.webp",
+      "license": "CC0",
+      "title": "BYD Yuan Up 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:BYD_Yuan_Up_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Song L",
+      "file": "byd-song-l.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "BYD Song L 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:BYD_Song_L_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Seal",
+      "file": "byd-seal.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "BYD Seal DSC 8548.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:BYD_Seal_DSC_8548.jpg",
+      "author": "Alexander Migl",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 168
+    },
+    {
+      "label": "Han",
+      "file": "byd-han.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2024 BYD Han EV in White, front left.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_BYD_Han_EV_in_White,_front_left.jpg",
+      "author": "Ethan Llamas",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 205
+    }
+  ],
+  "aito": [
+    {
+      "label": "M5",
+      "file": "aito-m5.webp",
+      "license": "CC BY 4.0",
+      "title": "Aito M5 grey front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aito_M5_grey_front.jpg",
+      "author": "SunWenyuan",
+      "url": "https://creativecommons.org/licenses/by/4.0",
+      "width": 320,
+      "height": 159
+    },
+    {
+      "label": "M7",
+      "file": "aito-m7.webp",
+      "license": "CC0",
+      "title": "AITO M7 II 007.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:AITO_M7_II_007.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "M9",
+      "file": "aito-m9.webp",
+      "license": "CC0",
+      "title": "Aito M9 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aito_M9_001.jpg",
+      "author": "Quzhouliulian",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "avatr": [
+    {
+      "label": "11",
+      "file": "avatr-11.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2026 Avatr 11 Ultra.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2026_Avatr_11_Ultra.jpg",
+      "author": "Chanokchon",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "12",
+      "file": "avatr-12.webp",
+      "license": "CC0",
+      "title": "Avatr 12 011.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Avatr_12_011.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 180
+    },
+    {
+      "label": "07",
+      "file": "avatr-07.webp",
+      "license": "CC0",
+      "title": "Avatr 07 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Avatr_07_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "denza": [
+    {
+      "label": "D9",
+      "file": "denza-d9.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Denza D9 006.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Denza_D9_006.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "N7",
+      "file": "denza-n7.webp",
+      "license": "CC0",
+      "title": "Denza N7 facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Denza_N7_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "N9",
+      "file": "denza-n9.webp",
+      "license": "CC0",
+      "title": "Denza N9 005.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Denza_N9_005.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Z9 GT",
+      "file": "denza-z9-gt.webp",
+      "license": "CC0",
+      "title": "Denza Z9 GT 005.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Denza_Z9_GT_005.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "deepal": [
+    {
+      "label": "S05",
+      "file": "deepal-s05.webp",
+      "license": "CC0",
+      "title": "Deepal S05 004.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deepal_S05_004.jpg",
+      "author": "KitsuneDP",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "S07",
+      "file": "deepal-s07.webp",
+      "license": "CC0",
+      "title": "Deepal S07 facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deepal_S07_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "L07",
+      "file": "deepal-l07.webp",
+      "license": "CC0",
+      "title": "Deepal L07 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deepal_L07_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "G318",
+      "file": "deepal-g318.webp",
+      "license": "CC0",
+      "title": "Deepal G318 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deepal_G318_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "li-auto": [
+    {
+      "label": "L6",
+      "file": "li-auto-l6.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Li L6 Gray Metallic 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Li_L6_Gray_Metallic_01.jpg",
+      "author": "Ethan Llamas",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "L7",
+      "file": "li-auto-l7.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Li L7, Almaty (P1180149).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Li_L7,_Almaty_(P1180149).jpg",
+      "author": "Matti Blume",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "L8",
+      "file": "li-auto-l8.webp",
+      "license": "CC BY 4.0",
+      "title": "Li Xiang L8 silver front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Li_Xiang_L8_silver_front.jpg",
+      "author": "SunWenyuan",
+      "url": "https://creativecommons.org/licenses/by/4.0",
+      "width": 320,
+      "height": 193
+    },
+    {
+      "label": "L9",
+      "file": "li-auto-l9.webp",
+      "license": "CC0",
+      "title": "Li Auto L9 II 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Li_Auto_L9_II_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Mega",
+      "file": "li-auto-mega.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Li Mega front view (June 6, 2025).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Li_Mega_front_view_(June_6,_2025).jpg",
+      "author": "茅野ふたば",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 180
+    }
+  ],
+  "xiaomi": [
+    {
+      "label": "SU7",
+      "file": "xiaomi-su7.webp",
+      "license": "CC0",
+      "title": "Xiaomi SU7 Max 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xiaomi_SU7_Max_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "YU7",
+      "file": "xiaomi-yu7.webp",
+      "license": "CC0",
+      "title": "Xiaomi YU7 GT 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xiaomi_YU7_GT_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "xpeng": [
+    {
+      "label": "P7",
+      "file": "xpeng-p7.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Xpeng P7 For Guangzhou Auto Show 2025.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xpeng_P7_For_Guangzhou_Auto_Show_2025.jpg",
+      "author": "Nissangeniss",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "G6",
+      "file": "xpeng-g6.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "XPeng G6 facelift China 2025-03-31.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:XPeng_G6_facelift_China_2025-03-31.jpg",
+      "author": "Navigator84",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 203
+    },
+    {
+      "label": "G9",
+      "file": "xpeng-g9.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "XPeng G9 005.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:XPeng_G9_005.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "X9",
+      "file": "xpeng-x9.webp",
+      "license": "CC0",
+      "title": "XPeng X9 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:XPeng_X9_001.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 225
+    },
+    {
+      "label": "P5",
+      "file": "xpeng-p5.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Xpeng P5 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Xpeng_P5_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "lynk-co": [
+    {
+      "label": "01",
+      "file": "lynk-co-01.webp",
+      "license": "CC BY 4.0",
+      "title": "2019 Lynk & Co 01 PHEV (front).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2019_Lynk_%26_Co_01_PHEV_(front).jpg",
+      "author": "User3204",
+      "url": "https://creativecommons.org/licenses/by/4.0",
+      "width": 320,
+      "height": 229
+    },
+    {
+      "label": "03",
+      "file": "lynk-co-03.webp",
+      "license": "CC0",
+      "title": "Lynk & Co 03 facelift 009.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Lynk_%26_Co_03_facelift_009.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "05",
+      "file": "lynk-co-05.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Lynk & Co 05 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Lynk_%26_Co_05_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "08",
+      "file": "lynk-co-08.webp",
+      "license": "CC0",
+      "title": "Lynk & Co 08 007.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Lynk_%26_Co_08_007.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "09",
+      "file": "lynk-co-09.webp",
+      "license": "CC0",
+      "title": "Lynk & Co 09 EM-P 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Lynk_%26_Co_09_EM-P_001.jpg",
+      "author": "Quzhouliulian",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "volkswagen-id": [
+    {
+      "label": "ID.3",
+      "file": "volkswagen-id-id-3.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2020 Volkswagen ID.3 1st Front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2020_Volkswagen_ID.3_1st_Front.jpg",
+      "author": "Vauxford",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 184
+    },
+    {
+      "label": "ID.4 X",
+      "file": "volkswagen-id-id-4-x.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Volkswagen ID.4 X 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_ID.4_X_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "ID.4 Crozz",
+      "file": "volkswagen-id-id-4-crozz.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Volkswagen ID.4 Crozz IMG001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_ID.4_Crozz_IMG001.jpg",
+      "author": "Zotyefan",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "ID.6 X",
+      "file": "volkswagen-id-id-6-x.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Volkswagen ID.6 X 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_ID.6_X_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "ID.6 Crozz",
+      "file": "volkswagen-id-id-6-crozz.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2024 Volkswagen ID.6 Crozz, front left, 06-20-2024.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Volkswagen_ID.6_Crozz,_front_left,_06-20-2024.jpg",
+      "author": "Ethan Llamas",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "voyah": [
+    {
+      "label": "Free",
+      "file": "voyah-free.webp",
+      "license": "CC0",
+      "title": "Moscow, Voyah Free, Aug 2025 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Voyah_Free,_Aug_2025_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 207
+    },
+    {
+      "label": "Dreamer",
+      "file": "voyah-dreamer.webp",
+      "license": "CC0",
+      "title": "Voyah Dreamer facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Voyah_Dreamer_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Passion",
+      "file": "voyah-passion.webp",
+      "license": "CC0",
+      "title": "Moscow, Voyah Passion July 2025 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Voyah_Passion_July_2025_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    }
+  ],
+  "changan": [
+    {
+      "label": "UNI-K",
+      "file": "changan-uni-k.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Changan UNI-K 003.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Changan_UNI-K_003.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "UNI-V",
+      "file": "changan-uni-v.webp",
+      "license": "CC0",
+      "title": "Changan UNI-V grey front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Changan_UNI-V_grey_front.jpg",
+      "author": "Throwawayacc222",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 168
+    },
+    {
+      "label": "CS75 Plus",
+      "file": "changan-cs75-plus.webp",
+      "license": "CC0",
+      "title": "Changan CS75 Plus IV 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Changan_CS75_Plus_IV_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Deepal S07",
+      "file": "changan-deepal-s07.webp",
+      "license": "CC0",
+      "title": "Deepal S07 facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Deepal_S07_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Hunter",
+      "file": "changan-hunter.webp",
+      "license": "CC0",
+      "title": "Changan Hunter EREV 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Changan_Hunter_EREV_001.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 180
+    }
+  ],
+  "audi-q5-etron": [
+    {
+      "label": "Q5 e-tron",
+      "file": "audi-q5-etron-q5-e-tron.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "AUDI Q5 e-tron.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:AUDI_Q5_e-tron.jpg",
+      "author": "Dinkun Chen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 190
+    },
+    {
+      "label": "Q4 e-tron",
+      "file": "audi-q5-etron-q4-e-tron.webp",
+      "license": "CC0",
+      "title": "22 Audi Q4 e-Tron quattro Premium Plus 50.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:22_Audi_Q4_e-Tron_quattro_Premium_Plus_50.jpg",
+      "author": "HJUdall",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Q6L e-tron",
+      "file": "audi-q5-etron-q6l-e-tron.webp",
+      "license": "CC0",
+      "title": "Audi Q6L e-tron 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Audi_Q6L_e-tron_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "leapmotor": [
+    {
+      "label": "C10",
+      "file": "leapmotor-c10.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2024 Leapmotor C10 Design.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Leapmotor_C10_Design.jpg",
+      "author": "Chanokchon",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 180
+    },
+    {
+      "label": "C11",
+      "file": "leapmotor-c11.webp",
+      "license": "CC0",
+      "title": "Leapmotor C11 facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Leapmotor_C11_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "C16",
+      "file": "leapmotor-c16.webp",
+      "license": "CC0",
+      "title": "Leapmotor C16 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Leapmotor_C16_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "T03",
+      "file": "leapmotor-t03.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Leapmotor T03 005.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Leapmotor_T03_005.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "polestar": [
+    {
+      "label": "2",
+      "file": "polestar-2.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Polestar 2 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Polestar_2_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "3",
+      "file": "polestar-3.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Polestar 3 IAA 2025 DSC 1750.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Polestar_3_IAA_2025_DSC_1750.jpg",
+      "author": "Alexander Migl",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 182
+    },
+    {
+      "label": "4",
+      "file": "polestar-4.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Polestar 4.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Polestar_4.jpg",
+      "author": "ArildV",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 180
+    }
+  ],
+  "smart": [
+    {
+      "label": "#1",
+      "file": "smart-1.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Smart 1 Brabus 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Smart_1_Brabus_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "#3",
+      "file": "smart-3.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Smart 3 IAA 2023 1X7A0496.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Smart_3_IAA_2023_1X7A0496.jpg",
+      "author": "Alexander-93",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 193
+    },
+    {
+      "label": "#5",
+      "file": "smart-5.webp",
+      "license": "CC0",
+      "title": "Smart 5 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Smart_5_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "volvo-ex30": [
+    {
+      "label": "EX30",
+      "file": "volvo-ex30-ex30.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Volvo EX30 DSC 2725 (cropped).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Volvo_EX30_DSC_2725_(cropped).jpg",
+      "author": "Alexander Migl",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 197
+    },
+    {
+      "label": "EX30 Cross Country",
+      "file": "volvo-ex30-ex30-cross-country.webp",
+      "license": "CC0",
+      "title": "Volvo EX30 Cross Country 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Volvo_EX30_Cross_Country_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "mg": [
+    {
+      "label": "MG4 EV",
+      "file": "mg-mg4-ev.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "MG4 EV DSC 7237.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:MG4_EV_DSC_7237.jpg",
+      "author": "Alexander Migl",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 188
+    },
+    {
+      "label": "ZS EV",
+      "file": "mg-zs-ev.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2023 MG ZS EV AZS1 Essence front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2023_MG_ZS_EV_AZS1_Essence_front.jpg",
+      "author": "LuvsMG481",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 161
+    },
+    {
+      "label": "Marvel R",
+      "file": "mg-marvel-r.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "MG-Marvel-R-front-right.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:MG-Marvel-R-front-right.jpg",
+      "author": "Jan Ainali",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "Cyberster",
+      "file": "mg-cyberster.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "MG Cyberster DSC 8340.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:MG_Cyberster_DSC_8340.jpg",
+      "author": "Alexander Migl",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 214
+    }
+  ],
+  "nio": [
+    {
+      "label": "ES6",
+      "file": "nio-es6.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Nio ES6 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nio_ES6_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 221
+    },
+    {
+      "label": "ES8",
+      "file": "nio-es8.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "NIO ES8 II 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:NIO_ES8_II_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "EC6",
+      "file": "nio-ec6.webp",
+      "license": "CC0",
+      "title": "Nio EC6 II 003.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Nio_EC6_II_003.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "ET5",
+      "file": "nio-et5.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "NIO ET5, grey.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:NIO_ET5,_grey.jpg",
+      "author": "Ssu",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "ET7",
+      "file": "nio-et7.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "NIO ET7 charging, front quarter view.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:NIO_ET7_charging,_front_quarter_view.jpg",
+      "author": "GZrex",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "hongqi": [
+    {
+      "label": "E-HS9",
+      "file": "hongqi-e-hs9.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Hongqi E-HS9 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hongqi_E-HS9_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "H5",
+      "file": "hongqi-h5.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "2017 FAW Hongqi H5 (pre-facelift, front).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2017_FAW_Hongqi_H5_(pre-facelift,_front).jpg",
+      "author": "User3204",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 184
+    },
+    {
+      "label": "H9",
+      "file": "hongqi-h9.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Hongqi H9 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hongqi_H9_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "HS5",
+      "file": "hongqi-hs5.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Hongqi HS5 facelift 003.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hongqi_HS5_facelift_003.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "E-QM5",
+      "file": "hongqi-e-qm5.webp",
+      "license": "CC0",
+      "title": "Hongqi E-QM5 facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hongqi_E-QM5_facelift_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "gac-aion": [
+    {
+      "label": "Aion Y",
+      "file": "gac-aion-aion-y.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Aion Y IMG002.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aion_Y_IMG002.jpg",
+      "author": "Anonymousfox36",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Aion V",
+      "file": "gac-aion-aion-v.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Aion V 005.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aion_V_005.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Aion S",
+      "file": "gac-aion-aion-s.webp",
+      "license": "CC0",
+      "title": "Aion S Max 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aion_S_Max_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Hyper HT",
+      "file": "gac-aion-hyper-ht.webp",
+      "license": "CC0",
+      "title": "Aion Hyper HT 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aion_Hyper_HT_001.jpg",
+      "author": "Quzhouliulian",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Hyper GT",
+      "file": "gac-aion-hyper-gt.webp",
+      "license": "CC0",
+      "title": "Aion Hyper GT 007.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Aion_Hyper_GT_007.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "geely": [
+    {
+      "label": "Monjaro",
+      "file": "geely-monjaro.webp",
+      "license": "CC0",
+      "title": "Moscow, Geely Monjaro, June 2025 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Geely_Monjaro,_June_2025_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "Galaxy E5",
+      "file": "geely-galaxy-e5.webp",
+      "license": "CC0",
+      "title": "Geely Galaxy E5 003.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Geely_Galaxy_E5_003.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Galaxy L7",
+      "file": "geely-galaxy-l7.webp",
+      "license": "CC0",
+      "title": "Geely Galaxy L7 EM-i 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Geely_Galaxy_L7_EM-i_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Geometry C",
+      "file": "geely-geometry-c.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Geometry C 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Geometry_C_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Coolray",
+      "file": "geely-coolray.webp",
+      "license": "CC0",
+      "title": "Geely Coolray 1.5 Premium 2024 (1).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Geely_Coolray_1.5_Premium_2024_(1).jpg",
+      "author": "Captainmorlypogi1959",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 239
+    }
+  ],
+  "omoda-jaecoo-chery": [
+    {
+      "label": "Omoda 5",
+      "file": "omoda-jaecoo-chery-omoda-5.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Chery Omoda 5 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chery_Omoda_5_001.jpg",
+      "author": "Zoerides",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Jaecoo J7",
+      "file": "omoda-jaecoo-chery-jaecoo-j7.webp",
+      "license": "CC0",
+      "title": "2025 Jaecoo J7 1.5T DCT Limited Edition Top light blue front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:2025_Jaecoo_J7_1.5T_DCT_Limited_Edition_Top_light_blue_front.jpg",
+      "author": "Throwawayacc222",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 191
+    },
+    {
+      "label": "Tiggo 7",
+      "file": "omoda-jaecoo-chery-tiggo-7.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Chery Tiggo 7 II 009.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chery_Tiggo_7_II_009.jpg",
+      "author": "SAIC GM sucks",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Tiggo 8",
+      "file": "omoda-jaecoo-chery-tiggo-8.webp",
+      "license": "CC0",
+      "title": "Chery Tiggo 8 Plus II 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chery_Tiggo_8_Plus_II_001.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    }
+  ],
+  "tank-wey-ora": [
+    {
+      "label": "Tank 300",
+      "file": "tank-wey-ora-tank-300.webp",
+      "license": "CC0",
+      "title": "Tank 300 II 009.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tank_300_II_009.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Tank 500",
+      "file": "tank-wey-ora-tank-500.webp",
+      "license": "CC0",
+      "title": "Tank 500 007.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Tank_500_007.jpg",
+      "author": "JustAnotherCarDesigner",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Wey Coffee",
+      "file": "tank-wey-ora-wey-coffee.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "WEY Coffee 01 1X7A1791.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:WEY_Coffee_01_1X7A1791.jpg",
+      "author": "Alexander-93",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 228
+    },
+    {
+      "label": "Ora Good Cat",
+      "file": "tank-wey-ora-ora-good-cat.webp",
+      "license": "CC0",
+      "title": "Ora Good Cat facelift 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ora_Good_Cat_facelift_001.jpg",
+      "author": "KitsuneDP",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "Haval H6",
+      "file": "tank-wey-ora-haval-h6.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Haval H6 III 001.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Haval_H6_III_001.jpg",
+      "author": "Jengtingchen",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 240
+    }
+  ]
+}
