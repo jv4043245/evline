@@ -349,7 +349,12 @@ try{
  await show();
  assert.equal(await pg.locator('[data-subtotal]').first().textContent(),'¥ 100.00 / ≈$15.00');
  if(process.env.GRID_PREVIEW)await pg.screenshot({path:process.env.GRID_PREVIEW+'-mobile.png',fullPage:true});
- await pg.setViewportSize({width:1280,height:860});await show();
+ await pg.setViewportSize({width:1280,height:1240});await show();
+ assert((await pg.locator('.quote-table tbody tr').last().textContent()).includes('总价'));
+ if(process.env.GRID_PREVIEW){
+   await pg.evaluate(()=>window.scrollTo(0,0));
+   await pg.locator('.order-sheet').screenshot({path:process.env.GRID_PREVIEW+'-example.png'});
+ }
  if(process.env.GRID_PREVIEW)await pg.screenshot({path:process.env.GRID_PREVIEW+'-desktop.png',fullPage:true});
  await pg.setViewportSize({width:360,height:770});
  await click('[data-view=cards]');

@@ -1344,7 +1344,7 @@ function quoteLines(rows,sheet,table){
     const stock=`<select aria-label="${id} ${stockLabel}" data-stock>${choices([['',L('默认库存','Общее наличие','Default stock')],...stocks()],v.stock)}</select>`;
     const locked=`${r.line_total?pair(r.line_total):''} ${statusBadge(r.status)}`;
     if(table)return `<tr data-line="${index}"><td>${i+1}</td><th scope="row">${part}</th><td>${qty}</td>
-      ${editable(r)?`<td class="price-cell">${price}</td><td>${type}</td><td>${stock}</td><td data-subtotal></td>`:`<td>${r.line_total?pair(r.line_total):'—'}</td><td colspan="3">${statusBadge(r.status)}</td>`}</tr>`;
+      ${editable(r)?`<td class="price-cell">${price}</td><td>${type}</td><td>${stock}</td><td data-subtotal></td>`:`<td>${r.line_total?'<small>'+L('总价','Итого','Total')+'</small><br>'+pair(r.line_total):'—'}</td><td colspan="3">${statusBadge(r.status)}</td>`}</tr>`;
     return `<div class="grid-line" data-line="${index}">${part}
       ${editable(r)?`${price}<details class="line-options"><summary>${v.type||v.stock?L('单独设置','Индивидуально','Custom'):L('修改类型或库存','Изменить тип или наличие','Override defaults')}</summary>
       ${type}${stock}</details>`:`<div>${locked}</div>`}</div>`;
