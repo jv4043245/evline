@@ -69,8 +69,15 @@ for (const pathname of pages) {
           assert.ok(!JSON.stringify(event).includes('TESTVIN'));
           assert.ok(!JSON.stringify(event).includes('+380000000000'));
         }
-        assert.equal(opened.length, 1);
-        assert.ok(opened[0].startsWith('https://t.me/evline_support?text='));
+        const quotePage = ['/zapchastyny-zeekr/', '/ru/zapchasti-zeekr/'].includes(pathname);
+        if (quotePage) {
+          assert.equal(opened.length, 0, 'Quote stays on the page');
+          assert.ok(form.querySelector('a[data-contact-id="brand-photo"][href="https://t.me/evline_support"]'));
+          if (!success) assert.ok(form.querySelector('[data-form-message] a[href^="https://t.me/evline_support?text="]'));
+        } else {
+          assert.equal(opened.length, 1);
+          assert.ok(opened[0].startsWith('https://t.me/evline_support?text='));
+        }
       } finally { window.close(); }
     });
   }

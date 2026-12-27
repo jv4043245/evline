@@ -1,0 +1,59 @@
+{
+  "zeekr": [
+    {
+      "label": "001",
+      "file": "zeekr-001.webp",
+      "license": "CC BY 2.0",
+      "title": "Zeekr 001 front.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zeekr_001_front.jpg",
+      "author": "bfishadow",
+      "url": "https://creativecommons.org/licenses/by/2.0",
+      "width": 320,
+      "height": 240
+    },
+    {
+      "label": "7X",
+      "file": "zeekr-7x.webp",
+      "license": "CC0",
+      "title": "Moscow, Zeekr 7X, May 2026 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Zeekr_7X,_May_2026_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "X",
+      "file": "zeekr-x.webp",
+      "license": "CC0",
+      "title": "Moscow, Zeekr X, July 2025 01.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Moscow,_Zeekr_X,_July_2025_01.jpg",
+      "author": "Retired electrician",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "width": 320,
+      "height": 213
+    },
+    {
+      "label": "007",
+      "file": "zeekr-007.webp",
+      "license": "CC BY 3.0",
+      "title": "2024 Zeekr 007 front view.png",
+      "source": "https://commons.wikimedia.org/wiki/File:2024_Zeekr_007_front_view.png",
+      "author": "iMoD Official",
+      "url": "https://creativecommons.org/licenses/by/3.0",
+      "width": 320,
+      "height": 160
+    },
+    {
+      "label": "009",
+      "file": "zeekr-009.webp",
+      "license": "CC BY-SA 4.0",
+      "title": "Zeekr 009 01 China 2023-04-17.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Zeekr_009_01_China_2023-04-17.jpg",
+      "author": "Navigator84",
+      "url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "width": 320,
+      "height": 207
+    }
+  ]
+}

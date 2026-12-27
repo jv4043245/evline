@@ -250,6 +250,8 @@ let currentRoute;
 const outputs = new Map();
 for (const entry of groups) {
   if (entry.uk === "/lynk-co-09/") continue; // Built from reviewed locale copy by build-lynk-09.mjs.
+  // These pages have their own edited translations and shared layout.
+  if (entry.en.startsWith("/en/parts/") && (await read(fileFor(entry.uk))).includes("data-quote method=")) continue;
   currentRoute = entry.uk;
   let html = translateDocument(await read(fileFor(entry.uk)), entry);
   if (entry.indexable) html = updateAlternateLinks(html, entry);

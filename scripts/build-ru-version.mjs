@@ -1562,6 +1562,12 @@ await writeFile(path.join(root, "ru/zapchasti-kitajskih-avto/index.html"), curre
 
 for (const brand of brands) {
   await mkdir(path.join(root, "ru", brand.ruSlug), { recursive: true });
+  // Keep reviewed brand translations managed by sync-brand-landings.mjs.
+  const existing = await readFile(path.join(root, "ru", brand.ruSlug, "index.html"), "utf8").catch(error => {
+    if (error.code === "ENOENT") return "";
+    throw error;
+  });
+  if (existing.includes("data-quote method=")) continue;
   const content = withPartsMobileFunnel(withPriorityPartsContent(currentDeliveryCopy(brandPageRu(brand))));
   await writeFile(path.join(root, "ru", brand.ruSlug, "index.html"), content.includes('data-parts-selection') ? withResponsivePartsImages(content) : content);
 }
