@@ -13,10 +13,10 @@ for (const [, address] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   const file = new URL(route.slice(1) + 'index.html', root);
   const source = await readFile(file, 'utf8');
   const page = parse(source);
-  const items = page.querySelectorAll('.parts-faq__grid article');
+  const items = page.querySelectorAll('.parts-faq__grid article, .quote-faq details');
   if (!items.length) continue;
   const pairs = items.map(item => {
-    const name = item.querySelector('h3')?.text.trim();
+    const name = item.querySelector('h3,summary')?.text.trim();
     const text = item.querySelector('p')?.text.trim();
     if (!name || !text) throw new Error('Incomplete FAQ in ' + route);
     return { '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } };

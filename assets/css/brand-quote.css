@@ -1,0 +1,231 @@
+/* Brand landing pages only. The general model, service and campaign layouts stay separate. */
+.quote-page {
+  --ink: #112237;
+  --ink-muted: #475d65;
+  --line-soft: #dbe5e1;
+  --action: #087548;
+  color: var(--ink);
+}
+.quote-page .container:is(.quote-layout,.quote-block,.quote-info,.quote-directory) {
+  width: min(1140px, 100% - 48px);
+  margin-inline: auto;
+}
+.quote-hero {
+  padding: 28px 0;
+  background: linear-gradient(118deg,#effaf5,#f8fbfa 68%,#eef6f3);
+  border-bottom: 1px solid var(--line-soft);
+  scroll-margin-top: 84px;
+}
+.quote-layout {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1.47fr) minmax(390px,1fr);
+  gap: clamp(28px,4vw,68px);
+}
+.quote-vehicle,.quote-form,.quote-info > * { min-width: 0; }
+.quote-page .quote-vehicle .brand-seo-breadcrumb { margin-bottom: 16px; font-size: 13px; }
+.quote-page .quote-hero h1 {
+  font-size: clamp(32px,3.1vw,46px);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  font-weight: 800;
+  text-wrap: balance;
+  color: var(--ink);
+  margin: 0;
+}
+.quote-page .quote-vehicle .brand-seo-lead {
+  color: var(--ink-muted);
+  font-size: 18px;
+  line-height: 1.44;
+  margin: 12px 0 0;
+  max-width: 57ch;
+}
+.quote-pick { margin: 24px 0 8px; font-size: 14px; font-weight: 650; }
+.quote-page .quote-vehicle .brand-seo-tags { display: flex; flex-wrap: nowrap; gap: 9px; margin: 0; }
+.quote-vehicle button {
+  font: inherit;
+  color: var(--ink);
+  font-weight: 700;
+  background: white;
+  border: 1px solid #d5e2de;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.quote-vehicle .brand-seo-tags button { flex: 1 1 0; max-width: 156px; min-width: 0; padding: 0; overflow: hidden; }
+.quote-vehicle .brand-seo-tags img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.62;
+  object-fit: cover;
+}
+.quote-page .quote-vehicle .brand-seo-tags span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.13;
+  background: transparent;
+  min-height: 34px;
+  padding: 4px 2px;
+  border: none;
+  overflow-wrap: anywhere;
+}
+.quote-vehicle button:hover { border-color: var(--action); }
+.quote-vehicle button[aria-pressed=true] { border-color: var(--action); background: var(--action); color: white; box-shadow: 0 0 0 2px var(--action); }
+.model-more { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.model-more button { padding: 6px 10px; min-height: 36px; font-size: 14px; }
+.quote-page .quote-hero .quote-form {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--line-soft);
+  background: white;
+  border-radius: 18px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  box-shadow: 0 6px 26px #143a2810;
+}
+.quote-form .wide,.quote-form [data-form-message] { grid-column: 1 / -1; }
+.quote-form label { display: grid; gap: 4px; min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.25; color: #42545b; }
+.quote-page .quote-form input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 1px solid #cddad7;
+  border-radius: 9px;
+  background: #fafcfb;
+  color: var(--ink);
+  padding: 7px 10px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.quote-form input:focus,.quote-vehicle button:focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
+.quote-page .quote-form button { min-height: 48px; border-radius: 10px; font-size: 17px; font-weight: 700; margin-top: 3px; }
+.quote-contact { display: flex; align-items: center; justify-content: space-between; gap: 0 8px; flex-wrap: wrap; }
+.quote-page .quote-form .quote-contact a { font-size: 14px; line-height: 1.35; color: #126442; font-weight: 600; padding: 6px 0; }
+.quote-form [data-payment-note] { color: var(--ink-muted); margin: 0; font-size: 13px; line-height: 1.38; }
+.quote-page :is(.quote-block,.quote-info,.quote-directory) { padding-block: 28px; font-size: 16px; line-height: 1.48; color: var(--ink-muted); }
+.quote-page :is(.quote-block,.quote-info,.quote-directory) h2 {
+  color: var(--ink);
+  margin: 0 0 16px;
+  font-size: clamp(21px,2vw,27px);
+  line-height: 1.16;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.quote-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+.quote-steps article { display: flex; gap: 14px; align-items: flex-start; }
+.quote-steps img { display: block; object-fit: cover; width: clamp(76px,7vw,98px); height: auto; aspect-ratio: 1; border-radius: 12px; }
+.quote-steps a { flex-shrink: 0; }
+.quote-steps h3 { color: var(--ink); font-size: 18px; line-height: 1.2; margin: 0 0 5px; }
+.quote-steps p,.quote-evidence p { margin: 0; line-height: 1.43; font-size: 15px; }
+.quote-gallery,.quote-links a,.quote-credits a { color: var(--action); font-weight: 600; }
+.quote-gallery { display: inline-block; margin-top: 12px; font-size: 15px; }
+.quote-evidence { margin-top: 18px; display: flex; gap: 20px; align-items: center; background: #f2f8f5; padding: 18px; border-radius: 14px; }
+.quote-evidence > * { flex: 1; min-width: 0; }
+.quote-price p { font-weight: 700; font-size: 17px; color: var(--ink); }
+.quote-price b { color: var(--action); white-space: nowrap; }
+.quote-price small,.quote-evidence cite { display: block; margin-top: 6px; font-size: 14px; font-style: normal; }
+.quote-evidence blockquote { margin: 0; font-size: 15px; }
+.quote-evidence .front-link { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; color: #105838; background: none; border: none; font-size: 15px; }
+.quote-evidence .front-link img { width: 100px; height: 78px; object-fit: cover; }
+.quote-info,.quote-directory { border-top: 1px solid var(--line-soft); }
+.quote-info { display: grid; align-items: start; grid-template-columns: 1fr 1fr; gap: 40px; }
+.quote-info details,.quote-credits { border-top: 1px solid var(--line-soft); }
+.quote-info summary,.quote-credits summary { display: flex; justify-content: space-between; align-items: center; list-style: none; min-height: 48px; padding: 10px 0; font-weight: 650; color: var(--ink); cursor: pointer; line-height: 1.35; }
+.quote-page main summary::-webkit-details-marker { display: none; }
+.quote-page main summary::after { content: "+"; color: var(--action); margin-left: 12px; font-size: 21px; }
+.quote-page main details[open] > summary::after { content: "−"; }
+.quote-info p,.quote-credits p { margin: 0 0 12px; }
+.quote-parts > ul { padding: 0; margin: 0 0 16px; list-style: none; }
+.quote-parts .catalogue { display: flex; flex-wrap: wrap; gap: 3px 18px; }
+.quote-parts .catalogue li::before { content: "•"; color: var(--action); margin-right: 7px; }
+.quote-parts .specific summary { font-weight: 500; }
+.quote-vin img { display: block; width: min(100%,320px); height: auto; border-radius: 8px; margin: 10px 0; }
+.quote-page .quote-guide .parts-selection { padding: 10px; }
+.quote-guide .parts-selection .container { width: 100%; padding: 0; }
+.quote-guide .parts-selection__list > div,.quote-guide .parts-selection__proof { display: block; }
+.quote-guide .parts-selection__proof figure { max-width: 144px; }
+.quote-guide .parts-selection__list dd { margin: 4px 0 0; }
+.quote-directory { display: grid; gap: 22px; }
+.quote-directory .quote-links h2 { font-size: 20px; margin-bottom: 8px; }
+.quote-links div { display: flex; gap: 4px 22px; flex-wrap: wrap; }
+.quote-links a { padding-block: 6px; font-size: 15px; }
+.quote-return { justify-self: start; background: var(--action); color: white; border-radius: 10px; padding: 11px 20px; font-weight: 700; }
+.quote-credits { font-size: 13px; overflow-wrap: anywhere; }
+.quote-credits summary { font-weight: 500; color: var(--ink-muted); }
+.quote-page a:hover { text-decoration: underline; }
+@media (max-width: 980px) {
+  .quote-layout,.quote-info { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .quote-page .container:is(.quote-layout,.quote-block,.quote-info,.quote-directory) { max-width: 680px; }
+  .quote-steps { grid-template-columns: 1fr; gap: 15px; }
+  .quote-evidence { flex-direction: column; align-items: stretch; gap: 14px; }
+  .quote-hero { padding-block: 18px; }
+  .quote-pick { margin: 12px 0 7px; }
+  .quote-page .quote-vehicle .brand-seo-breadcrumb { margin: 0 0 7px; }
+  .quote-page .quote-vehicle .brand-seo-lead { font-size: 16px; margin-top: 8px; }
+}
+@media (max-width: 700px) {
+  .parts-page.quote-page .topbar { display: none; }
+  .parts-page.quote-page .site-header .brand img { width: 116px; height: auto; }
+  .parts-page.quote-page .site-header__inner { min-height: 56px; padding-block: 4px; }
+  .quote-page .container:is(.quote-layout,.quote-block,.quote-info,.quote-directory) { width: calc(100% - 28px); }
+  .quote-page .quote-hero h1 { font-size: clamp(25px,6.9vw,33px); }
+  .quote-hero { padding: 12px 0 16px; }
+  .quote-layout { gap: 12px; }
+  .quote-page .quote-vehicle .brand-seo-lead { font-size: 15px; line-height: 1.35; }
+  .quote-page .quote-vehicle .brand-seo-tags { gap: 5px; }
+  .quote-vehicle .brand-seo-tags button { border-radius: 8px; }
+  .quote-page .quote-vehicle .brand-seo-tags span { font-size: 13px; min-height: 26px; }
+  .quote-vehicle .brand-seo-tags img { aspect-ratio: 1.35; }
+  .model-more { margin-top: 6px; }
+  .model-more button { padding: 4px 6px; font-size: 13px; }
+  .parts-page.quote-page .quote-hero .quote-form { gap: 8px; padding: 12px; border-radius: 13px; }
+  .quote-page .quote-hero .quote-form label { display: block; position: relative; }
+  .quote-page .quote-hero .quote-form label { font-size: 13px; }
+  .quote-page .quote-hero .quote-form input { margin-top: 3px; }
+  .quote-page .quote-form .quote-contact { justify-content: space-around; }
+  .quote-page .quote-form .quote-contact a { font-size: 13px; }
+  .quote-page :is(.quote-block,.quote-info,.quote-directory) { padding-block: 20px; }
+  .quote-page .quote-form [data-payment-note] { font-size: 12px; text-align: center; }
+  .quote-page .floating-chat { display: none; }
+  .quote-page .evline-consent { padding: 10px 12px; font-size: 12px; }
+  .quote-page .evline-consent h2 { margin-bottom: 2px; font-size: 14px; }
+  .quote-page .evline-consent__actions { margin-top: 6px; }
+}
+@media (max-width: 365px) {
+  .quote-page .quote-vehicle .brand-seo-tags span { font-size: 12px; }
+  .quote-page .quote-vehicle .brand-seo-tags { gap: 3px; }
+  .quote-page .quote-hero h1 { font-size: 24px; }
+  .quote-page .quote-form button { font-size: 16px; }
+}
+.quote-page .quote-vehicle .brand-seo-tags button { display: flex; flex-direction: column; align-items: stretch; }
+.quote-page .quote-vehicle .brand-seo-tags span { flex: 1; }
+.quote-page .quote-related a { color: var(--action); font-weight: 600; }
+.parts-page.quote-page .quote-bar-hidden { display: none; }
+.quote-page .quote-hero .quote-form label { font-weight: 500; }
+.quote-page .quote-hero .quote-form button { font-weight: 700; }
+.quote-page .quote-hero .quote-form [data-form-message] { scroll-margin: 100px 0 150px; }
+.quote-page .quote-hero .quote-form input { scroll-margin: 80px 0 160px; }
+@media (max-width: 700px) and (max-height: 780px) {
+  .quote-page .quote-vehicle .brand-seo-breadcrumb { display: none; }
+  .quote-hero .quote-pick { font-size: 13px; }
+  .quote-page .quote-form label { padding: 0; }
+  .quote-page .quote-hero .quote-form input { background: #fff; }
+  .quote-page .quote-hero .quote-form button { margin: 0; }
+}
+@media (max-width: 700px) {
+  .quote-vehicle .brand-seo-tags button { max-width: 116px; }
+  .quote-vehicle .brand-seo-tags img { aspect-ratio: 1.52; max-height: 68px; }
+  .quote-page .quote-hero .quote-form label { color: #344850; }
+  .quote-page .quote-hero .quote-form .quote-contact a { padding-block: 8px; }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  .quote-page .quote-hero .quote-form { gap: 6px; }
+  .quote-page .quote-vehicle .brand-seo-lead { font-size: 14px; }
+  .quote-page .quote-hero .quote-pick { margin-top: 7px; }
+}

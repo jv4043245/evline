@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
+import { quoteScriptVersion, leadTrackingVersion } from "./lib/footer-contacts.mjs";
 const root = process.cwd();
 const skippedDirectories = new Set([
   ".git",
@@ -134,6 +135,8 @@ for (const absolutePath of files) {
   }
 
   for (const match of html.matchAll(/assets\/js\/main\.js\?v=([^"']+)/g)) {
+    const expected = /<form[^>]+data-quote\b/.test(html) ? quoteScriptVersion : leadTrackingVersion;
+    if (match[1] !== expected) failures.push(`${relativePath}: expected main.js?v=${expected}`);
     mainScriptVersions.add(match[1]);
   }
 
@@ -144,8 +147,8 @@ for (const absolutePath of files) {
   }
 }
 
-if (mainScriptVersions.size !== 1) {
-  failures.push(`assets/js/main.js uses inconsistent cache versions: ${[...mainScriptVersions].join(", ") || "none"}`);
+if (!mainScriptVersions.size) {
+  failures.push("Missing versioned assets/js/main.js");
 }
 
 if (failures.length) {
@@ -159,6 +162,6 @@ if (failures.length) {
     handlers: Object.fromEntries(handlers),
     contact_links: Object.fromEntries(contactLinks),
     pages_with_contact_links: pagesWithContactLinks,
-    main_script_version: [...mainScriptVersions][0],
+    main_script_versions: [...mainScriptVersions],
   }, null, 2));
 }
