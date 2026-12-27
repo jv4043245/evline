@@ -9,7 +9,7 @@ const read = path => readFile(new URL(path, root), "utf8");
 const images = JSON.parse(await read("assets/images/models/credits.json"));
 
 test("every brand has a localized quote page with model photos, sources and accessible controls", async () => {
-  assert.ok(images.zeekr);
+  assert.equal(Object.keys(images).length, 25);
   for (const [slug, pictures] of Object.entries(images)) {
     assert.ok(pictures.length >= 2 && pictures.length <= 5);
     for (const pic of pictures) {

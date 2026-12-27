@@ -14,7 +14,7 @@ for (const [avatr, zeekr, collision] of [
 ]) {
   test(avatr + ' connects real buyer questions to the right models and language', async () => {
     const hub = await doc(avatr);
-    const tips = hub.querySelectorAll('.brand-seo-cards p').map(p => p.text.trim());
+    const tips = hub.querySelectorAll('.quote-parts .specific p').map(p => p.text.trim());
     assert.equal(new Set(tips).size, 5);
     const landing = await doc(collision);
     for (const route of [avatr + '11/', avatr + '12/', zeekr + '7x/']) {

@@ -69,7 +69,7 @@ for (const pathname of pages) {
           assert.ok(!JSON.stringify(event).includes('TESTVIN'));
           assert.ok(!JSON.stringify(event).includes('+380000000000'));
         }
-        const quotePage = ['/zapchastyny-zeekr/', '/ru/zapchasti-zeekr/'].includes(pathname);
+        const quotePage = ['/zapchastyny-byd/', '/ru/zapchasti-byd/', '/zapchastyny-zeekr/', '/ru/zapchasti-zeekr/'].includes(pathname);
         if (quotePage) {
           assert.equal(opened.length, 0, 'Quote stays on the page');
           assert.ok(form.querySelector('a[data-contact-id="brand-photo"][href="https://t.me/evline_support"]'));
