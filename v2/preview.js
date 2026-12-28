@@ -1,195 +1,114 @@
-import {parseNeed,lookup} from "./lookup.mjs";
-const locales = ["uk", "ru", "en"];
-const index = locales.indexOf(document.documentElement.lang);
-// Old shared preview links used a query instead of a language directory.
-const requested = new URLSearchParams(location.search).get("lang");
-if (locales.includes(requested) && requested!==locales[index]) {
-  location.replace(requested==="uk"?"/v2/":"/v2/"+requested+"/");
+// Local preview: drafts and selected files stay in memory. No lead submission.
+import {lookup} from "./lookup.mjs";
+const one=(s,root=document)=>root.querySelector(s);
+const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
+const language=one(".langs");
+document.addEventListener("click",e=>{if(!language.contains(e.target)) language.open=false});
+document.addEventListener("keydown",e=>{if(e.key==="Escape" && language.open){language.open=false;one("summary",language).focus()}});
+one("[data-contact]").onclick=()=>one("#contact").showModal();
+for(const d of all("dialog")){
+ one(".close",d).onclick=()=>d.close();
+ d.addEventListener("click",e=>{if(e.target===d){
+   const r=d.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+ }});
 }
-const tr = (uk, ru, en) => [uk, ru, en][index];
-const $ = selector => document.querySelector(selector);
-const all = selector => [...document.querySelectorAll(selector)];
-const icon = name => `<svg aria-hidden="true" class="i"><use href="/v2/icons.svg#${name}"></use></svg>`;
-const menu=$(".menu");
-function toggleNav(open) {
-  if(menu.getAttribute("aria-expanded")===String(open))return;
-  $("#nav").classList.toggle("expanded",open);
-  menu.setAttribute("aria-expanded",open);
-  menu.innerHTML=icon(open?"X":"Menu");
+const viewer=one("#viewer");
+let photos=[],pos=0;
+function show(step){
+ pos=(pos+step+photos.length)%photos.length;
+ const current=photos[pos],img=one("img",viewer);
+ img.src=current.src;img.alt=current.alt;
+ one("span",viewer).textContent=current.alt+(photos.length>1?" · "+(pos+1)+" / "+photos.length:"");
+ for(const b of all("[data-prev],[data-next]",viewer)) b.hidden=photos.length===1;
 }
-function closeMenus(except) {
-  all("header details").forEach(d=>{if(d!==except)d.open=false});
+for(const b of all("[data-photo]")) b.onclick=()=>{
+ photos=all("[data-photo] img",b.parentElement);pos=photos.indexOf(one("img",b));show(0);viewer.showModal();
+};
+one("[data-prev]").onclick=()=>show(-1);one("[data-next]").onclick=()=>show(1);
+viewer.onkeydown=e=>{if(e.key==="ArrowRight")show(1);if(e.key==="ArrowLeft")show(-1)};
+let start;
+viewer.ontouchstart=e=>{start=e.touches.length===1?e.touches[0].clientX:null};
+viewer.ontouchend=e=>{if(start==null||e.touches.length||window.visualViewport?.scale>1.05)return;let diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>55)show(diff<0?1:-1)};
+function switchMode(mode){
+ for(const btn of all(".switch button"))btn.setAttribute("aria-pressed",String(btn.dataset.mode===mode));
+ for(const box of all(".fast .request"))box.hidden=box.id!=="request-"+mode;
 }
-menu.onclick=()=>toggleNav(menu.getAttribute("aria-expanded")!=="true");
-document.addEventListener("click",e=>{
-  closeMenus(e.target.closest("header details"));
-  if(e.composedPath().includes(menu))return;
-  if(!e.target.closest("#nav") || e.target.closest("a, [data-ask]")) toggleNav(false);
-  if(e.target.closest("header a")) closeMenus();
-});
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){closeMenus(); toggleNav(false)}
-});
-all("[data-step]").forEach(btn=>btn.onclick=()=>{
-  all("[data-step]").forEach(el=>el.setAttribute("aria-pressed",btn===el));
-  $("#evidence").src=btn.dataset.src;
-  $("#evidence").alt=btn.querySelector("strong").textContent;
-});
-
-const reviews=all("blockquote");
-let current=0;
-all(".switch button").forEach((button,i)=>button.onclick=()=>{
-  current=(current+(i?1:-1)+reviews.length)%reviews.length;
-  reviews.forEach((el,n)=>el.hidden=n!==current);
-  $(".switch span").textContent=(current+1)+" / "+reviews.length;
-});
-
-const dock=$(".dock"), heroActions=$(".headline .actions"), last=$(".last");
-function positionDock(){
-  dock.hidden=!!document.activeElement?.matches("input,textarea,select") || heroActions.getBoundingClientRect().bottom>0 ||
-    last.getBoundingClientRect().top<innerHeight;
-}
-addEventListener("scroll",positionDock,{passive:true});
-addEventListener("resize",positionDock);
-addEventListener("focusin",positionDock);
-addEventListener("focusout",()=>requestAnimationFrame(positionDock));
-positionDock();
-
-const dialog=$("#quote"), chats=$("#chats"), photo=$("#photo"), need=$("#need");
-all("[data-chat]").forEach(btn=>btn.onclick=()=>chats.showModal());
-all("dialog").forEach(modal=>{
-  modal.querySelector(".close").onclick=()=>modal.close();
-  modal.onclick=e=>{
-    if(e.target!==modal)return;
-    const box=modal.getBoundingClientRect();
-    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)modal.close();
+for(const btn of all(".switch button"))btn.onclick=()=>switchMode(btn.dataset.mode);
+const refNote={uk:"Номер для звірки. Потрібна перевірка за VIN.",ru:"Номер для сверки. Нужна проверка по VIN.",en:"Reference only. Check the VIN for fitment."};
+for(const form of all("form")){
+ const box=form.closest(".request"),done=one(".done",box),err=one(".error",form);
+ const tel=one("[type=tel]",form),area=one("textarea",form),input=one("[type=file]",form);
+ const fileError=one(".fileError",form),files=one(".files",form),match=one(".match",form);
+ const items=all(".inventory .product");
+ let pending=[],seed=area.value,lastBrand="";
+ if(match&&items.length)area.addEventListener("input",()=>{
+   match.replaceChildren();
+   const rows=items.map(card=>({...card.dataset,card}));
+   for(const {item,kind} of lookup(area.value,rows)){
+     const copy=item.card.cloneNode(true);
+     copy.hidden=false;copy.target="_blank";copy.rel="noopener noreferrer";
+     if(kind!=="sku"){
+       const hint=document.createElement("small");
+       hint.textContent=refNote[document.documentElement.lang];
+       one("div",copy).append(hint);
+     }
+     match.append(copy)
+   }
+ });
+ function edit(){form.hidden=false;done.hidden=true}
+ one("[data-edit]",box).onclick=()=>{edit();area.focus()};
+ function paint(){
+  files.replaceChildren();
+  pending.forEach((file,j)=>{
+   let b=document.createElement("button");b.type="button";b.textContent="×  "+file.name;
+   b.onclick=()=>{pending.splice(j,1);paint();fileError.textContent="";one("[data-file]",form).focus()};files.append(b)
+  });
+ }
+ one("[data-file]",form).onclick=()=>input.click();
+ input.onchange=()=>{
+   const next=[...pending,...input.files];input.value="";
+   if(next.length>5||next.some(f=>f.size>10*1024*1024)){fileError.textContent=err.dataset.many;return}
+   fileError.textContent="";pending=next;paint()
+ };
+ tel.oninput=()=>{err.textContent="";tel.removeAttribute("aria-invalid")};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const digits=tel.value.replace(/[ ().-]/g,"");
+  if(!/^(0\d{9}|380\d{9}|\+380\d{9}|\+(?!380)[1-9]\d{7,14})$/.test(digits)){
+    err.textContent=err.dataset.phone;tel.setAttribute("aria-invalid","true");tel.focus();return
+  }
+  err.textContent="";form.hidden=true;done.hidden=false;done.focus()
+ };
+ if(form.dataset.mode==="parts"||!one(".fast")){
+  for(const btn of all("[data-fill]"))btn.onclick=()=>{
+   switchMode(form.dataset.mode);edit();
+   let next=btn.dataset.fill;
+   if(btn.closest(".strip")){
+    if(lastBrand && area.value.trim()===lastBrand)area.value="";
+    lastBrand=next;
+   }
+   if(next&&!area.value.toLowerCase().includes(next.toLowerCase())){
+     const current=area.value.trimEnd();
+     area.value=current+(current?(current===seed.trimEnd()&&current.endsWith("—")?" ":"\n"):"")+next+" ";
+     area.dispatchEvent(new Event("input"));
+   }
+   box.scrollIntoView({block:"center"});area.focus({preventScroll:true});area.setSelectionRange(area.value.length,area.value.length)
   };
-});
+ }
+}
+if(new URLSearchParams(location.search).get("task")==="module") one('[data-task="1"]')?.click();
 
-const gallery=$("#gallery"), slides=all("#gallery .slides img");
-let shot=0;
-function showShot(number){
-  shot=(number+slides.length)%slides.length;
-  slides.forEach((img,i)=>{
-    if(i===shot && !img.hasAttribute("src"))img.src=img.dataset.src;
-    img.hidden=i!==shot;
-  });
-  $(".gallery-bar strong").textContent=slides[shot].alt;
-  $(".gallery-bar span").textContent=(shot+1)+" / "+slides.length;
-}
-all("[data-shot]").forEach(btn=>btn.onclick=()=>{
-  showShot(Number(btn.dataset.shot));
-  gallery.showModal();
-});
-$("#prev-photo").onclick=()=>showShot(shot-1);
-$("#next-photo").onclick=()=>showShot(shot+1);
-gallery.addEventListener("keydown",e=>{
-  if(e.key==="ArrowRight")showShot(shot+1);
-  if(e.key==="ArrowLeft")showShot(shot-1);
-});
-let startX;
-gallery.addEventListener("touchstart",e=>{startX=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
-gallery.addEventListener("touchend",e=>{
-  if(startX==null)return;
-  const dx=e.changedTouches[0].clientX-startX;
-  if(Math.abs(dx)>55)showShot(shot+(dx<0?1:-1));
-  startX=null;
-},{passive:true});
 
-const suggestions=$("#suggestions");
-const products=all("#suggestions a").map(el=>({...el.dataset,el}));
-const status=products[0]?.el.querySelector(".available span").textContent;
-const indicative=[
-  /^(?:передн\S+ |front )?(?:фара|headlight)$/i,
-  /^(?:передн\S+ |front )?(?:бампер|bumper)$/i,
-  /^(?:амортизатор|shock absorber)$/i,
-  /^(?:лобов\S+ (?:скло|стекло)|windscreen|windshield)$/i
-];
-function suggest() {
-  const matches=lookup(need.value,products);
-  const {car:detected,rest}=parseNeed(need.value);
-  for(const {el} of products)el.hidden=true;
-  for(const {item,kind} of matches){
-    item.el.hidden=false;
-    item.el.querySelector(".available span").textContent=kind==="cross"
-      ? tr("Звірити за VIN","Сверить по VIN","Check VIN first") : status;
-  }
-  const hint=$("#identified");
-  hint.hidden=matches.length>0 || !detected;
-  if(!hint.hidden){
-    hint.querySelector("span").textContent=tr("Авто","Авто","Car")+" · "+detected;
-    const examples=all("[data-kind=estimate]");
-    const i=examples.findIndex(el=>el.dataset.car===detected);
-    hint.querySelector("strong").textContent=i>=0 && indicative[i].test(rest)
-      ? tr("Орієнтир","Ориентир","Estimate")+": "+examples[i].querySelector(".value").textContent.trim() : "";
-  }
-  suggestions.hidden=!matches.length && hint.hidden;
+// Keep a short shelf as inventory grows. Numeric matches still scan the complete catalogue.
+const more=one("[data-more]");
+if(more){
+ const cards=all(".inventory .product");
+ let count=0;
+ function nextPage(){
+  count+=6;
+  cards.forEach((card,j)=>card.hidden=j>=count);
+  more.hidden=count>=cards.length;
+ }
+ more.onclick=nextPage;nextPage()
 }
-
-const files=[];
-function resizeNeed(){
-  need.style.height="auto";
-  need.style.height=Math.min(180,need.scrollHeight)+"px";
-}
-need.addEventListener("input",()=>{resizeNeed();suggest()});
-function showRequest(text="",addDetails=false){
-  let value=need.value.trim();
-  const clean=s=>s.replace(/\s+/g," ").toLowerCase();
-  if(text && !clean(value).includes(clean(text))){
-    const combined=[value,text].filter(Boolean).join("\n");
-    if(combined.length<=need.maxLength)need.value=combined;
-  }
-  resizeNeed();
-  suggest();
-  const next=(need.value.trim() || files.length) && !addDetails ? callback : need;
-  next.focus({preventScroll:true});
-  $("#fast").scrollIntoView({block:"center"});
-}
-function showFiles(){
-  const host=$("#attachments");
-  host.replaceChildren();
-  files.forEach((file,i)=>{
-    const button=document.createElement("button");
-    button.type="button";
-    button.innerHTML=icon("X");
-    button.prepend(document.createTextNode(file.name));
-    button.setAttribute("aria-label",tr("Видалити","Удалить","Remove")+" "+file.name);
-    button.onclick=()=>{files.splice(i,1);showFiles();$(".attach").focus({preventScroll:true})};
-    host.append(button);
-  });
-}
-$(".attach").onclick=()=>{damage=false;photo.click()};
-let damage=false;
-$("#damage").onclick=()=>{damage=true;photo.click()};
-photo.addEventListener("cancel",()=>damage=false);
-photo.onchange=()=>{
-  for(const f of photo.files){
-    if(!files.some(a=>a.name===f.name && a.size===f.size && a.lastModified===f.lastModified))files.push(f);
-  }
-  photo.value="";
-  showFiles();
-  if(damage && files.length)showRequest(tr("Після ДТП","После ДТП","Collision damage"));
-  damage=false;
-};
-document.addEventListener("click",e=>{
-  const btn=e.target.closest("[data-ask]");
-  if(!btn)return;
-  const {car="",name=""}=btn.dataset;
-  const text=[car,name].filter(Boolean).join(" ");
-  showRequest(text,btn.closest(".brandlist")!==null);
-});
-$(".complete button").onclick=()=>dialog.close();
-const validPhone=value=>/^\+?\d{7,15}$/.test(value.replace(/[\s()-]/g,""));
-const callback=$("#callback");
-callback.oninput=()=>callback.setCustomValidity("");
-$("#fast").onsubmit=event=>{
-  event.preventDefault();
-  if(!validPhone(callback.value)){
-    callback.setCustomValidity(tr("Перевірте номер телефону","Проверьте номер телефона","Check the phone number"));
-    callback.reportValidity();
-    return;
-  }
-  $(".complete p").textContent=[need.value,...files.map(f=>f.name),callback.value].filter(Boolean).join(" · ");
-  dialog.showModal();
-  $(".complete button").focus();
-};
