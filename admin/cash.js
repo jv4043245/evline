@@ -1,5 +1,6 @@
-import {prepareCash,cashInfo,pair} from '../supplier/prices.js?v=1';
+import {prepareCash,cashInfo,pair} from '../supplier/prices.js?v=2';
 export {pair};
+export {chatPrices,rateKey} from '../supplier/prices.js?v=2';
 export const loadCash=api=>prepareCash(()=>api('/api/admin/cash-rates'));
 const format=n=>n.toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2});
 export function conversion(n){

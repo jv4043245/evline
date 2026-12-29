@@ -1,3 +1,4 @@
+import {loadCash,pair} from './cash.js?v=3';
 import { icon } from './documents/icons.js';
 import { internalInvoicePrefix, invoiceDefinition, invoiceInput, sharedTemplateFields, templateFields } from './supplier-invoice-model.js?v=20261122';
 import { suggestInvoicePart } from './supplier-invoice-terms.js?v=20261122';
@@ -55,7 +56,7 @@ export function openSupplierInvoice({ order, request, download, onSaved, host })
       <div class="sd-invoice-fields">
         <label class="sd-invoice-wide">Запчастина<input name="part" required maxlength="180"></label>
         <label>Дата<input name="date" type="date" required min="2000-01-01" max="2099-12-31"></label>
-        <label>Сума, CNY<input name="amount" inputmode="decimal" required maxlength="12"></label>
+        <label>Сума, CNY<input name="amount" inputmode="decimal" required maxlength="12"><small data-inv-pair></small></label>
       </div>
       <details data-inv-translations>
         <summary>Назва китайською та англійською</summary>
@@ -108,6 +109,18 @@ export function openSupplierInvoice({ order, request, download, onSaved, host })
   if (name.length <= 180) editor.elements.part.value = name;
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Kyiv', year:'numeric',month:'2-digit',day:'2-digit' });
   editor.elements.date.value = today.format(new Date());
+  // The estimate is only shown in the editor. The invoice itself remains in CNY.
+  editor.elements.amount.addEventListener('input',async()=>{
+    await loadCash(async path=>{
+      const token=localStorage.getItem('evline_admin_token');
+      const res=await fetch(path,{cache:'no-store',headers:token?{authorization:'Bearer '+token}:{}});
+      if(!res.ok)throw Error('Rates unavailable');
+      return res.json();
+    });
+    if(!mounted)return;
+    const amount=Number(editor.elements.amount.value.trim().replace(',','.'));
+    q('[data-inv-pair]').textContent=amount>0?pair(amount):'';
+  });
   for (const [key, label] of Object.entries(templateFields)) for (const english of [false,true]) {
     if (english && sharedTemplateFields.includes(key)) continue;
     const long = ['note','address','terms'].includes(key), field = document.createElement('label');

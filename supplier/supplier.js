@@ -1,4 +1,4 @@
-import {fixed,prepareCash,cashInfo,pair,usdPerYuan} from './prices.js?v=1';
+import {fixed,prepareCash,cashInfo,pair,usdPerYuan,chatPrices,rateKey} from './prices.js?v=2';
 function loadRates(){
   return prepareCash(()=>supplierApi((page==='dashboard'?hubPath:itemPath())+'?cash=1'));
 }
@@ -836,7 +836,7 @@ function requestData(request = {}) {
   return `<div class="supplier-data supplier-data--request">
     <strong>${tx([request.car,request.car_year].filter(Boolean).join(" · "))} ${tx(itemName)} × ${Number(request.quantity||1)}</strong>
     ${request.vin?`<div>VIN · ${tx(request.vin)} <button type="button" class="hub-back" data-vin>${L("复制","Копировать","Copy")}</button></div>`:""}
-    ${description?`<p>${tx(description)}</p>`:""}
+    ${description?`<p>${tx(chatPrices(description))}</p>`:""}
   </div>`;
 }
 
@@ -983,7 +983,7 @@ function supplierChatMessages(data = {}) {
       actor: "supplier",
       title: supplierSelfTitle(),
       meta: t("meta.quote"),
-      text: textValue,
+      text: textValue, other:supplierLang==="zh"?quote.comment_ru:quote.comment_cn,
       created_at: quote.created_at,
       order: 2,
     });
@@ -1081,7 +1081,7 @@ function renderSupplierChat(data = {}) {
               <strong>${escapeHtml(message.title)}</strong>
               <span>${escapeHtml(message.meta)} · ${escapeHtml(shortDateTime(message.created_at))}</span>
             </div>
-            ${message.text ? `<p>${escapeHtml(message.text)}</p>` : ""}
+            ${message.text ? `<p>${escapeHtml(chatPrices(message.text,message.other))}</p>` : ""}
             ${original(message.other)}
             ${message.actor==="supplier"&&message.created_at<=data.request.manager_seen?"<small>"+readLabel()+"</small>":""}
             ${chatAttachments(message.attachments || [])}
@@ -1570,23 +1570,24 @@ function roomMarkup(d){
     d.messages.map(m=>`<article class="supplier-chat__message supplier-chat__message--${m.sender==="manager"?"evline":"supplier"}">
       <div class="supplier-chat__bubble"><div class="supplier-chat__meta">${m.sender==="manager"?"EVLine":supplierSelfTitle()} · ${tx(shortDateTime(m.created_at))}
       ${m.sender==="supplier"&&m.created_at<=d.seen?readLabel():""}</div>
-      <p>${tx(supplierLang==="ru"?m.ru:m.cn)}</p>${m.cn!==m.ru?original(supplierLang==="ru"?m.cn:m.ru):""}
+      <p>${tx(chatPrices(supplierLang==="ru"?m.ru:m.cn,supplierLang==="ru"?m.cn:m.ru))}</p>${m.cn!==m.ru?original(supplierLang==="ru"?m.cn:m.ru):""}
       ${m.attachment?chatAttachments([m.attachment]):""}</div></article>`).join("");
 }
 async function general(earlier=false,poll=false){
   const gen=++generation;
-  const d=await supplierApi(hubPath+"?tab=general"+(earlier?"&before="+roomData.messages[0].id:""));
+  const [d]=await Promise.all([supplierApi(hubPath+"?tab=general"+(earlier?"&before="+roomData.messages[0].id:"")),loadRates()]);
+  d.rateKey=rateKey();
   if(gen!==generation)return;
   if(earlier)d.messages.push(...roomData.messages);
   if(poll&&roomData){
-    if(roomData.messages.at(-1)?.id===d.messages.at(-1)?.id&&roomData.seen===d.seen)return;
+    if(roomData.messages.at(-1)?.id===d.messages.at(-1)?.id&&roomData.seen===d.seen&&roomData.rateKey===d.rateKey)return;
     const older=roomData.messages.filter(m=>m.id<d.messages[0]?.id);
     if(older.length){d.messages.unshift(...older);d.more=roomData.more}
   }
   roomData=d;
   if(!root.querySelector("[data-room]"))root.innerHTML=hubTop(generalTitle(),true)+'<div class="supplier-chat" data-room></div>'+renderMessageForm({request:{status:"sent"}});
   if(!earlier&&!poll)restoreForms();
-  root.querySelector("[data-room]").innerHTML=roomMarkup(d);
+  root.querySelector("[data-room]").innerHTML=rateNote()+roomMarkup(d);
   if(!earlier&&!poll)window.scrollTo(0,document.body.scrollHeight);
   seen(hubPath,d.messages.filter(m=>m.sender==="manager").at(-1)?.created_at);
 }
@@ -1596,6 +1597,7 @@ async function loadDashboard(poll=false){
   const gen=++generation;
   const [d]=await Promise.all([supplierApi(hubPath+"?"+new URLSearchParams({tab:screen,q:searchTerm,offset})),loadRates()]);
   if(gen!==generation||poll&&document.activeElement?.matches(".hub-search"))return;
+  d.rateKey=rateKey();
   if(poll&&JSON.stringify(d)===JSON.stringify(dashboardData))return;
   renderDashboardPage(d);
 }
@@ -1736,6 +1738,7 @@ async function loadRequest(poll=false){
   const gen=++generation;
   const [data]=await Promise.all([supplierApi(itemPath()),loadRates()]);
   if(gen!==generation)return;
+  data.rateKey=rateKey();
   if(poll&&requestDataCache){
     if(JSON.stringify(data)===JSON.stringify(requestDataCache))return;
     const typing=root.querySelector("textarea:focus,input:focus,select:focus,details[open],button:disabled")||

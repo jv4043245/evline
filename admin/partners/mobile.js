@@ -1,4 +1,4 @@
-import {conversion,showCash,loadCash,pair} from '../cash.js?v=2';
+import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from '../cash.js?v=3';
 const main=document.querySelector('main'), logout=document.querySelector('#logout');
 const authKey='evline_admin_token', hub='/api/admin/supplier-hub', endpoint='/api/admin/partners';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -142,12 +142,12 @@ function events(d){
   return items.sort((a,b)=>a.at.localeCompare(b.at));
 }
 function log(d){
-  if(d.request)queueMicrotask(()=>showCash(api));
+  queueMicrotask(()=>showCash(api));
   const seen=d.seen||d.request?.supplier_seen;
   return (d.more?'<button class="link" data-earlier>Предыдущие сообщения ↑</button>':'')+
     (events(d).map(m=>`<article class="msg ${m.mine?'mine':''}">
       <small>${m.mine?'EVLine':esc(d.name)} · ${stamp(m.at)}${m.mine&&seen>=m.at?' · Прочитано':''}</small>
-      ${m.info?'<b>'+esc(m.info)+'</b>':''}${m.ru||m.cn?'<p>'+esc(m.ru||m.cn)+'</p>':''}
+      ${m.info?'<b>'+esc(m.info)+'</b>':''}${m.ru||m.cn?'<p>'+esc(chatPrices(m.ru||m.cn,m.cn))+'</p>':''}
       ${m.cn&&m.cn!==m.ru&&m.ru?'<details><summary>中文</summary>'+esc(m.cn)+'</details>':''}
       ${(m.files||[]).map(attachment).join('')}</article>`).join('')||empty('Сообщений пока нет'));
 }
@@ -239,7 +239,7 @@ function thread(d){
     ${r.paid_amount>0?'<p>Оплачено '+amount(r.paid_amount,r.paid_currency)+'</p>':''}
     ${r.resolution?'<p>'+esc(r.resolution.replace(/^refund/,'Возврат').replace(/^replacement/,'Замена'))+'</p>':''}
     ${d.images.map(attachment).join('')}
-    ${d.quotes?.length?`<small data-cash-note></small>${d.quotes.filter(q=>q.status!=='rejected').map(q=>`<b>${amount(q.price_cny)}</b> ${conversion(q.price_cny)}`).join('')}`:''}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1>')+
+    <small data-cash-note></small>${d.quotes?.length?`${d.quotes.filter(q=>q.status!=='rejected').map(q=>`<b>${amount(q.price_cny)}</b> ${conversion(q.price_cny)}`).join('')}`:''}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1><small data-cash-note></small>')+
     '<div id="log">'+log(d)+'</div>'+
     (r&&['quoted','needs_info','problem','no_stock'].includes(d.events[0]?.status)?'<button class="link" type="button" data-handled>Ответ не требуется</button>':'')+
     (r&&['closed','canceled'].includes(r.status)?empty('Заявка закрыта'):`<form id="chat" class="composer">
@@ -266,6 +266,7 @@ async function refresh(poll=false,before=null){
   try{
     const [d]=await Promise.all([api(endpoint+'?'+args),id&&loadCash(api)]);
     if(active!==route||run!==serial)return;
+    d.rateKey=rateKey();
     if(d.messages&&data?.messages){
       if(before)d.messages.push(...data.messages);
       else if(poll){
