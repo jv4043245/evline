@@ -4,3 +4,7 @@
   X-Content-Type-Options: nosniff
 /v2/lookup.mjs
   Content-Type: text/javascript; charset=utf-8
+/v2/tech-state.mjs
+  Content-Type: text/javascript; charset=utf-8
+/v2/tech-offers.mjs
+  Content-Type: text/javascript; charset=utf-8

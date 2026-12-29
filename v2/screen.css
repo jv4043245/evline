@@ -733,30 +733,6 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
  .shelf .example { gap:0 6px }
 }
 
-/* B. Soft charcoal. Keep dimensions, text and source photographs. */
-.home .hero { background:#334b48 }
-.home .hero img { opacity:.84;filter:saturate(.77) }
-.home .hero:after { background:linear-gradient(to top,#253f3c 0%,#273f3ef7 25%,#253b3bdc 40%,#1c363456 64%,transparent 82%) }
-.home .hero h2,.home .hero p { text-shadow:none; color:white }
-.home .hero .cta { background:#f5faf8;color:#133c32 }
-@media(max-width:760px){
- .home .hero img { right:-12% }
- .home .hero:after { background:linear-gradient(90deg,#273f3e 0%,#273f3efc 43%,#273f3ee0 58%,#273f3e40 79%,transparent 94%) }
-}
-@media(max-width:365px){
- .home .hero:after { background:linear-gradient(90deg,#273f3e 0%,#273f3efc 49%,#273f3edb 68%,#273f3e22 90%) }
-}
-/* B+ retains B and distinguishes programming by a blue slate tint. */
-.home .hero.tech { background:#274257 }
-.home .hero.tech .cta { color:#19364a }
-.home .hero.tech:after { background:linear-gradient(to top,#223d52 0%,#263f54f5 25%,#233b50de 40%,#1e38535c 64%,transparent 82%) }
-@media(max-width:760px){
- .home .hero.tech:after { background:linear-gradient(90deg,#253f53 0%,#253f53fc 43%,#253f53e4 58%,#253f5340 79%,transparent 94%) }
-}
-@media(max-width:365px){
- .home .hero.tech:after { background:linear-gradient(90deg,#253f53 0%,#253f53fc 49%,#253f53e5 68%,#253f5322 90%) }
-}
-
 /* Quote results and transitions between the request and the two shelves. */
 #prices.price-list { margin:20px 0 0; scroll-margin-top:14px }
 .price-nav,.parts-contact,.options { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
@@ -821,3 +797,150 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
 #prices.price-list.arrived { scroll-margin-top:0 }
 .price-summary:not(:empty) { line-height:1.5 }
 .estimate-note { text-wrap:balance }
+
+/* Light home */
+
+.home .hero { background:#eff8f3; --accent:#096546; color:#10211e; box-shadow:inset 0 0 0 1px #193f3010; isolation:isolate }
+.home .tech { background:#eff6fc; --accent:#234e79 }
+.home .hero:after { display:none }
+.home .hero h2 { color:#10211e; text-shadow:none }
+.home .hero p { color:#39504c; text-shadow:none }
+.home .hero .cta { background:var(--accent); color:#fff }
+.home .hero .picture { position:absolute; z-index:-1; inset:2% 0 auto; margin:auto; height:48%; background-position:center; background-repeat:no-repeat; background-size:contain; transition:transform .28s ease }
+.home .parts .picture { aspect-ratio:1.5; background:url(/v2/parts.webp) top left/200% auto no-repeat; mix-blend-mode:multiply; filter:brightness(1.05) }
+.home .tech .picture { background-image:url(/v2/media/display.svg) }
+.home .fast { background:white; box-shadow:inset 0 0 0 1.5px #dbe6e1 }
+@media(hover:hover){.home .hero:hover .picture{ transform:scale(1.045) }}
+@media(min-width:761px) and (max-width:1100px){ .home .hero .picture{ height:42% } }
+@media(max-width:760px){
+ .home .hero .picture { width:41%; height:auto; aspect-ratio:1.5; inset:24% 1% 0 auto }
+ .home .hero.tech .picture { width:42%; inset:20% 1% 0 auto }
+ .home .hero p { width:62%; text-wrap:pretty }
+ .home .hero.tech p { width:63% }
+ .home .hero h2 { font-size:clamp(20px,6vw,28px) }
+}
+@media(max-width:365px){
+ .home .hero .picture,.home .hero.tech .picture { width:37%; right:0 }
+ .home .hero p,.home .hero.tech p { width:67%; font-size:12px }
+}
+
+
+.home .parts .picture { filter:brightness(1.09); mask-image:radial-gradient(ellipse 66% 62%,#000 70%,transparent 99%) }
+@media(min-width:761px){
+ .home .hero.tech .picture { top:5.5%; height:41% }
+ .home .hero.parts .picture { top:2.5%; height:47% }
+}
+@media(min-width:761px) and (max-width:1100px){
+ .home .hero.tech .picture {height:36%}
+ .home .hero.parts .picture {height:41%}
+}
+@media(max-width:365px){
+ .home .hero .picture { right:2%; width:35% }
+}
+
+/* Shared service picker */
+.techHub { width:min(1100px,100%); margin:16px auto 38px }
+.programming .crumb { width:min(1100px,100%); margin:6px auto 10px }
+.where,.techHead button,.detailsLink,.techTip a { color:var(--green); font-size:14px; font-weight:800 }
+.techHub h1 { font-size:clamp(28px,4.3vw,50px); margin:6px 0 24px }
+.techColumns { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(22px,4vw,66px) }
+.techColumns aside { min-width:0 }
+.techBox.request { padding:24px; background:#f2f7f5; color:#122521; align-self:start; border-radius:20px; min-width:0; margin:0 }
+.techBox form { display:block }
+.techBox.request h2,.techHead h2 { display:block; color:var(--dark); margin:0; font-size:24px }
+.techTasks { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:16px 0 20px }
+.techTasks button,.suggestCars button,.savedCars button { background:white; border:1px solid #dae4df; border-radius:12px; font-weight:750; font-size:15px; min-height:48px; line-height:1.25; padding:6px; text-align:center }
+.techTasks [aria-pressed=true] { color:white; background:#145842; border-color:#145842 }
+.techBox label { font-size:15px; display:block; font-weight:800; margin:14px 0 6px; color:#122521 }
+.techBox label span,.techBox small,.offerRow small { color:#52685f; font-weight:550; font-size:13px }
+.techBox.request input,.techBox.request textarea { display:block; width:100%; border-radius:11px; border:1px solid #d0ddd6; background:white; padding:11px 13px; font-size:16px; color:#13221f; min-height:46px; height:auto; margin:0; line-height:1.4 }
+.techBox input::placeholder,.techBox textarea::placeholder { color:#617069; opacity:1 }
+.techBox.request textarea:focus,.techBox.request textarea:not(:placeholder-shown) { height:90px }
+.techBox :focus-visible { outline:3px solid #4a9d8b; outline-offset:2px }
+.vehicle { position:relative }
+.techBox.request .vehicle input { padding-right:42px }
+.vehicle button { position:absolute; right:2px; top:1px; font-size:23px; width:42px; min-height:42px; text-align:center }
+.suggestCars,.savedCars,.techBox .files { display:flex; flex-wrap:wrap; gap:6px }
+.suggestCars button,.savedCars button { font-size:13px; padding:6px 11px; border-radius:22px; min-height:39px; margin-top:8px; overflow-wrap:anywhere }
+.savedCars button { color:#065843; background:none; border-color:#aec8bb }
+.techTip:not(:empty),.modelNote:not(:empty) { padding:12px 14px; border-radius:10px; background:#e0f0e9; color:#124b3c; margin:10px 0; font-size:14px; overflow-wrap:anywhere }
+.techTip span,.offerRow small { display:block }
+.techTip span+span { margin-top:5px }
+.techHead,.techBox .upload,.techBox .next,.reach,.offerRow,.detailsLink,.offerRow b { display:flex; align-items:center; justify-content:space-between; gap:10px }
+.techBox .upload { font-size:14px; margin:0 0 5px }
+.techBox .upload button,.reach a,.techHead button,.detailsLink,.techBox .done button,.techBox .files button,.techBox [data-file] { display:flex; gap:5px; align-items:center; color:var(--green); min-height:42px; font-weight:800 }
+.techBox .next { font-size:16px; width:100%; background:var(--green); color:white; padding:10px 14px; justify-content:center; min-height:48px; border-radius:12px; font-weight:800; margin:12px 0 0; text-align:center }
+.techBox .callFields>.demo { display:block; text-align:center; margin-top:8px; color:#52685f; font-size:13px }
+.techBox .error,.techBox .fileError { color:#992b0c }
+.techBox .done p { color:var(--dark); white-space:pre-line; overflow-wrap:anywhere }
+.reach,.techBox .files button { font-size:14px }
+.reach { flex-wrap:wrap; justify-content:center; gap:2px 14px; color:#52685f }
+.where { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap }
+.where a { display:none; padding:10px 0; text-decoration:underline; text-underline-offset:3px }
+#services { scroll-margin-top:12px }
+.techBox .reach a { white-space:nowrap }
+.techHead { margin:8px 0 }
+.techColumns aside h3 { margin:18px 0 5px; font-size:20px }
+.offerRow { width:100%; border-top:1px solid #dbe8e2; min-height:70px; text-align:left; padding:14px 0; font-size:17px; color:#122521; font-weight:800 }
+.offerRow b { flex:none; color:var(--green); font-size:15px; max-width:41%; text-align:right; justify-content:end }
+.offerRow small { margin-top:3px; font-size:14px }
+.offerRow[aria-pressed=true] { background:#e0f2e8; padding-inline:12px; border-radius:12px }
+.offerRow[aria-pressed=true] svg { transform:rotate(45deg) }
+.offerRow[aria-pressed=true] b:before { content:"✓" }
+.techColumns aside p { font-size:15px; margin:6px 0 15px }
+.techMedia { margin-top:14px }
+.techMedia button,.techMedia video { display:block; border-radius:14px; overflow:hidden; width:100%; position:relative; background:#142624 }
+.techMedia video { max-height:380px; aspect-ratio:16/9; object-fit:contain }
+.techMedia .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.techMedia img { width:100%; height:185px; object-fit:cover }
+.techMedia .pair img { height:140px }
+.techMedia button span { background:#0b201ec4; padding:8px; border-radius:50%; position:absolute; bottom:8px; right:8px; color:white }
+.techMedia button svg { display:block }
+.detailsLink { justify-content:start }
+.fast .techBox.request { padding:0; background:white }
+.fast:has(.techBox:not([hidden])) .switch { align-self:start }
+.fast .techBox .detailsLink { justify-content:center }
+.fast .techBox [data-ask] { min-height:42px; text-align:left; font-size:14px; font-weight:800; color:var(--green); margin-top:5px }
+.fast .techBox .reach { justify-content:center }
+.fast .techBox .reach span { font-weight:700 }
+.techBox.request .vehicle input:placeholder-shown { padding-right:8px }
+@media(min-width:961px){
+ .fast .techBox form { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:20px; align-items:start }
+ .fast .techBox form>* { grid-column:1; grid-row:auto }
+ .fast .techBox h2,.fast .techBox .techTasks { grid-column:1/-1 }
+ .fast .techBox .techTasks { grid-template-columns:repeat(4,1fr); margin:10px 0 0 }
+ .fast .techBox .techTasks button { font-size:14px }
+ .fast .techBox .callFields { grid-column:2; grid-row:3 }
+ .fast .techBox .carFields { grid-column:1; grid-row:3 }
+ .fast .techBox .callFields,.fast .techBox .carFields { min-width:0 }
+ .fast .techBox .callFields .next { margin-top:12px }
+ .fast .techBox .callFields label,.fast .techBox .carFields label { text-align:left; margin:12px 0 6px }
+ .fast .techBox .callFields .detailsLink { justify-content:center }
+}
+@media(max-width:760px){
+ .techHub { margin-top:8px }
+ .techHub h1 { font-size:clamp(23px,7.3vw,35px); margin:4px 0 14px }
+ .techColumns { display:block }
+ .techBox.request { padding:15px }
+ .fast .techBox.request { padding:5px 1px 0 }
+ .techBox.request h2,.techHead h2 { font-size:20px }
+ .techTasks { margin:12px 0 }
+ .techTasks button { min-height:45px; font-size:13px }
+ .techBox.request label { font-size:14px; margin-top:10px }
+ .where a { display:block }
+ .where { font-size:13px }
+ .techBox .upload small,.techBox .callFields>.demo { font-size:12px }
+ .suggestCars button { padding:6px 9px }
+ .offerRow { font-size:15px }
+ .offerRow b,.offerRow small { font-size:13px }
+ .techColumns aside { margin-top:20px }
+ .techMedia .pair img { height:104px }
+}
+@media(max-width:365px){
+ .techBox.request { padding:12px }
+ .techTasks button,.suggestCars button,.techBox .upload small,.reach,.where { font-size:12px; column-gap:6px }
+ .suggestCars button { padding:5px 7px }
+ .techBox .upload button { font-size:13px }
+ .offerRow { flex-wrap:wrap; gap:5px }
+ .offerRow b { max-width:none; text-align:left }
+}
