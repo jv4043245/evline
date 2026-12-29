@@ -1,0 +1,46 @@
+
+.home.study .hero { background:#eff8f3; --accent:#096546; color:#10211e; box-shadow:inset 0 0 0 1px #193f3010; isolation:isolate }
+.home.study .tech { background:#eff6fc; --accent:#234e79 }
+.home.study .hero:after { display:none }
+.home.study .hero h2 { color:#10211e; text-shadow:none }
+.home.study .hero p { color:#39504c; text-shadow:none }
+.home.study .hero .cta { background:var(--accent); color:#fff }
+.study .hero .picture { position:absolute; z-index:-1; inset:2% 0 auto; margin:auto; height:48%; background-position:center; background-repeat:no-repeat; background-size:contain; transition:transform .28s ease }
+.study .parts .picture { aspect-ratio:1.5; background:url(/v2/parts.webp) top left/200% auto no-repeat; mix-blend-mode:multiply; filter:brightness(1.05) }
+.study .tech .picture { background-image:url(/v2/lab/display.svg) }
+.home.white .hero { background:#fff; box-shadow:inset 0 0 0 1.5px #dbe6e1 }
+.home.white .hero .cta { background:#edf7f1; color:#07513d }
+.home.white .hero.tech .cta { background:#edf5fd; color:#194975 }
+.white .hero .picture { aspect-ratio:auto; background:center/contain no-repeat; height:47%; top:3%; mix-blend-mode:multiply }
+.white .parts .picture { background-image:url(/v2/lab/vin-parts-visual.webp) }
+.white .tech .picture { background-image:url(/v2/lab/byd-blocks-600.webp) }
+.home.light .fast { background:white; box-shadow:inset 0 0 0 1.5px #dbe6e1 }
+@media(hover:hover){.study .hero:hover .picture{ transform:scale(1.045) }}
+@media(min-width:761px) and (max-width:1100px){ .study .hero .picture{ height:42% } }
+@media(max-width:760px){
+ .study .hero .picture { width:41%; height:auto; aspect-ratio:1.5; inset:24% 1% 0 auto }
+ .study .hero.tech .picture { width:42%; inset:20% 1% 0 auto }
+ .study.white .hero .picture { aspect-ratio:1.17; width:39%; inset:23% 1% 0 auto }
+ .study .hero p { width:62%; text-wrap:pretty }
+ .study .hero.tech p { width:63% }
+ .study .hero h2 { font-size:clamp(20px,6vw,28px) }
+}
+@media(max-width:365px){
+ .study .hero .picture,.study .hero.tech .picture { width:37%; right:0 }
+ .study .hero p,.study .hero.tech p { width:67%; font-size:12px }
+}
+
+
+.home.snow .hero { background:white; box-shadow:inset 0 0 0 1.5px #dbe6e1 }
+.study:not(.white) .parts .picture { filter:brightness(1.09); mask-image:radial-gradient(ellipse 66% 62%,#000 70%,transparent 99%) }
+@media(min-width:761px){
+ .study:not(.white) .hero.tech .picture { top:5.5%; height:41% }
+ .study:not(.white) .hero.parts .picture { top:2.5%; height:47% }
+}
+@media(min-width:761px) and (max-width:1100px){
+ .study:not(.white) .hero.tech .picture {height:36%}
+ .study:not(.white) .hero.parts .picture {height:41%}
+}
+@media(max-width:365px){
+ .study:not(.white) .hero .picture { right:2%; width:35% }
+}
