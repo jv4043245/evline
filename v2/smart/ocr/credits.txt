@@ -1,0 +1,3 @@
+Tesseract.js 6.0.1 · github.com/naptha/tesseract.js · Apache-2.0
+Tesseract.js-core · github.com/naptha/tesseract.js-core · Apache-2.0
+English, Russian and Ukrainian traineddata (4.0.0_best_int) via @tesseract.js-data (github.com/naptha/tessdata), Tesseract OCR tessdata_fast (github.com/tesseract-ocr/tessdata_fast) Apache-2.0, see core-license.txt.
