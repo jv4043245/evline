@@ -1,11 +1,11 @@
-import {conversion,showCash,loadCash,pair} from './cash.js?v=2';
+import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from './cash.js?v=3';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';
 import { filterMarketOffers, summarizeMarketItem, hasMarketIdentity, canSearchMarketItem } from "../assets/js/market-comparison.js?v=20260914-vin";
 import { adminApiError } from "../assets/js/admin-api-errors.js";
 import { recommendShipping, renderShippingRecommendation, classifyShipping, shippingCategories } from "../assets/js/shipping-recommendation.js?v=20260930";
 import { finishMarketWork, marketProgressText } from "../assets/js/market-progress.js?v=20260914-vin";
 import { icon as documentIcon } from "./documents/icons.js";
-import { mountSupplierDocuments } from './supplier-documents.js?v=20261122-invoice-menu';
+import { mountSupplierDocuments } from './supplier-documents.js?v=20261229-chat';
 import { readOrderFilters, orderQuery, selectOrderFilter, syncPaymentSource, resetOrderFilters, createOrderLoader } from "./order-filters.js?v=20261005-payment-source";
 import { createAccountingView, createAccountingPeriodState } from "./accounting.js?v=20261010-calendar";
 import { createAccountingProfitView } from "./accounting-profit.js?v=20261010-period";
@@ -1440,7 +1440,7 @@ function auditDetailText(event) {
     details.car,
     details.vin,
     details.item_name || details.service_name,
-    amount,
+    details.supplier_name||details.price_cny?chatPrices(amount):amount,
     statusChange,
     changed,
   ]).join(" · ");
@@ -2061,7 +2061,7 @@ function chinaChatMessages(bundle = {}) {
       actor: "supplier",
       title: supplierChatTitle(request),
       meta: "Предложение",
-      text: textValue,
+      text: textValue, original:quote.comment_cn,
       created_at: quote.created_at,
       order: 2,
       status: "quoted",
@@ -2166,7 +2166,7 @@ function renderChinaThread(bundle = {}) {
                 <b>${escapeHtml(message.title)}</b>
                 <span>${escapeHtml(message.meta)} · ${escapeHtml(shortDateTime(message.created_at))}</span>
               </div>
-              ${message.text ? `<p>${escapeHtml(message.text)}</p>` : ""}
+              ${message.text ? `<p>${escapeHtml(chatPrices(message.text,message.original||bundle.tracking_events?.find(v=>v.created_at===message.created_at)?.comment_cn))}</p>` : ""}
               ${message.actor==="evline"&&message.created_at<=request.supplier_seen?"<small>Прочитано</small>":""}
               ${message.actor==="supplier"&&/[一-鿿]/.test(message.text)?"<small>⚠ Перевод недоступен</small>":""}
               ${(()=>{const m=bundle.tracking_events?.find(v=>v.created_at===message.created_at);return m?.comment_cn&&m.comment_cn!==message.text?`<details><summary>中文</summary>${escapeHtml(m.comment_cn)}</details>`:""})()}
@@ -2346,7 +2346,7 @@ function renderChinaPreorders() {
           </span>
           <span>
             <small>Пропозиція</small>
-            <strong>${escapeHtml(quoteLine)}</strong>${conversion(quote?.price_cny)}
+            <strong>${escapeHtml(chatPrices(quoteLine))}</strong>${conversion(quote?.price_cny)}
           </span>
           <span>
             <small>Оплата постачальнику</small>
@@ -2374,8 +2374,8 @@ function renderSupplierTrackingEvents(events = []) {
         <li>
           <strong>${escapeHtml(supplierRequestStatusLabels[event.status] || event.status || "Статус")}</strong>
           <span>${escapeHtml(shortDateTime(event.created_at))}${event.tracking_number ? ` · ${escapeHtml(event.tracking_number)}` : ""}</span>
-          ${event.comment_cn ? `<p lang="zh-CN">${escapeHtml(event.comment_cn)}</p>` : ""}
-          ${event.comment_translated ? `<p>${escapeHtml(event.comment_translated)}</p>` : ""}
+          ${event.comment_cn ? `<p lang="zh-CN">${escapeHtml(chatPrices(event.comment_cn))}</p>` : ""}
+          ${event.comment_translated ? `<p>${escapeHtml(chatPrices(event.comment_translated,event.comment_cn))}</p>` : ""}
         </li>
       `).join("")}
     </ol>
@@ -2403,8 +2403,8 @@ function renderSupplierQuoteCard(quote, request) {
         ${supplierDeliveryCostLine(request.delivery_cost_cny)}
         <span>${escapeHtml({ new: "Нова пропозиція", selected: "Обрано", rejected: "Відхилено" }[quote.status] || quote.status || "Нова пропозиція")}</span>
       </div>
-      ${quote.comment_cn ? `<p lang="zh-CN">${escapeHtml(quote.comment_cn)}</p>` : ""}
-      ${quote.comment_translated ? `<p>${escapeHtml(quote.comment_translated)}</p>` : ""}
+      ${quote.comment_cn ? `<p lang="zh-CN">${escapeHtml(chatPrices(quote.comment_cn))}</p>` : ""}
+      ${quote.comment_translated ? `<p>${escapeHtml(chatPrices(quote.comment_translated,quote.comment_cn))}</p>` : ""}
       ${supplierImageList(quote.images || [])}
       ${selected ? `<strong class="supplier-quote-card__selected">Обрано для роботи</strong>` : canSelect ? `
         <button class="admin-btn admin-btn--small" type="button" data-select-supplier-quote="${escapeHtml(quote.id)}" data-supplier-request-id="${escapeHtml(quote.supplier_request_id)}">
@@ -2489,9 +2489,9 @@ function allocationControls(p,rows){
   if(!p.supplier_request_id||p.receipt_count!==1||!(Number(p.paid_amount)>Number(p.requested_amount)))return '';
   const others=rows.filter(o=>o.id!==p.id&&o.supplier_request_id&&o.status==='requested'&&!Number(o.paid_amount)&&o.supplier_name===p.supplier_name&&o.requested_currency===p.paid_currency);
   if(!others.length)return '';
-  return `<details class="allocation"><summary>Розподілити квитанцію · ${Number(p.paid_amount)} ${escapeHtml(p.paid_currency)}</summary>
-  <strong>${escapeHtml(p.supplier_name)} · ${escapeHtml(p.payment_number)} · ${Number(p.requested_amount)}</strong>
-  ${others.map(o=>`<label><input type="checkbox" value="${escapeHtml(o.id)}" data-cost="${Number(o.requested_amount)}"> ${escapeHtml(o.payment_number)} · ${Number(o.requested_amount)} ${escapeHtml(o.requested_currency)}</label>`).join('')}
+  return `<details class="allocation"><summary>Розподілити квитанцію · ${supplierAmount(p.paid_amount,p.paid_currency)}</summary>
+  <strong>${escapeHtml(p.supplier_name)} · ${escapeHtml(p.payment_number)} · ${supplierAmount(p.requested_amount,p.requested_currency)}</strong>
+  ${others.map(o=>`<label><input type="checkbox" value="${escapeHtml(o.id)}" data-cost="${Number(o.requested_amount)}"> ${escapeHtml(o.payment_number)} · ${supplierAmount(o.requested_amount,o.requested_currency)}</label>`).join('')}
   <button type="button" class="admin-btn" data-allocate>Розподілити оплату</button></details>`;
 }
 function renderSupplierPayments(order) {
@@ -6099,7 +6099,7 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
       <select aria-label="Поставщик">${suppliers.map(s=>`<option value="${safe(s.id)}">${safe(s.display_name)} · продаж ${counts[s.id]||0} ${s.unread?" · новых "+s.unread:""}</option>`).join("")}</select>
       <div class="china-hub-head"><button class="admin-btn" data-sales-open>История продаж</button><button class="admin-btn" data-link>Ссылка на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
       ${counts.unassigned?'<small>Без точной привязки · '+counts.unassigned+'. Не показаны партнёрам.</small>':""}
-      <div data-log></div><form><textarea rows="2" placeholder="Сообщение на русском"></textarea>
+      <small data-cash-note></small><div data-log></div><form><textarea rows="2" placeholder="Сообщение на русском"></textarea>
       <div class="china-hub-head">${chinaReplyFileButton()}<button class="admin-btn admin-btn--primary" type="submit">Отправить</button></div></form>`;
     const select=d.querySelector("select"),log=d.querySelector("[data-log]"),form=d.querySelector("form");
     d.querySelector("[data-sales-open]").onclick=()=>previewSales(select.value);
@@ -6108,14 +6108,15 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
     async function refresh(before=0){
       if(!select.value||!d.open)return;
       const run=++version;
-      const room=await api(hubEndpoint+"?id="+encodeURIComponent(select.value)+"&before="+before);
+      const [room]=await Promise.all([api(hubEndpoint+"?id="+encodeURIComponent(select.value)+"&before="+before),loadCash(api)]);
       if(run!==version||!d.open)return;
       link=location.origin+room.link;
-      const sig=select.value+":"+room.messages.at(-1)?.id+":"+room.seen;
+      const sig=select.value+":"+room.messages.at(-1)?.id+":"+room.seen+":"+rateKey();
+      showCash(api);
       if(!before&&last===sig)return;
       if(!before)last=sig;
       const markup=room.messages.map(m=>`<article class="${m.sender==="manager"?"out":""}"><small>${m.sender==="manager"?"EVLine":safe(select.selectedOptions[0].text.split(" · ")[0])} · ${safe(shortDateTime(m.created_at))} ${m.sender==="manager"&&m.created_at<=room.seen?" · Прочитано":""}</small>
-      <p>${/[一-鿿]/.test(m.ru)?"⚠ Перевод недоступен · ":""}${safe(m.ru)}</p>
+      <p>${/[一-鿿]/.test(m.ru)?"⚠ Перевод недоступен · ":""}${safe(chatPrices(m.ru,m.cn))}</p>
       ${m.cn&&m.ru!==m.cn?`<details><summary>中文</summary>${safe(m.cn)}</details>`:""}
       ${m.attachment?renderChinaChatAttachments([m.attachment]):""}</article>`).join("");
       log.querySelector("button")?.remove();
@@ -6182,7 +6183,7 @@ async function previewSales(id) {
     prev.disabled=next.disabled=true;
     log.textContent="Загрузка…";
     try{
-      const page=await api(hubEndpoint+"?"+new URLSearchParams({id,tab:"history",offset}));
+      const [page]=await Promise.all([api(hubEndpoint+"?"+new URLSearchParams({id,tab:"history",offset})),loadCash(api)]);
       d.querySelector("h2").textContent=page.supplier.display_name;
       log.innerHTML=page.requests.map(r=>{
         const date=(r.paid_at||r.recorded_at||"").slice(0,10);
@@ -6192,7 +6193,7 @@ async function previewSales(id) {
           <b>${safe(supplierAmount(r.paid_amount,r.paid_currency))}</b></div>
           <strong>${safe(title)} ${r.quantity?" × "+Number(r.quantity):""}</strong>
           ${r.car&&title!==r.car?"<p>"+safe(r.car)+"</p>":""}
-          ${r.unit_cny!=null?"<p>单价 ¥ "+Number(r.unit_cny)+" · 运费 ¥ "+Number(r.freight_cny)+"</p>":""}
+          ${r.unit_cny!=null?"<p>单价 "+supplierAmount(r.unit_cny)+" · 运费 "+supplierAmount(r.freight_cny)+"</p>":""}
           ${r.item_name&&r.item_name!==title?"<small>"+safe(r.item_name)+"</small>":""}</article>`;
       }).join("")||"Нет оплаченных заказов";
       prev.disabled=!offset;next.disabled=!page.more;d.scrollTop=0;
@@ -6214,8 +6215,8 @@ document.addEventListener('click',async e=>{
      const p=state.selectedSupplierPayments.find(x=>x.id===id);
      const checked=[...btn.closest('details').querySelectorAll('input:checked')];
      const total=checked.reduce((a,b)=>a+Math.round(Number(b.dataset.cost)*100),Math.round(p.requested_amount*100));
-     if(!checked.length||total!==Math.round(p.paid_amount*100))throw Error('Сума вибраних рахунків має дорівнювати квитанції. Зараз '+total/100+' '+p.paid_currency);
-     if(!confirm(`${p.supplier_name} · ${checked.length+1} рахунків · ${total/100} ${p.paid_currency}. Розподілити квитанцію?`))return;
+     if(!checked.length||total!==Math.round(p.paid_amount*100))throw Error('Сума вибраних рахунків має дорівнювати квитанції. Зараз '+supplierAmount(total/100,p.paid_currency));
+     if(!confirm(`${p.supplier_name} · ${checked.length+1} рахунків · ${supplierAmount(total/100,p.paid_currency)}. Розподілити квитанцію?`))return;
      await api('/api/admin/supplier-payments/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({allocate_ids:checked.map(c=>c.value)})});
      if(state.selectedOrder?.id===p.order_id)await loadOrder(p.order_id);
      return;

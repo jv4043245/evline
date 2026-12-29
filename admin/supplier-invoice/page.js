@@ -1,5 +1,5 @@
 import { adminApiError } from '../../assets/js/admin-api-errors.js';
-import { openSupplierInvoice } from '../supplier-invoice.js?v=20261122-invoice-menu';
+import { openSupplierInvoice } from '../supplier-invoice.js?v=20261229-chat';
 
 const auth = document.querySelector('[data-inv-auth]');
 

@@ -198,6 +198,18 @@ try{
  assert.equal(imageResponse.headers.get("content-type"),"image/jpeg");
  assert((await imageResponse.arrayBuffer()).byteLength>1000);
  console.log("PASS: compressed mobile PNG, three attachments, response bytes",JSON.stringify(thread).length);
+ // Synthetic chat prices. Check all three clients without altering the stored text.
+ const ru='Цена 120 юаней, доставка 15 долларов',cn='单价120元，运费15美元';
+ db.prepare("UPDATE supplier_room SET cn=?,ru=? WHERE sender='supplier'").run(cn,ru);
+ db.prepare("UPDATE supplier_tracking_events SET comment_cn=?,comment_translated=? WHERE status='sent'").run(cn,ru);
+ db.prepare("INSERT INTO supplier_tracking_events(id,supplier_request_id,order_id,supplier_id,status,tracking_number,comment_cn,comment_translated,created_at) VALUES('chat-price',?,'test',?,'needs_info','',?,?,?)").run(last.request.id,s.id,cn,ru,new Date().toISOString());
+ const checkPrices=async selector=>{
+   await pg.waitForFunction(sel=>{
+     const text=document.querySelector(sel)?.textContent||'';
+     return text.includes('(≈$18.00)')&&text.includes('(≈¥100.00)');
+   },selector,{timeout:3500});
+   await show();
+ };
  const field=await pg.waitForSelector(".hub-search");
  await field.focus();
  await field.dispatchEvent("compositionstart");
@@ -210,7 +222,7 @@ try{
  assert(await field.evaluate(e=>e.isConnected&&document.activeElement===e));
  await field.fill("");
  await pg.waitForTimeout(450);
- await click('[data-tab=chats]');await click('[data-general]');await fill('textarea','你好');await click('button[type=submit]');await pg.waitForFunction(()=>document.querySelector('textarea')?.value==='');await show();
+ await click('[data-tab=chats]');await click('[data-general]');await checkPrices('[data-room]');await fill('textarea','你好');await click('button[type=submit]');await pg.waitForFunction(()=>document.querySelector('textarea')?.value==='');await show();
  await click('[data-back]');await click('[data-tab=history]');await pg.waitForSelector("details.hub-card");assert((await pg.locator("details.hub-card").first().textContent()).includes("/ ≈$"));await show();await click('[data-tab=work]');await openSheet();await click('[data-part]');await pg.waitForSelector('[data-message-form]');await show();
  await pg.goBack();await pg.waitForSelector('[data-part]');
  await pg.goForward();await pg.waitForSelector('[data-message-form]');
@@ -227,15 +239,15 @@ try{
  await click('[data-supplier-lang=zh]');await pg.waitForFunction(()=>document.documentElement.lang.startsWith("zh"));
  await click('[data-received]');await pg.waitForSelector('[data-received]',{state:'detached'});await fill('[data-message-form] textarea','你好');await click('[data-message-form] button');await pg.waitForSelector('[data-thread] .supplier-chat');await click('.hub-offer summary');
  await pg.selectOption('[name=quote_type]','aftermarket');await pg.selectOption('[name=availability]','order_needed');await fill('[name=unit_cny]','100');await fill('[name=delivery_cost_cny]','20');await click('[data-answer-form] button');await pg.getByText(/220/).first().waitFor();await show();
- await pg.goto("https://test.local/supplier/request/"+t);await pg.waitForSelector('[data-tracking-form]');await show();
+ await pg.goto("https://test.local/supplier/request/"+t);await pg.waitForSelector('[data-tracking-form]');await checkPrices('[data-thread]');await show();
  await pg.addInitScript(()=>localStorage.setItem('evline_admin_token','synthetic-admin'));
  await pg.goto("https://test.local/admin/?tab=china");await pg.waitForTimeout(700);await show();
  if(await pg.locator('[data-china-request-panel][aria-hidden=false]').count())await click('[data-china-request-panel] [data-china-request-close]');await click('[data-hub-open]');await pg.waitForSelector('.china-hub select');await show();
- await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
+ await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await checkPrices('[data-log]');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
  await pg.waitForSelector('.china-order-group summary');
  assert.equal(await pg.locator('.china-order-group').count(),1);
  await pg.waitForFunction(()=>document.querySelector('.china-order-group summary')?.textContent.includes('¥ 540.00 / ≈$81.00'));
- await click('.china-order-group summary');await click('[data-china-open-preorder]');await pg.waitForSelector('[data-china-reply-text]');console.log("PASS admin room and request");
+ await click('.china-order-group summary');await click('[data-china-open-preorder="'+last.request.id+'"]');await pg.waitForSelector('[data-china-reply-text]');await checkPrices('.china-chat');console.log('PASS admin room and request');
  await click('[data-china-preorder-panel] [data-china-preorder-close]');await click('[data-china-request-open]');
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
  await click('[data-china-preorder-form] button[type=submit]');await pg.waitForSelector('.china-hub [name=item_name_cn]');
@@ -259,7 +271,7 @@ try{
  await fill('input[type=search]',last.request.public_number);
  assert.equal(await pg.locator('.part').count(),1);
  await click('.part');await pg.waitForSelector('#chat');await show();
- await pg.goBack();await pg.waitForSelector('.part');
+ await checkPrices('#log');await pg.goBack();await pg.waitForSelector('.part');
  await pg.goForward();await pg.waitForSelector('#chat');
  await fill('#chat textarea','Проверка');
  await pg.reload();await pg.waitForSelector('#chat');
@@ -287,6 +299,9 @@ try{
  await click('.card');await pg.waitForSelector('#chat');
  assert.equal(await pg.inputValue('textarea'),'');
  assert.equal(await pg.locator('.preview img').count(),0);
+ await checkPrices('#log');
+ assert.equal(db.prepare("SELECT cn FROM supplier_room WHERE sender='supplier' ORDER BY id LIMIT 1").get().cn,cn);
+ console.log('PASS chat currencies on supplier, admin and mobile, both general and part');
  await choosePhoto('camera');
  await pg.route('**/api/admin/supplier-hub',route=>route.abort(),{times:1});
  await click('#chat [type=submit]');
@@ -412,6 +427,13 @@ try{
  console.log('PASS 82 rows, 80 pasted prices and returning to cards');
  for(const sample of samples)await p.deleteSupplierRequest(env,sample.request.id);
  console.log('PASS mobile order sheet and combined submission');
+ await pg.goto('https://test.local/admin/supplier-invoice/');
+ await pg.locator('[data-inv-editor] [name=amount]').evaluate(el=>{
+   el.value='100';el.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ await pg.waitForFunction(()=>document.querySelector('[data-inv-pair]')?.textContent==='¥ 100.00 / ≈$15.00');
+ assert.equal(await pg.inputValue('[data-inv-editor] [name=amount]'),'100');
+ console.log('PASS invoice estimate without changing amount');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 
