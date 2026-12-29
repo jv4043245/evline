@@ -4,24 +4,25 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Подбор запчастей · EVLine</title><link rel="icon" href="/assets/logo.svg"><link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script></head>
 <body>
-<header><div class="wrap"><img src="/assets/logo.svg" alt="EVLine"><strong>Запчасти из Китая</strong><span>Демоверсия</span><button id="clear"><svg><use href="/v2/icons.svg#Trash2"/></svg>Очистить</button></div></header>
+<header><div class="wrap"><img src="/assets/logo.svg" alt="EVLine"><strong>Запчасти из Китая</strong><span>Демоверсия</span><button id="clear" hidden><svg><use href="/v2/icons.svg#Trash2"/></svg>Очистить</button></div></header>
 <main class="wrap">
-<section class="start"><h1>Подбор запчастей</h1><p>Напишите, что нужно, или приложите фото детали, бирки или списка СТО.</p></section>
-<aside><button id="expand" aria-expanded="false"><svg><use href="/v2/icons.svg#ScanLine"/></svg>Попробовать на примере<svg><use href="/v2/icons.svg#ChevronDown"/></svg></button><div id="examples"><h2>Примеры запросов</h2><div id="cases"></div><p>По мотивам заявок EVLine. Фото из каталога и учебный список.</p></div></aside>
+<section class="start"><div><h1>Какая запчасть <br>вам нужна?</h1><p>Введите название, артикул или добавьте фото.</p></div><div class="lamp" aria-hidden="true"></div></section>
 <section class="panel">
-<label for="need">Авто, деталь или артикул</label>
-<div id="entry"><textarea rows="2" id="need" placeholder="Например, Zeekr 001, левая фара" autocomplete="off" spellcheck="false"></textarea>
-<div class="tools"><button id="photo"><svg><use href="/v2/icons.svg#Camera"/></svg>Добавить фото</button><button id="addcar"><svg><use href="/v2/icons.svg#Plus"/></svg>Авто или VIN</button></div></div>
-<input id="upload" type="file" multiple accept="image/*" hidden>
+<label for="need" class="sr">Авто, деталь или артикул</label>
+<div id="entry"><textarea rows="2" id="need" enterkeyhint="enter" placeholder="Например, Zeekr 001, левая фара" autocomplete="off" spellcheck="false"></textarea>
+<div class="tools"><button id="photo"><svg><use href="/v2/icons.svg#Camera"/></svg>Фото или список</button><button id="addcar" aria-controls="auto" aria-expanded="false"><svg><use href="/v2/icons.svg#Plus"/></svg>Авто или VIN</button></div></div>
+<input id="upload" type="file" multiple accept="image/*,application/pdf,.pdf" hidden>
 <div id="media"></div><div role="alert" id="error"></div>
 <div hidden id="auto"><label>Марка и модель<input id="model" placeholder="BYD Song Plus"></label><label>VIN<input id="vin" placeholder="17 символов" autocapitalize="characters" spellcheck="false"></label><small id="vstatus"></small></div>
 <div id="suggest" aria-live="polite"></div>
 <div id="results"></div>
-<div class="end"><label>Телефон <small>по желанию</small><input id="tel" type="tel" autocomplete="off" placeholder="+380"></label><button id="finish" class="primary">Показать заявку<svg><use href="/v2/icons.svg#ArrowRight"/></svg></button></div>
+<div id="issue" role="alert"></div>
+<div class="end"><label for="tel">Куда вам ответить?<input id="tel" type="tel" autocomplete="tel" placeholder="Номер телефона"></label><button id="finish" class="primary">Узнать цену и срок<svg><use href="/v2/icons.svg#ArrowRight"/></svg></button></div>
 </section>
-<footer><svg><use href="/v2/icons.svg#ShieldCheck"/></svg>Данные и фото остаются в браузере. Заявка не отправляется.</footer>
+<footer><button id="expand" aria-haspopup="dialog"><svg><use href="/v2/icons.svg#ScanLine"/></svg>Попробовать на примере<svg><use href="/v2/icons.svg#ChevronDown"/></svg></button><span>Фото остаются на устройстве</span></footer>
 </main>
-<dialog id="summary"><div class="head"><h2>Ваша заявка</h2><button class="close" aria-label="Закрыть">×</button></div><div id="recap"></div><div class="actions"><button id="back">Изменить</button><button class="primary" id="copy">Скопировать текст</button></div><p id="copied" role="status"></p></dialog>
+<dialog id="examples"><div class="head"><h2>Примеры запросов</h2><button class="close" aria-label="Закрыть">×</button></div><div id="cases"></div><p>По мотивам заявок EVLine. Фото из каталога и учебный список.</p></dialog>
+<dialog id="summary"><div class="head"><h2>Предпросмотр заявки</h2><button class="close" aria-label="Закрыть">×</button></div><div id="recap"></div><div class="actions"><button id="back">Изменить</button><button class="primary" id="copy">Копировать текст</button></div><p id="copied" role="status"></p></dialog>
 <dialog id="viewer"><div class="head"><h2>Фото детали</h2><button class="close" aria-label="Закрыть">×</button></div><p>Проведите по фото, чтобы выделить надпись для чтения.</p><div id="pic"><img alt="Ваше фото"><i hidden></i></div><div class="actions"><button id="whole">Весь кадр</button><button class="primary" id="scan">Прочитать текст</button></div></dialog>
 <dialog id="confirm"><h2 id="question"></h2><p>Текущий текст, уточнения и фото будут удалены из формы.</p><div class="actions"><button class="close">Отмена</button><button id="yes" class="primary">Продолжить</button></div></dialog>
 </body></html>
