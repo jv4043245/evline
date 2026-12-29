@@ -565,3 +565,170 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
  .hero.tech p { max-width:82% }
  .network .symptoms button { font-size:12px }
 }
+
+/* Parts hub. One shared request above two visibly different buying options. */
+.parts-hub { margin-top:0!important; scroll-margin-top:150px!important }
+.parts:has(.parts-hub) .crumb { margin:4px 0 12px }
+.catalog-head,.jump-links,.jump-links a,.shelf h2,.shelf .time,.request-link,.assistance,.apply,.apply button { display:flex; align-items:center; gap:10px }
+.catalog-head,.assistance { justify-content:space-between; gap:16px }
+.catalog-head h1 { margin:0; font-size:clamp(34px,3.2vw,46px) }
+.catalog-head p { margin:7px 0 0 }
+.jump-links { flex:none; gap:18px }
+.jump-links a,.request-link,.apply button { min-height:44px; font-size:15px; font-weight:800; color:var(--green); gap:5px }
+.jump-links svg { width:17px }
+.catalog-quote .request { margin-top:22px; padding:21px 26px 13px; border-radius:19px }
+.catalog-quote h2 { display:none }
+.catalog-quote form { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,23%) auto; gap:0 16px }
+.catalog-quote label { grid-row:1; min-width:0 }
+.catalog-quote label:nth-of-type(2) { grid-column:2 }
+.catalog-quote textarea,.catalog-quote input { min-height:52px; height:52px; line-height:24px }
+.catalog-quote textarea:not(:placeholder-shown) { height:84px }
+.catalog-quote .cta { grid-column:3; grid-row:1; margin-top:27px; align-self:start; border-radius:11px }
+.catalog-quote .tools { grid-column:1; grid-row:2; justify-content:start; gap:18px; margin:2px 0 0; flex-wrap:wrap }
+.catalog-quote .tools button { gap:6px; font-size:14px; min-height:42px }
+.catalog-quote .tools span { white-space:nowrap }
+.catalog-quote form>small { grid-row:2; grid-column:2/-1; text-align:right; font-size:13px }
+.catalog-quote .match,.catalog-quote .files,.catalog-quote .error,.catalog-quote .fileError { grid-column:1/-1; margin:0 }
+.catalog-quote .error:not(:empty),.catalog-quote .match:not(:empty) { padding-bottom:10px }
+.catalog-quote .match .product { max-width:550px; margin:0 0 6px }
+.catalog-quote .match small { display:block }
+.catalog-quote .match .estimate-note { color:var(--lime); margin:3px 0 }
+.shelves { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr); gap:clamp(28px,4vw,68px); margin-top:34px }
+.shelf { margin:0; min-width:0 }
+.shelf:only-child { grid-column:1/-1 }
+.shelf h2 { font-size:clamp(22px,2vw,30px); letter-spacing:-.035em }
+.shelf h2 svg { color:var(--green); width:26px; height:26px }
+.shelf>p { margin:8px 0 18px; font-size:14px }
+.shelf .inventory,.shelf .examples { display:grid; grid-template-columns:100%; gap:10px }
+.shelf .product { background:#f3f6f5; min-height:112px; padding:12px 18px; border-radius:15px; gap:18px }
+.shelf .product img { width:22%; height:90px; object-fit:contain }
+.shelf .product small { font-weight:650; font-size:13px }
+.shelf .product h3 { font-size:17px; margin:2px 0 4px }
+.shelf .product strong,.shelf .example strong { font-size:17px; letter-spacing:-.025em }
+.shelf .product>svg { color:var(--green) }
+.shelf .examples { gap:0; border-block:1px solid var(--line) }
+.shelf .example { background:white; padding:10px 4px; display:grid; grid-template-columns:84px minmax(0,1fr) auto; gap:0 14px; align-items:center; min-height:91px; width:100%; border-radius:0 }
+.shelf .example+.example { border-top:1px solid var(--line) }
+.shelf .sample { grid-row:1/3; margin:0; width:100%; filter:none }
+.shelf .example small { grid-column:2; align-self:end; font-size:13px; font-weight:650 }
+.shelf .example b { grid-column:2; align-self:start; font-size:17px; letter-spacing:-.02em }
+.shelf .example strong { grid-column:3; grid-row:1/3; white-space:nowrap; padding:0; margin:0; gap:12px }
+.shelf .time { font-size:14px; margin:14px 0 0 }
+.request-link { margin-top:6px }
+.shelf .product:hover,.shelf .example:hover { background:#e5f3eb }
+.assistance { margin-top:26px; padding:24px 28px; background:var(--light); border-radius:16px }
+.assistance .cta { flex:none; background:var(--green) }
+.assistance p { margin:4px 0 0; font-size:15px }
+.parts-hub>.direct { justify-content:center; margin:16px auto }
+.trust { display:grid; grid-template-columns:repeat(3,1fr); margin-top:22px; gap:28px; padding:0 }
+.trust li { font-size:15px; align-items:center }
+#part-picker { width:min(94vw,600px); padding:24px; max-height:min(88dvh,800px); overflow:hidden }
+#part-picker[open] { display:flex; flex-direction:column }
+#part-picker h2 { margin-right:44px; font-size:24px }
+#part-picker>p { font-size:14px }
+.choices { overflow:auto; margin-top:12px; overscroll-behavior:contain }
+.choices fieldset { margin:12px 0 18px; padding:0; border:0; min-width:0 }
+.choices legend { margin:0 0 4px; font-weight:800; padding:0 }
+.choices label { vertical-align:top; position:relative; display:inline-block; cursor:pointer; margin:4px 6px 0 0 }
+.choices input { position:absolute; opacity:0; inset:0; width:100%; height:100%; cursor:pointer; margin:0 }
+.choices span { display:flex; align-items:center; gap:6px; color:var(--dark); background:var(--light); border-radius:22px; min-height:42px; padding:8px 13px; font-size:14px; font-weight:700 }
+.choices svg { width:16px; display:none }
+.choices input:checked+span { background:var(--green); color:white }
+.choices input:checked+span svg { display:block }
+.choices input:focus-visible+span { outline:3px solid var(--green); outline-offset:-2px }
+.apply { border-top:1px solid var(--line); padding-top:14px; gap:18px }
+.apply .cta { background:var(--green); color:white; flex:1; text-align:center }
+.apply .cta:disabled { background:#dce6e2; color:#53635b; cursor:default }
+@media(max-width:1060px){
+ .catalog-head { display:block }
+ .jump-links { margin-top:4px }
+ .catalog-quote .request { margin-top:10px; padding:16px }
+ .catalog-quote form { gap:0 12px }
+ .catalog-quote .tools span { display:none }
+ .shelf .product { padding:10px 12px; gap:10px }
+ .shelf .example { grid-template-columns:62px minmax(0,1fr) auto; gap:0 9px }
+ .shelf .example b,.shelf .product h3 { font-size:15px }
+ .shelf .example strong { gap:4px; font-size:15px }
+ .shelf .product small { overflow-wrap:anywhere }
+ .trust { grid-template-columns:100%; gap:12px }
+}
+@media(max-width:900px){
+ .catalog-quote .tools { grid-column:1/-1 }
+ .catalog-quote .tools button { font-size:13px }
+ .catalog-quote form>small { grid-column:3 }
+ .catalog-quote form { grid-template-columns:minmax(0,1fr) 202px auto }
+ .catalog-quote .cta { font-size:14px; padding:0 13px }
+ .catalog-quote label { font-size:13px }
+ .catalog-quote textarea::placeholder { font-size:14px }
+ .shelf .example strong svg { display:none }
+}
+@media(max-width:760px){
+ .catalog-head h1 { font-size:30px }
+ .catalog-head p { margin-top:6px }
+ .jump-links { margin:0 }
+ .jump-links a { font-size:14px }
+ .catalog-quote .request { margin-top:4px; padding:14px 16px 12px }
+ .catalog-quote form { display:flex; flex-direction:column }
+ .catalog-quote form>small { text-align:center; margin-top:6px; font-size:12px }
+ .catalog-quote .tools { justify-content:space-between; margin:0 0 4px; gap:4px }
+ .catalog-quote .tools button { min-height:44px }
+ .catalog-quote input,.catalog-quote textarea { height:46px; min-height:46px; margin-top:4px; padding:10px 12px }
+ .catalog-quote .cta { min-height:46px; margin-top:12px }
+ .catalog-quote .match .product { margin-top:8px }
+ .catalog-quote .error:not(:empty) { margin-top:6px; padding:0 }
+ .catalog-quote .match:not(:empty) { padding-bottom:0 }
+ .shelves { grid-template-columns:100%; margin-top:24px; gap:24px }
+ .shelf h2 { font-size:23px; gap:8px }
+ .shelf h2 svg { width:22px; height:22px }
+ .shelf>p { margin:5px 0 12px; font-size:13px }
+ .shelf .inventory { gap:8px }
+ .shelf .product { min-height:104px }
+ .shelf .product img { width:22%; height:72px }
+ .shelf .product h3 { font-size:15px }
+ .shelf .product small { font-size:12px }
+ .shelf .product strong { font-size:15px }
+ .shelf .example { min-height:73px; padding:8px 0 }
+ .shelf .example strong svg { display:inline }
+ .shelf .time { font-size:13px; margin-top:10px }
+ .request-link { margin:2px 0 0; font-size:14px }
+ .assistance { align-items:start; flex-direction:column; padding:18px }
+ .assistance .cta { align-self:stretch; font-size:14px }
+ .parts-hub>.direct { justify-content:start; gap:4px 14px }
+ #part-picker { padding:18px 14px }
+ #part-picker h2 { font-size:21px }
+ .apply { flex-direction:column; gap:0; padding-top:10px }
+ .apply button { width:100%; justify-content:center }
+ .choices span { font-size:13px }
+}
+@media(max-width:389px){
+ .catalog-quote .request { padding:12px }
+ .catalog-quote .tools button { font-size:12px; gap:4px }
+ .catalog-quote .tools svg { width:16px }
+ .shelf .example strong svg { display:none }
+ .shelf .product>svg { display:none }
+ .shelf .example { grid-template-columns:52px minmax(0,1fr) auto }
+ .shelf .example b { font-size:14px }
+ .shelf .example strong { font-size:14px }
+ .jump-links { gap:12px }
+}
+
+.guarantee { display:flex; align-items:center; gap:7px; font-size:14px; color:var(--green); margin:14px 0 0 }
+.shelves { margin-top:26px }
+.shelf .example strong svg { display:inline; width:18px }
+.shelf .sample { filter:brightness(1.065) }
+.catalog-quote textarea { resize:none }
+.choices input:focus-visible+span { outline-color:#318961; outline-offset:1px }
+@media(max-width:1199px){
+ .shelf>p:first-of-type { min-height:3em }
+}
+@media(max-width:760px){
+ .shelf>p:first-of-type { min-height:auto }
+ .guarantee { font-size:13px; line-height:1.35; margin-top:12px }
+ .shelves { margin-top:19px }
+ .shelf .example strong { gap:5px }
+}
+@media(max-width:360px){
+ .shelf .example strong { gap:1px }
+ .shelf .example strong svg { width:15px }
+ .shelf .example { gap:0 6px }
+}

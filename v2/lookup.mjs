@@ -45,7 +45,7 @@ const parts = {
   },
   arm:{
     name:/^(?:важіл[ьі]|важеля|рычаг[аи]?|arms?)$/,
-    detail:/^(?:прав(?:ый|ий|ая|а|ые|і)|нижн(?:ий|ій|яя|я|ие|і)|передн(?:ий|ій|яя|я|ие|і|ей|ьої)|подвеск[аи]|підвіск[аи]|right|front|lower|control|suspension)$/
+    detail:/^(?:прав(?:ый|ий|ая|а|ые|і)|нижн(?:ий|ій|яя|я|ие|і)|передн(?:ий|ій|яя|я|ие|і|ей|ьої)|подвеск[аи]|підвіск[аи]|right|front|lower|control|suspension|підвіска|подвеска)$/
   },
   lamp:{
     name:/^(?:фонар[ьия]|ліхтар[ія]?|taillights?|tail|tailgate)$/,
@@ -104,4 +104,47 @@ export function needsSide(input) {
   const tokens=words(input).split(" ");
   return tokens.some(w=>/^(фара$|фару$|фари$|фары$|зеркал|дзеркал|крило|крыло|headlamp|headlight|mirror|fender)/.test(w))
     && !tokens.some(w=>/^(лев|лів|прав|обе$|обидв|пара$|left$|right$|pair$|both$)/.test(w));
+}
+
+// Only surface an estimate for the matching car and an unambiguous part.
+export function estimateMatch(input,{car,terms}){
+ const parsed=parseNeed(input);
+ if(parsed.car!==car)return false;
+ if(!parsed.rest)return true;
+ const query=words(parsed.rest).split(" ").filter(w=>! /^(20[12]\d|для|на|for|ціна|цена|price)$/.test(w));
+ if(!query.length)return true;
+ const part=query.join(" ");
+ if(terms.includes("Headlight")){
+   const lamp=query.filter(w=>!/^(ліва|ліву|права|праву|левая|левую|правая|правую|left|right|передняя|передня|переднюю|передню|front)$/.test(w));
+   return lamp.length===1&&/^(фара|фару|фари|фары|headlights?|headlamps?)$/.test(lamp[0]);
+ }
+ if(terms.includes("Front bumper"))return /^(?:(?:передний|передній|front) )?(бампер|bumper)$/.test(part);
+ if(terms.includes("Windscreen"))return /^(лобовое стекло|лобове скло|лобовое|лобове|windshield|windscreen)$/.test(part);
+ if(terms.includes("Shock absorber"))return /^(амортизатор[ыи]?|shock(?: absorber)?s?)$/.test(part);
+ return part===words(terms);
+}
+
+// Each selected part can match its own stock item or price example.
+// Only share the car between lines when it is unambiguous.
+export function quoteLines(input){
+ const lines=input.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ if(lines.length<2)return lines;
+ const {car}=parseNeed(input);
+ return lines.flatMap(line=>{
+   const parsed=parseNeed(line);
+   if(parsed.car&&!parsed.rest.replace(/\b20[12]\d\b/g,"").trim())return [];
+   if(!car||parsed.car)return [line];
+   return [car+" "+line];
+ });
+}
+
+export function quoteStock(queries,rows){
+ const matches=new Map();
+ for(const query of queries){
+   for(const {kind,item} of lookup(query,rows)){
+     if(kind==="name"&&!words(query).split(" ").includes(words(item.brand))&&!parseNeed(query).car)continue;
+     matches.set(item.sku,item);
+   }
+ }
+ return Array.from(matches.values(),item=>({item}));
 }
