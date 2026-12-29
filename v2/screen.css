@@ -732,3 +732,92 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
  .shelf .example strong svg { width:15px }
  .shelf .example { gap:0 6px }
 }
+
+/* B. Soft charcoal. Keep dimensions, text and source photographs. */
+.home .hero { background:#334b48 }
+.home .hero img { opacity:.84;filter:saturate(.77) }
+.home .hero:after { background:linear-gradient(to top,#253f3c 0%,#273f3ef7 25%,#253b3bdc 40%,#1c363456 64%,transparent 82%) }
+.home .hero h2,.home .hero p { text-shadow:none; color:white }
+.home .hero .cta { background:#f5faf8;color:#133c32 }
+@media(max-width:760px){
+ .home .hero img { right:-12% }
+ .home .hero:after { background:linear-gradient(90deg,#273f3e 0%,#273f3efc 43%,#273f3ee0 58%,#273f3e40 79%,transparent 94%) }
+}
+@media(max-width:365px){
+ .home .hero:after { background:linear-gradient(90deg,#273f3e 0%,#273f3efc 49%,#273f3edb 68%,#273f3e22 90%) }
+}
+/* B+ retains B and distinguishes programming by a blue slate tint. */
+.home .hero.tech { background:#274257 }
+.home .hero.tech .cta { color:#19364a }
+.home .hero.tech:after { background:linear-gradient(to top,#223d52 0%,#263f54f5 25%,#233b50de 40%,#1e38535c 64%,transparent 82%) }
+@media(max-width:760px){
+ .home .hero.tech:after { background:linear-gradient(90deg,#253f53 0%,#253f53fc 43%,#253f53e4 58%,#253f5340 79%,transparent 94%) }
+}
+@media(max-width:365px){
+ .home .hero.tech:after { background:linear-gradient(90deg,#253f53 0%,#253f53fc 49%,#253f53e5 68%,#253f5322 90%) }
+}
+
+/* Quote results and transitions between the request and the two shelves. */
+#prices.price-list { margin:20px 0 0; scroll-margin-top:14px }
+.price-nav,.parts-contact,.options { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.price-nav a,.options button,.match summary,#choose-car button:not(.close),[data-scroll] { font-size:14px; font-weight:750; border-radius:20px; padding:9px 14px; min-height:40px; background:var(--light); color:var(--green) }
+.price-nav a:last-child { background:var(--green); color:white }
+.price-list .shelves { margin-top:16px }
+.price-summary:not(:empty) { display:block; background:#e6f6ed; color:var(--green); padding:12px 16px; font-weight:700; font-size:15px; margin-bottom:10px; border-radius:12px; overflow-wrap:anywhere }
+.parts-contact { grid-column:1/-1; order:9; gap:0 18px; font-size:13px; color:#e6fff1 }
+.parts-contact a,.parts-contact button { display:flex; align-items:center; gap:6px; min-height:40px; font-weight:700 }
+.parts-contact svg { width:16px }
+.fast .parts-contact { color:var(--green) }
+.parts-contact a:hover,.parts-contact button:hover,.price-nav a:hover,.options button:hover { text-decoration:underline }
+.files img { width:54px; height:54px; border-radius:8px; object-fit:cover; flex:none }
+.files button { text-align:left; gap:8px }
+.files p,.match .line,.match .guidance { font-size:14px; color:#e2f5ef; margin:8px 0 12px; overflow-wrap:anywhere }
+.fast .files p,.fast .match .line,.fast .match .guidance { color:var(--green) }
+.line strong { font-weight:800 }
+.line .options,.match details .options { margin:6px 0 }
+.match .warning { background:#fff1d8; border-radius:12px; padding:12px; color:#663407!important }
+.warning button,.fast .options button,.fast .match summary { background:white; border:1px solid #bed9cd }
+.match summary { width:fit-content; margin-top:6px }
+#choose-car div { display:grid; gap:8px; margin:16px 0 8px }
+#choose-car div button { background:var(--green)!important; color:white!important; min-height:48px!important }
+[data-scroll] { color:var(--green); background:white; align-self:center; flex:none; font-size:13px }
+.help-group { margin-top:24px; background:var(--light); border-radius:16px }
+.help-group .assistance { margin:0; padding-bottom:10px }
+.help-group .accident { padding:0 26px 14px; border:0 }
+.help-group .tasks button { background:white }
+@media(max-width:980px){
+ .catalog-quote .tools span { display:block; width:100%; margin:-5px 0 6px; font-size:12px }
+ .catalog-quote .tools { row-gap:0 }
+}
+@media(max-width:760px){
+ .parts-contact { justify-content:center; gap:0 12px; text-align:center }
+ .price-nav a { font-size:13px; padding:10px }
+ .help-group .accident { padding:0 18px 12px }
+ .fast .tools span { display:block; font-size:11px }
+ .fast .tools { flex-wrap:wrap; gap:0 4px }
+ .catalog-quote .tools span { text-align:right }
+}
+@media(max-width:374px){
+ .price-nav { gap:4px }
+ .price-nav a { font-size:12px; padding:9px 6px }
+ .catalog-quote .tools button { font-size:12px }
+ .catalog-quote .tools button svg { display:none }
+}
+
+
+/* Show quick links only on entry from the homepage price shortcut. */
+.price-list:not(.arrived) :is(.price-nav,.price-summary) { display:none }
+.price-list .price-summary:not(:empty) { margin-bottom:8px; font-size:14px }
+.line .options button { min-height:44px }
+.fast textarea:placeholder-shown:focus { height:52px }
+@media(max-width:760px){
+ .fast textarea:placeholder-shown:focus { height:44px }
+}
+@media(max-width:980px){
+ .catalog-quote .tools { justify-content:space-between }
+ .catalog-quote .tools span { text-align:right }
+}
+
+#prices.price-list.arrived { scroll-margin-top:0 }
+.price-summary:not(:empty) { line-height:1.5 }
+.estimate-note { text-wrap:balance }

@@ -25,14 +25,12 @@ export function catalogMatch(query,item){
 }
 const compact=s=>words(s).replaceAll(" ","");
 const carNames=Object.entries(models).flatMap(([brand,range])=>range.map(m=>brand+" "+m));
+const indexedCars=carNames.map(name=>({name,model:" "+words(name)+" ",joined:" "+compact(name)+" "}));
 export function parseNeed(input) {
   const value=" "+words(input)+" ";
-  const matches=carNames.filter(name=>{
-    const model=words(name);
-    return value.includes(" "+model+" ")||value.includes(" "+compact(model)+" ");
-  });
+  const matches=indexedCars.filter(entry=>value.includes(entry.model)||value.includes(entry.joined));
   if(matches.length!==1)return {car:"",rest:words(input)};
-  const car=matches[0];
+  const car=matches[0].name;
   const rest=value.replace(" "+words(car)+" "," ").replace(" "+compact(car)+" "," ").trim();
   return {car,rest};
 }
@@ -44,7 +42,7 @@ const parts = {
     detail:/^(?:передн(?:ий|ій|я|яя|ие|і|ю|юю)|front|absorbers?)$/
   },
   arm:{
-    name:/^(?:важіл[ьі]|важеля|рычаг[аи]?|arms?)$/,
+    name:/^(?:важіл[ьі]|важеля|важелі|рычаг[аи]?|arms?)$/,
     detail:/^(?:прав(?:ый|ий|ая|а|ые|і)|нижн(?:ий|ій|яя|я|ие|і)|передн(?:ий|ій|яя|я|ие|і|ей|ьої)|подвеск[аи]|підвіск[аи]|right|front|lower|control|suspension|підвіска|подвеска)$/
   },
   lamp:{
@@ -67,17 +65,18 @@ function withoutNumber(tokens, number) {
   return null;
 }
 
+function numbers(item){
+  const refs=(item.cross||"").split("/").map(n=>n.trim()).filter(Boolean);
+  const short=refs.map(n=>n.match(/^(\d{8,})-00$/)?.[1]).filter(Boolean);
+  return [item.sku,...refs,...short].map(compact).filter(Boolean);
+}
+
 export function lookup(input, products) {
   const tokens=words(input).split(" "), query=tokens.join("");
   if(query.length<3)return [];
   const found=products.flatMap(item=>{
-    const number=compact(item.sku);
+    const [number,...refs]=numbers(item);
     if(query===number)return [{item,kind:"sku"}];
-    const refs=(item.cross||"").split("/").map(compact).filter(Boolean);
-    for(const code of (item.cross||"").split("/")){
-      const base=code.trim().match(/^(\d{8,})-00$/)?.[1];
-      if(base)refs.push(base);
-    }
     if(refs.includes(query))return [{item,kind:"cross"}];
     if(query.length>=4 && number.startsWith(query))return [{item,kind:"prefix"}];
     const car=compact(item.car);
@@ -86,7 +85,7 @@ export function lookup(input, products) {
     const family=parts[item.family];
     const known=new Set([...words(item.car).split(" "),car]);
     // A matching number must never override a conflicting vehicle, part, side or axle.
-    const fits=w=>known.has(w)||context.test(w)||family?.name.test(w)||family?.detail.test(w);
+    const fits=w=>known.has(w)||context.test(w)||requestWord.test(w)||family?.name.test(w)||family?.detail.test(w);
     for(const code of [number,...refs]){
       const rest=withoutNumber(tokens,code);
       if(rest?.every(fits))return [{item,kind:code===number?"sku":"cross"}];
@@ -106,19 +105,25 @@ export function needsSide(input) {
     && !tokens.some(w=>/^(лев|лів|прав|обе$|обидв|пара$|left$|right$|pair$|both$)/.test(w));
 }
 
+const requestWord=/^(?:нужен|нужна|нужны|нужно|хочу|ищу|потрібен|потрібна|потрібно|потрібні|шукаю|треба|купить|купити|оригинал|оригінал|i|a|an|the|need|looking|please|genuine|original|год|г|року|рік)$/;
+
 // Only surface an estimate for the matching car and an unambiguous part.
 export function estimateMatch(input,{car,terms}){
  const parsed=parseNeed(input);
  if(parsed.car!==car)return false;
- if(!parsed.rest)return true;
- const query=words(parsed.rest).split(" ").filter(w=>! /^(20[12]\d|для|на|for|ціна|цена|price)$/.test(w));
- if(!query.length)return true;
+ if(!parsed.rest)return false;
+ const query=words(parsed.rest).split(" ").filter(w=>!requestWord.test(w)&&! /^(20[12]\d|для|на|for|ціна|цена|price)$/.test(w));
+ if(!query.length)return false;
  const part=query.join(" ");
  if(terms.includes("Headlight")){
-   const lamp=query.filter(w=>!/^(ліва|ліву|права|праву|левая|левую|правая|правую|left|right|передняя|передня|переднюю|передню|front)$/.test(w));
+   const pairQuery=query.some(w=>left.test(w))&&query.some(w=>right.test(w));
+   const lamp=query.filter(w=>!(pairQuery&&/^(и|і|та|and)$/.test(w))&&!both.test(w)&&!/^(ліва|ліву|права|праву|левая|левую|правая|правую|left|right|передняя|передня|переднюю|передню|front)$/.test(w));
    return lamp.length===1&&/^(фара|фару|фари|фары|headlights?|headlamps?)$/.test(lamp[0]);
  }
- if(terms.includes("Front bumper"))return /^(?:(?:передний|передній|front) )?(бампер|bumper)$/.test(part);
+ if(terms.includes("Front bumper")){
+   const bumper=query.filter(w=>!/^(передний|передній|front)$/.test(w));
+   return bumper.length===1&&/^(бампер|bumper)$/.test(bumper[0]);
+ }
  if(terms.includes("Windscreen"))return /^(лобовое стекло|лобове скло|лобовое|лобове|windshield|windscreen)$/.test(part);
  if(terms.includes("Shock absorber"))return /^(амортизатор[ыи]?|shock(?: absorber)?s?)$/.test(part);
  return part===words(terms);
@@ -147,4 +152,118 @@ export function quoteStock(queries,rows){
    }
  }
  return Array.from(matches.values(),item=>({item}));
+}
+
+// Parse the customer's list in order. A vehicle heading applies only until
+// the next vehicle, including a make we do not yet sell from stock.
+const otherMakes="volkswagen vw bmw audi mercedes tesla toyota nissan mazda kia ford hyundai porsche volvo honda geely chery mg smart skoda renault peugeot opel subaru mitsubishi haval hongqi deepal changan leapmotor aito voyah polestar wey ora acura lexus jaguar saab cadillac dodge chevrolet gmc фольксваген бмв тойота хонда мерседес тесла".split(" ");
+const makes=[...Object.keys(models).map(words),...otherMakes];
+const pair=/^(фара|фару|фари|фары|зеркал\p{L}*|дзеркал\p{L}*|крыл\p{L}*|крил\p{L}*|двер\p{L}*|рычаг[аи]?|важіл[ьі]|headlamps?|headlights?|mirrors?|fenders?|doors?|arms?)$/u;
+const left=/^(лев[а-я]*|лів[а-яі]*|left)$/;
+const right=/^(прав[а-яі]*|right)$/;
+const both=/^(оба|обе|обидв[аі]|пара|пару|both|pair)$/;
+const partWord=/^(аморт\p{L}*|рычаг\p{L}*|важіл\p{L}*|бампер\p{L}*|лобов\p{L}*|стекл\p{L}*|скло|фонар\p{L}*|ліхтар\p{L}*|капот|камер\p{L}*|датчик|блок|колодки|диск|bumper|shock|strut|windshield|windscreen|light|taillight|hood|camera|sensor|module|brake|window)$/u;
+const numberLabel=/^(код|номер|артикул|арт|oem|oe|sku|part|number|no)$/;
+const significant=t=>!context.test(t)&&!requestWord.test(t);
+
+function codeSpan(text,row){
+ const bits=Array.from(text.matchAll(/[\p{L}\d]+/gu));
+ for(const number of numbers(row)){
+   for(let i=0;i<bits.length;i++){
+     let value="";
+     for(let j=i;j<bits.length;j++){
+       value+=compact(bits[j][0]);
+       if(!number.startsWith(value))break;
+       if(number===value)return {start:bits[i].index,end:bits[j].index+bits[j][0].length};
+     }
+   }
+ }
+}
+
+function quotePieces(input,rows){
+ const pieces=[];
+ let car="",ambiguous=false,last=null;
+ for(const m of input.matchAll(/[^,;:\r\n+]+/g)){
+   const segment=m[0];
+   // Keep “left and right mirror” together, but separate two named parts.
+   const chunks=segment.split(/(?:\s+(?:и|і|та|and)\s+)/i);
+   const piecesHere=chunks.every(s=>words(s).split(" ").some(w=>pair.test(w)||partWord.test(w)))?chunks:[segment];
+   let offset=0;
+   for(const raw of piecesHere){
+     const text=raw.trim();
+     offset=segment.indexOf(raw,offset);
+     const start=m.index+offset+raw.indexOf(text);
+     offset+=raw.length;
+     if(!text)continue;
+     const norm=words(text),tokens=norm.split(" ");
+     if(/^(не знаю (модель|марку)|модель неизвестна|модель невідома|модель не знаю|unknown model|i don t know the model)$/.test(norm))continue;
+     const parsed=parseNeed(norm);
+     const brands=makes.filter(make=>(" "+norm+" ").includes(" "+make+" "));
+     const named=tokens.some(w=>partWord.test(w)||pair.test(w));
+     const exact=rows.find(row=>numbers(row).some(n=>withoutNumber(tokens,n)));
+     const code=Boolean(exact);
+     const bareCode=code&&!named;
+     const family=exact?.family||Object.keys(parts).find(k=>tokens.some(w=>parts[k].name.test(w)));
+
+     // Do not inherit the preceding model across a new/unrecognised vehicle.
+     const unknownHeading=!named&&!code&&tokens.some(w=>/\d/.test(w)&&!/^(20[12]\d|\d{5,})$/.test(w))&&tokens.some(w=>/^[a-zа-яіїєґ]+$/.test(w)&&significant(w));
+     const heading=parsed.car||brands.length||unknownHeading;
+     if(heading){
+       last=null;
+       ambiguous=brands.length>1||(!parsed.car&&indexedCars.filter(c=>(" "+norm+" ").includes(c.model)||(" "+norm+" ").includes(c.joined)).length>1);
+       car=ambiguous?"":parsed.car||(!named&&!code?text:brands[0]||text);
+       if(parsed.car&&!parsed.rest.split(" ").some(w=>w&&significant(w)))continue;
+       if(!parsed.car&&!named&&!code&&!ambiguous)continue;
+     }
+     if(tokens.every(w=>!w||numberLabel.test(w)||!significant(w)))continue;
+     // “Left control arm” and its number on the next line are one
+     // request. Matching the number alone would suggest the right side.
+     if(last&&!heading&&family&&last.family===family&&
+        ((bareCode&&!last.code)||(last.bareCode&&named&&!code))){
+       last.text=input.slice(last.start,start+text.length);
+       last.code=true;last.bareCode=false;
+       continue;
+     }
+     last={text,start,car,ambiguous,code,bareCode,family};
+     pieces.push(last);
+   }
+ }
+ return pieces;
+}
+
+export function analyzeQuote(input,rows=[],examples=[]){
+ return quotePieces(input,rows).map(({text,start,car,ambiguous,code})=>{
+   const tokens=words(text).split(" ");
+   const query=car&&!parseNeed(text).car&&!words(text).includes(words(car))?car+" "+text:text;
+   const sideNeeded=tokens.some(w=>pair.test(w))&&!tokens.some(w=>left.test(w)||right.test(w)||both.test(w));
+   let conflict=ambiguous?"car":"", mismatch;
+   if(code){
+     const matched=rows.filter(row=>numbers(row).some(n=>withoutNumber(tokens,n)));
+     if(car&&!matched.some(row=>[compact(row.car),compact(row.brand)].includes(compact(car))))conflict="car";
+     else for(const row of matched){
+       const side=row.side||row.placement?.side||({"TA70-2904200BF":"right","6608238787":"center"})[row.sku];
+       if(row.sku==="UFEC-2905100"&&tokens.some(w=>/^(задн[а-яі]*|rear|back)$/.test(w))){
+         conflict="axle";
+         const span=codeSpan(text,row);
+         if(span)mismatch={sku:row.sku,side:"front",start:start+span.start,end:start+span.end};
+         break;
+       }
+       if(!["right","left","center"].includes(side))continue;
+       if(tokens.some(w=>left.test(w)&&side!=="left"||right.test(w)&&side!=="right")){
+         conflict="side";
+         const span=codeSpan(text,row);
+         if(span)mismatch={sku:row.sku,side,start:start+span.start,end:start+span.end};
+         break;
+       }
+     }
+   }
+   const bothArms=tokens.some(w=>parts.arm.name.test(w))&&tokens.some(w=>both.test(w));
+   const candidate=bothArms?words(query).split(" ").filter(w=>!both.test(w)).join(" "):query;
+   const stock=conflict?[]:lookup(candidate,rows).filter(({kind,item})=>
+     kind==="sku"||kind==="cross"||(!car&&kind==="prefix")||
+     (kind==="name"&&compact(car)===compact(item.car))
+   );
+   const estimate=conflict||stock.length||code?null:examples.find(e=>estimateMatch(query,e.dataset||e))||null;
+   return {text,start,car,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
+ });
 }
