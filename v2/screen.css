@@ -1030,3 +1030,163 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
 @media(min-width:761px) and (max-width:900px){
  .catalog-quote .tools { grid-column:1/3 }
 }
+
+/* Prices first, with one compact request panel shared by all makes. */
+.techHub,.programming .crumb {width:min(1160px,100%)}
+.techHub h1 {font-size:clamp(26px,3.7vw,44px);line-height:1.18}
+.techColumns {grid-template-columns:minmax(0,1.24fr) minmax(370px,1fr);grid-template-rows:auto 1fr;gap:18px clamp(22px,4vw,64px);overflow-anchor:none}
+.techColumns .techBox {grid-area:1 / 2 / 3 / 3;background:#f0f6f9;padding:24px;border-radius:20px}
+.techColumns .proofs {grid-column:1;min-width:0}
+.techColumns:has(.done:not([hidden])) {display:block}
+.techColumns:has(.done:not([hidden])) .proofs {display:none}
+.techHead {margin:0 0 10px}
+.techHead h2,.techBox.request h2 {font-size:22px}
+.techTasks {gap:8px;margin:14px 0}
+.techTasks button {display:flex;align-items:center;text-align:left;gap:9px;padding:9px 11px;border:1px solid #d9e4eb;min-height:54px;font-size:14px;line-height:1.28}
+.techTasks svg {color:#2e6586;width:21px;height:21px}
+.techTasks [aria-pressed=true] svg {color:inherit}
+.techBox .upload button,.techBox [data-ask],.fast .techBox [data-ask],.techBox .reach a {display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:750;font-size:14px;color:var(--green);margin:0}
+.techBox :is([data-ask],.reach) svg {width:17px;height:17px}
+.techBox .reach {margin-top:6px;gap:18px}
+.techBox.request label[for=techPhone] {margin-top:4px}
+.techBox.request textarea {resize:vertical;min-height:52px}
+.techBox.request input {border-color:#cad9df}
+.techBox.request label {font-size:14px}
+#request-tech {scroll-margin-top:12px}
+.techColumns .offerRow {border-color:#e4ebe8}
+.techColumns .offerRow b {gap:7px}
+.techColumns .offerRow:hover:not([aria-pressed=true]),.scope summary:hover {color:var(--green)}
+.brandMenu a.offerRow {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0}
+.brandMenu .offerRow img {height:62px;width:86px;border-radius:11px;object-fit:cover;background:#f0f5f6}
+.brandMenu .offerRow b {max-width:100%}
+.brandMenu .offerRow small {line-height:1.38}
+.brandMenu [data-other] {min-height:54px;color:var(--green);justify-content:start;font-size:15px}
+.scope {border-top:1px solid var(--line)}
+.scope summary {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750;color:#335949;min-height:48px}
+.scope[open] summary svg {transform:rotate(180deg)}
+.techColumns .scope p,.proofs .techMedia p {font-size:14px;color:var(--grey);margin:0 0 12px}
+.proofs .techMedia {margin:0}
+.proofs h3 {font-size:19px;margin:0 0 8px}
+.serviceList button.offerRow {padding:11px 0;min-height:57px;font-size:16px}
+.serviceList button[aria-pressed=true] {padding-inline:10px}
+.serviceList button b {align-self:center}
+.serviceList button small {font-size:13px}
+.techHub aside .serviceList h3 {font-size:17px}
+.techHub .where a {text-decoration:none}
+.catalog-quote .request textarea {padding-block:12px;resize:none;overflow-y:auto}
+.request form[data-mode=parts] textarea:placeholder-shown {overflow-y:hidden}
+@media(min-width:761px){
+ .catalog-quote .parts-contact {grid-column:2/-1;grid-row:2;justify-content:flex-end;align-self:start}
+ .catalog-quote .tools {grid-column:1}
+ .catalog-quote .request {padding:19px 22px 10px}
+ .fast .parts-contact {grid-row:2;grid-column:2/-1;justify-content:flex-end}
+ .fast .tools {grid-column:1;grid-row:2}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .techColumns {grid-template-columns:minmax(0,1fr) minmax(345px,1fr)}
+ .techColumns .techBox {padding:16px}
+ .techTasks button {font-size:13px;padding:8px;gap:6px}
+ .brandMenu a.offerRow {gap:10px}
+ .brandMenu .offerRow img {width:64px;height:56px}
+ .brandMenu a b {grid-column:2;justify-content:start;line-height:1.3}
+ .brandMenu a img {grid-row:1/3}
+ .brandMenu a.offerRow {row-gap:3px}
+}
+@media(max-width:760px){
+ .techHub h1 {font-size:clamp(21px,6.6vw,30px);margin:0 0 18px}
+ .techHead {margin:0 0 6px}
+ .techHead h2,.techBox.request h2 {font-size:19px}
+ .techColumns aside {margin:0 0 14px}
+ .techColumns .techBox {padding:15px 14px 8px}
+ .proofs {margin:22px 0}
+ .brandMenu a.offerRow {grid-template-columns:68px minmax(0,1fr) auto;gap:10px;padding:11px 0}
+ .brandMenu a.offerRow img {width:68px;height:58px}
+ .brandMenu a small {font-size:13px}
+ .brandMenu a b {font-size:13px;max-width:108px;gap:4px;line-height:1.35}
+ .brandMenu a b svg {width:15px}
+ .brandMenu [data-other] {min-height:48px;padding:8px 0}
+ .techTasks {gap:6px;margin:11px 0}
+ .techTasks button {font-size:13px;padding:7px 8px;gap:7px;min-height:49px}
+ .techTasks svg {width:18px;height:18px}
+ .serviceList button.offerRow {font-size:15px;min-height:50px}
+ .catalog-quote .request textarea {padding-block:10px}
+ .catalog-quote .request {padding-bottom:4px}
+}
+@media(max-width:365px){
+ .brandMenu a.offerRow {grid-template-columns:56px minmax(0,1fr) auto;gap:7px}
+ .brandMenu a.offerRow img {width:56px;height:51px}
+ .brandMenu a b {max-width:84px}
+ .brandMenu a b svg {display:block;width:14px}
+ .brandMenu a b {max-width:102px}
+ .techTasks button {padding:6px;gap:5px}
+ .techTasks svg {width:15px;height:15px}
+}
+
+/* A single soft surface separates the make picker from contacts and terms. */
+.parts-hub > .direct {
+  justify-content:center;
+  gap:0 clamp(16px,3vw,36px);
+  margin:14px 0;
+}
+.parts-hub > .direct a { min-height:44px; font-weight:700 }
+.parts-hub > .direct a[href^="tel:"] { font-size:16px; font-weight:800; font-variant-numeric:tabular-nums }
+:is(.home,.parts) .makes {
+  background:#f1f6f8;
+  border:0;
+  border-radius:16px;
+  padding:10px clamp(14px,2vw,28px);
+  gap:18px;
+}
+.home .makes { margin-top:18px }
+:is(.home,.parts) .makes > b { color:#30424a; font-size:15px; font-weight:750 }
+:is(.home,.parts) .makes .strip { padding:0; min-width:0 }
+:is(.home,.parts) .makes button { min-height:44px; border-radius:10px }
+:is(.home,.parts) .makes button:is(:hover,:focus-visible) { background:white; filter:none }
+.parts-hub > .trust { gap:22px; margin:26px 0; padding-inline:clamp(14px,2vw,28px) }
+.parts-hub > .trust li { margin:0; gap:12px; color:#334542; font-weight:600; line-height:1.45 }
+.parts-hub > .trust svg { width:20px; height:20px; margin:0 }
+.parts-hub + .bridge { margin-top:0; background:#f2f7f5; padding:20px clamp(16px,2vw,28px); gap:12px }
+.parts-hub + .bridge p { margin-top:5px; font-size:15px }
+.parts-hub + .bridge a { min-height:44px }
+.parts-hub .accident summary { min-height:44px }
+:is(.home,.parts) footer .wrap h3 { font-size:16px; letter-spacing:0 }
+:is(.home,.parts) footer .wrap .footer-contacts__heading { gap:0 }
+@media (max-width:980px) {
+  .parts-hub > .trust { gap:14px; margin:22px 0 }
+  .parts-hub > .trust li { font-size:14px }
+}
+@media (max-width:860px) {
+  :is(.home,.parts) .makes { padding:14px 8px 10px }
+  :is(.home,.parts) .makes > b { display:block; margin:0 8px 5px }
+  :is(.home,.parts) .makes .strip { grid-template-columns:repeat(4,minmax(0,1fr)) }
+}
+@media (max-width:760px) {
+  .parts-hub > .direct { margin:12px 0 }
+  .parts-hub > .direct a { font-size:14px }
+  .parts-hub > .trust { padding-inline:10px; gap:13px }
+  .parts-hub > .trust li { align-items:flex-start; gap:10px }
+  .parts-hub > .trust svg { margin-top:1px }
+  .parts-hub + .bridge { padding:18px 16px 10px; gap:4px }
+  .parts-hub + .bridge h3 { font-size:18px; line-height:1.3 }
+  .parts-hub + .bridge p { font-size:14px }
+  .home #prices { margin-top:26px }
+}
+@media (max-width:430px) {
+  .parts-hub > .direct { column-gap:20px }
+  .parts-hub > .direct a[href^="tel:"] { flex-basis:100%; justify-content:center; font-size:17px }
+}
+
+#choose-car :is(p,button,div) {min-width:0;max-width:100%;overflow-wrap:anywhere}
+.techBox [data-expand-tasks] {display:flex;align-items:center;gap:6px;color:var(--green);font-weight:750;font-size:14px;min-height:44px}
+.techBox form:has([data-expand-tasks]:not([hidden])) label[for=car] {margin-top:4px}
+@media(max-width:760px){
+ .techHub .where {margin:6px 0 10px;gap:4px}
+ .techHub .where a {font-size:13px;padding:11px 14px;border-radius:22px;background:#e5f3ec;color:#075639;min-height:44px}
+ .techHub #services {scroll-margin-top:205px}
+ .techHub .where {font-size:13px}
+ .techHub .where a:active {background:#ceebdc}
+}
+@media(max-width:365px){
+ .techHub .where a {padding-inline:9px}
+ .techHub .where {font-size:12px}
+}

@@ -1,7 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Запчасти из Китая · Программирование авто | EVLine</title><link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
  <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
- <link rel="stylesheet" href="/v2/screen.css?v=e19035c8051d"><link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style><script type="module" src="/v2/preview.js?v=841d3b007ef2756199d164214418bb01de2caf5918199669"></script></head><body class="home">
+ <link rel="stylesheet" href="/v2/screen.css?v=5bfe2c8a8c76"><link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style><script type="module" src="/v2/preview.js?v=c76a838e77b7756199d16421cafada1fd2d4af5918199669"></script></head><body class="home">
  <header><div class="wrap"><a class="logo" href="/v2/ru/"><img src="/assets/logo.svg" width="120" height="49" alt="EVLine"></a><nav><a  href="/v2/ru/parts/">Запчасти</a><a  href="/v2/ru/programming/">Программирование</a><a class="stockLink" href="/v2/ru/parts/#stock">В наличии</a></nav><details class="langs"><summary>RU<svg aria-hidden="true"><use href="/v2/icons.svg#ChevronDown"/></svg></summary><div><a href="/v2/" hreflang="uk">Українська</a><a href="/v2/ru/" hreflang="ru">Русский</a><a href="/v2/en/" hreflang="en">English</a></div></details><button class="contact" aria-label="Связаться" data-contact><svg aria-hidden="true"><use href="/v2/icons.svg#Phone"/></svg>Связаться</button></div></header>
  <main class="wrap"><h1 class="sr">Запчасти из Китая · Программирование авто</h1><div class="heroes">
  <a class="hero parts" href="/v2/ru/parts/#prices"><span class="picture" aria-hidden="true"></span><div><h2>Запчасти из Китая</h2><p>Для авто китайской сборки. Подбор по фото или VIN.</p><span class="cta">Цены и наличие <svg aria-hidden="true"><use href="/v2/icons.svg#ArrowRight"/></svg></span></div></a>
@@ -12,34 +12,34 @@
  <h2>Подбор запчастей</h2>
 
  <label>Авто и деталь
- <textarea maxlength="1200" rows="2" placeholder="Zeekr 001, левая фара или артикул"></textarea></label>
+ <textarea maxlength="1200" rows="1" placeholder="Zeekr 001, левая фара или артикул"></textarea></label>
  <div class="match" aria-live="polite"></div>
- <div class="tools"><button type="button" data-file><svg aria-hidden="true"><use href="/v2/icons.svg#Paperclip"/></svg>Прикрепить фото или список</button><input hidden type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.txt,.csv"><span>до 5 × 10 МБ</span></div>
+ <div class="tools"><button type="button" data-file><svg aria-hidden="true"><use href="/v2/icons.svg#Paperclip"/></svg>Прикрепить фото или список</button><input hidden type="file" multiple accept="image/*,.pdf,.xls,.xlsx,.txt,.csv"></div>
  <div class="files" aria-live="polite"></div><div role="alert" class="fileError"></div>
- <label>Телефон * <span class="testmsg">Тест без отправки</span><input required type="tel" inputmode="tel" placeholder="+380" autocomplete="tel" maxlength="24"></label>
+ <label>Телефон<input required type="tel" inputmode="tel" placeholder="+380" autocomplete="tel" maxlength="24"></label>
  <div class="error" role="alert" data-phone="Проверьте номер телефона"></div>
  <button class="cta" type="submit">Узнать цену и срок <svg aria-hidden="true"><use href="/v2/icons.svg#ArrowRight"/></svg></button>
- <small>Достаточно телефона. </small>
  <div class="parts-contact"><a href="https://t.me/evline_support" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="/v2/icons.svg#Send"/></svg>Запчасти в Telegram</a><button type="button" data-copy hidden>Скопировать список</button><span role="status"></span></div>
  </form><div hidden class="done" tabindex="-1"><svg aria-hidden="true"><use href="/v2/icons.svg#CircleCheck"/></svg><h3>Ваш запрос</h3><p data-summary></p><p>Тестовая форма. Данные не отправляются.</p><p>На рабочем сайте менеджер уточнит совместимость, цену и срок.</p><button data-edit>Вернуться к форме</button></div></div><div class="request techBox" id="request-tech" data-page="home" hidden>
  <form novalidate autocomplete="off" method="dialog" data-mode="tech">
  <h2>Что нужно сделать?</h2>
- <div class="techTasks"><button type="button" data-task="media" aria-pressed="false">Язык, карты, приложения</button><button type="button" data-task="update" aria-pressed="false">Обновить ПО</button><button type="button" data-task="warning" aria-pressed="false">Ошибка на панели</button><button type="button" data-task="module" aria-pressed="false">После замены блока</button></div>
+ <button type="button" data-expand-tasks hidden aria-controls="tasks"><svg aria-hidden="true"><use href="/v2/icons.svg#Plus"/></svg>Добавить задачу</button>
+ <div id="tasks" class="techTasks"><button type="button" data-task="media" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>Язык, карты, приложения</span></button><button type="button" data-task="update" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-2 8M20 4v6h-6M12 8v8m-3-3 3 3 3-3"/></svg><span>Обновить ПО</span></button><button type="button" data-task="warning" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0l8.2 14a2 2 0 0 1-1.7 3H3.8a2 2 0 0 1-1.7-3zM12 9v4m0 4h.01"/></svg><span>Ошибка на панели</span></button><button type="button" data-task="module" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></svg><span>После замены блока</span></button></div>
  <div class="carFields"><label for="car">Марка, модель и год</label>
  <div class="vehicle"><input id="car" maxlength="85" placeholder="Например, BYD Song Plus"><button type="button" data-clear hidden aria-label="Все марки">×</button></div>
  <div class="suggestCars"></div><div class="savedCars"></div>
  <div class="techTip" aria-live="polite"></div>
 
- <label for="issue">Вопрос мастеру <span>по желанию</span></label>
+ <button type="button" data-ask aria-expanded="false" aria-controls="issue"><svg aria-hidden="true"><use href="/v2/icons.svg#Paperclip"/></svg><span>Фото или вопрос</span></button>
+ <label for="issue">Вопрос мастеру</label>
  <textarea id="issue" rows="1" maxlength="1200" placeholder="Опишите задачу"></textarea>
- <div class="upload"><button type="button" data-file aria-describedby="file-limit"><svg aria-hidden="true"><use href="/v2/icons.svg#Paperclip"/></svg> Фото экрана</button><button type="button" data-ask aria-expanded="false" aria-controls="issue">+ Вопрос мастеру</button><small id="file-limit">До 5 файлов по 10 МБ</small></div>
+ <div class="upload"><button type="button" data-file><svg aria-hidden="true"><use href="/v2/icons.svg#Camera"/></svg> <span>Прикрепить фото</span></button></div>
  <input type="file" hidden multiple accept="image/*,.pdf"><div class="files" aria-live="polite"></div><div class="fileError" role="alert"></div>
- </div><div class="callFields"><label for="techPhone">Ваш телефон *</label>
+ </div><div class="callFields"><label for="techPhone">Телефон</label>
  <input id="techPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required placeholder="+380">
  <div class="error" role="alert" data-phone="Проверьте номер телефона"></div>
  <button class="next" type="submit">Проверить запрос <svg aria-hidden="true"><use href="/v2/icons.svg#ArrowRight"/></svg></button>
- <small class="demo">Достаточно телефона. Тест без отправки.</small>
- <div class="reach"><span>Мастер</span><a href="tel:+380630630304">063 063 03 04</a><a href="https://t.me/evline_tech" target="_blank" rel="noreferrer">Telegram</a></div>
+ <div class="reach"><a href="tel:+380630630304"><svg aria-hidden="true"><use href="/v2/icons.svg#Phone"/></svg>063 063 03 04</a><a href="https://t.me/evline_tech" target="_blank" rel="noreferrer"><svg aria-hidden="true"><use href="/v2/icons.svg#Send"/></svg>Telegram</a></div>
  <a class="detailsLink" data-hub href="/v2/ru/programming/#services">Услуги и цены <svg aria-hidden="true"><use href="/v2/icons.svg#ArrowRight"/></svg></a>
  </div></form><div class="done" tabindex="-1" hidden><h3>Ваш запрос</h3><p data-summary></p><p>Тестовая форма. Данные не отправляются.</p><button type="button" data-edit>Изменить запрос</button></div></div>
  </div><div class="makes"><b>Выберите марку</b><div class="strip"><button data-fill="BYD" title="BYD" class="byd"><img src="/assets/brand-logos/byd.svg" alt="BYD"></button><button data-fill="Zeekr" title="Zeekr" class="zeekr"><img src="/assets/brand-logos/zeekr.svg" alt="Zeekr"></button><button data-fill="Xiaomi" title="Xiaomi" class="xiaomi"><img src="/assets/brand-logos/xiaomi.svg" alt="Xiaomi"></button><button data-fill="Li Auto" title="Li Auto" class="li-auto"><img src="/assets/brand-logos/li-auto.svg" alt="Li Auto"></button><button data-fill="Lynk &amp; Co" title="Lynk &amp; Co" class="lynk-co"><img src="/assets/brand-logos/lynk-co.svg" alt="Lynk &amp; Co"></button><button data-fill="Avatr" title="Avatr" class="avatr-wordmark"><img src="/assets/brand-logos/avatr-wordmark.svg" alt="Avatr"></button><button data-fill="Denza" title="Denza" class="denza">DENZA</button><button data-fill="Nio" title="Nio" class="nio"><img src="/assets/brand-logos/nio.svg" alt="Nio"></button></div></div><section id="prices"><div class="head"><div><h2>Примеры цен под заказ</h2><p>Цена за штуку с доставкой из Китая и растаможкой. Авиа от 22 дней после отправки. Точную цену уточним по VIN.</p></div><button data-fill="">Рассчитать мою деталь <svg aria-hidden="true"><use href="/v2/icons.svg#ArrowRight"/></svg></button></div>
