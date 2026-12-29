@@ -838,6 +838,54 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
  .home .hero .picture { right:2%; width:35% }
 }
 
+/* Keep room for the caption and controls, including in landscape. */
+.close,#viewer button { width:44px; height:44px; flex:0 0 44px }
+#viewer[open] { display:flex; flex-direction:column }
+#viewer img { min-height:0; flex:0 1 auto }
+#viewer div { flex:none; margin-top:10px }
+#viewer span { min-width:0; overflow-wrap:anywhere; font-size:14px }
+#part-picker .choices { min-height:0; padding:0 4px 5px }
+#part-picker .choices span,#part-picker [data-scroll] { min-height:44px }
+#part-picker .apply { flex:none }
+@media(max-height:480px) and (orientation:landscape){
+ #part-picker { width:min(100vw,840px); max-height:100dvh; padding:8px max(16px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); border-radius:12px }
+ #part-picker h2 { margin:0; padding-right:50px; line-height:44px; font-size:20px }
+ #part-picker .close { top:8px; right:max(12px,env(safe-area-inset-right)) }
+ #part-picker>p { display:none }
+ #part-picker .choices { margin-top:4px }
+ #part-picker fieldset { margin:3px 0 10px }
+ #part-picker .apply { flex-direction:row; gap:10px; padding-top:5px }
+ #part-picker [data-custom] { width:auto }
+ #viewer { max-height:98dvh; padding:8px }
+ #viewer div { margin-top:4px }
+}
+
+/* Use the same light surface as the service form throughout the parts flow. */
+.parts .request { background:#f2f7f5; color:var(--dark) }
+.parts .request :is(h2,.done p,.match p,.match .line,.match .guidance,.files p,.files button) { color:var(--dark) }
+.parts .request :is(input,textarea) { border:1px solid #bdcec7 }
+.parts .request :is(.testmsg,.tools span,form>small) { color:#465c54; font-size:13px }
+.parts .request :is(.tools button,.parts-contact,.done button,.match .estimate-note) { color:var(--green) }
+.parts .request :is(.options button,.match summary,.match .product) { background:white; border:1px solid #bed9cd }
+.parts .request :is(.error,.fileError) { color:#992b0c }
+.parts .request .cta { background:var(--green); color:white }
+.parts .request .cta:hover { background:#064630 }
+.parts .request :focus-visible { outline:3px solid #168566; outline-offset:2px }
+footer .footer-contacts__heading a { display:inline-flex; width:fit-content; align-items:center; min-height:44px; color:var(--green); font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; text-decoration:underline; text-underline-offset:4px }
+footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { min-height:44px; min-width:44px }
+@media(max-width:760px){
+ .crumb { font-size:13px }
+ .crumb a { display:inline-block; padding-block:7px; margin-block:-5px; color:var(--green); font-weight:700 }
+ header nav a,header .contact,.langs summary,.langs a { min-height:44px; min-width:44px }
+ .langs a { padding-block:12px }
+ .home header .contact { min-width:44px }
+ .contacts .direct a,footer .direct a { font-size:15px }
+ .catalog-quote .request .tools button { font-size:13px }
+ .catalog-quote .request .testmsg { font-size:12px }
+ .shelf .product small,.shelf .example small { font-size:13px }
+ .parts .request :is(.match summary,.options button,.tools button,.files button),.price-nav a { min-height:44px }
+}
+
 /* Shared service picker */
 .techHub { width:min(1100px,100%); margin:16px auto 38px }
 .programming .crumb { width:min(1100px,100%); margin:6px auto 10px }
@@ -943,4 +991,42 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
  .techBox .upload button { font-size:13px }
  .offerRow { flex-wrap:wrap; gap:5px }
  .offerRow b { max-width:none; text-align:left }
+}
+
+/* Compact mobile enquiry, attachments and persistent access to the current draft. */
+.techBox.request .upload { flex-wrap:wrap; gap:2px 8px; margin:0 }
+.techBox.request .upload [data-ask] { margin:0; min-height:44px; font-size:14px }
+.techBox.request .upload small { width:100%; font-size:13px }
+.techBox.request form:not(.withFiles) .upload small { display:none }
+.techHub:has(.done:not([hidden])) :is(aside,.where a),.parts:has(.done:not([hidden])) :is(.price-list,.jump-links) { display:none }
+.done [data-summary] { white-space:pre-line; overflow-wrap:anywhere; padding:14px; background:#fff; border:1px solid #d0ded7; border-radius:12px; font-weight:650; font-size:16px; color:#132b26 }
+.chosenPart { display:grid; gap:4px; margin:10px 0; font-size:15px; overflow-wrap:anywhere }
+.chosenPart a { color:var(--green); font-weight:800; min-height:44px; display:flex; align-items:center; text-decoration:underline }
+.fileRow { display:flex; align-items:center; gap:6px; width:100%; min-width:0; max-width:100%; padding:4px 6px; background:#fff; border:1px solid #d0ddd6; border-radius:12px; color:var(--dark) }
+.request .files .fileRow button { min-height:44px; padding:0; margin:0; background:white; color:#155b48; border:0; display:flex; align-items:center }
+.fileRow .fileName { color:#183c30; min-width:0; font-size:14px; overflow-wrap:anywhere; flex:1; text-align:left }
+.fileRow .openFile { flex:1; min-width:0; justify-content:start }
+.fileRow button.removeFile { width:44px; flex:0 0 44px; justify-content:center; font-size:23px }
+.files .undoFile { min-height:44px; padding:6px; color:var(--green); text-decoration:underline }
+.returnRequest { display:none }
+.techTip,#request-parts { scroll-margin-top:14px }
+@media(max-width:760px){
+ body.programming .crumb { display:none }
+ .techHub { margin-top:0 }
+ .techHub h1 { font-size:clamp(20px,6.2vw,27px); margin:0 0 12px; line-height:1.2 }
+ .techHub .where { margin:0 0 3px; font-size:14px }
+ .techBox .techTip:not(:empty) { padding:10px 12px; margin:8px 0 0 }
+ .techBox.request label[for=techPhone] { margin-top:4px }
+ .techBox.request .upload button { font-size:14px; min-height:44px }
+ .techBox.request .callFields>.demo,.reach,.techTasks button { font-size:13px }
+ .techBox .suggestCars button,.techBox .savedCars button { min-height:44px }
+ .returnRequest { position:fixed; display:block; left:50%; transform:translateX(-50%); z-index:8; bottom:calc(10px + env(safe-area-inset-bottom)); min-height:46px; border:1px solid white; border-radius:30px; background:#103c34; color:white; box-shadow:0 4px 20px #122c2430; padding:10px 21px; font-size:15px; font-weight:800; white-space:nowrap }
+ .parts footer,.programming footer { padding-bottom:76px }
+ .serviceList button { scroll-margin-bottom:74px }
+}
+@media(max-width:365px){
+ .techHub .where,.techBox.request .upload button,.techBox.request .upload [data-ask] { font-size:13px }
+}
+@media(min-width:761px) and (max-width:900px){
+ .catalog-quote .tools { grid-column:1/3 }
 }

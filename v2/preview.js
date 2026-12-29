@@ -15,6 +15,54 @@ function makeIn(text){
 function fresh(tel="",value=""){
  return {value,tel,files:[],rejected:[],brand:""};
 }
+let sharedPhone="";
+function rememberPhone(value){
+ sharedPhone=value;
+ for(const el of all("form [type=tel]"))if(el.value!==value)el.value=value;
+}
+document.addEventListener("input",e=>{if(e.target.matches("form [type=tel]"))rememberPhone(e.target.value)},true);
+function decide(message,choices){
+ const dialog=one("#choose-car"),buttons=one("div",dialog);
+ one("p",dialog).textContent=message;buttons.replaceChildren();
+ for(const [label,fn] of choices){
+   const b=document.createElement("button");b.textContent=label;
+   b.onclick=()=>{dialog.close();fn()};buttons.append(b);
+ }
+ one("[data-cancel]",dialog).onclick=()=>dialog.close();
+ dialog.showModal();
+}
+function viewImage(images,index){
+ const viewer=one("#viewer");
+ viewer.openImages(images,index);
+ history.pushState({viewer:true},"",location.href);
+}
+function finish(form,done,lines){
+ one("[data-summary]",done).textContent=lines.filter(Boolean).join("\n");
+ form.hidden=true;done.hidden=false;done.focus({preventScroll:true});
+ done.scrollIntoView({block:"nearest"});refreshJump();
+}
+let observer;
+function refreshJump(){
+ const jump=one(".returnRequest"),box=all(".request").find(b=>!b.hidden);
+ if(!jump||!box)return;
+ const service=box.classList.contains("techBox");
+ const n=service?garage.current.services.size:0;
+ jump.textContent=t("До запиту","К запросу","My request")+(n?" · "+n:"")+" ↑";
+ jump.hidden=!one("form",box).offsetHeight||box.getBoundingClientRect().bottom>60||
+   (!service&&!one(".catalog-quote"))||one("footer").getBoundingClientRect().top<innerHeight;
+ jump.onclick=()=>{
+   const target=service?one(".techTip",box):box;
+   (target.offsetHeight?target:box).scrollIntoView({block:"start"});
+ };
+}
+function observeJump(){
+ observer?.disconnect();
+ if(!window.IntersectionObserver)return;
+ observer=new IntersectionObserver(refreshJump,{rootMargin:"-60px 0px 0px"});
+ for(const b of all(".request, footer"))observer.observe(b);
+ refreshJump();
+}
+
 const fileText={
  uk:{title:"Не додано",size:"більше 10 МБ",count:"уже є 5 файлів",go:"Продовжити без цих файлів",remove:"Видалити"},
  ru:{title:"Не добавлено",size:"больше 10 МБ",count:"уже есть 5 файлов",go:"Продолжить без этих файлов",remove:"Удалить"},
@@ -34,18 +82,32 @@ function attachments(form,draft){
  }
  function paint(){
    revokePhotos(list);
-   list.replaceChildren(...draft.files.map(f=>{
-     const b=button("×  "+f.name,()=>{
-       draft.files=draft.files.filter(x=>x!==f);paint();pick.focus();
+
+   list.replaceChildren(...draft.files.map((f,index)=>{
+     const row=document.createElement("div");row.className="fileRow";
+     const remove=button("×",()=>{
+       draft.files.splice(index,1);draft.undo={f,index};paint();pick.focus({preventScroll:true});
      });
-     b.setAttribute("aria-label",labels.remove+" "+f.name);
-     if(/^image\/(jpeg|png|webp|gif|avif|heic)$/i.test(f.type)){
-       const img=document.createElement("img");img.alt="";
-       img.onerror=()=>{URL.revokeObjectURL(img.src);img.remove()};
-       img.src=URL.createObjectURL(f);b.prepend(img);
-     }
-     return b;
+     remove.className="removeFile";remove.setAttribute("aria-label",labels.remove+" "+f.name);
+     const label=document.createElement("span");label.textContent=f.name;label.className="fileName";
+     if(/^image\/(jpeg|png|webp|gif|avif|heic|heif)$/i.test(f.type)){
+       const img=document.createElement("img");img.alt=f.name;
+       const open=button("",()=>{const images=all("img",list);viewImage(images,images.indexOf(img))});
+       open.className="openFile";open.setAttribute("aria-label",t("Переглянути ","Посмотреть ","View ")+f.name);
+       img.onerror=()=>{URL.revokeObjectURL(img.src);open.replaceWith(label)};
+       img.src=URL.createObjectURL(f);open.append(img,label);row.append(open);
+     }else row.append(label);
+     row.append(remove);return row;
    }));
+   if(draft.undo){
+     const undo=button(t("Повернути файл","Вернуть файл","Restore file"),()=>{
+        const {f,index}=draft.undo;
+        draft.files.splice(index,0,f);draft.undo=null;paint();
+     });
+     undo.className="undoFile";list.append(undo);
+   }
+   if(form.dataset.mode==="tech")form.classList.toggle("withFiles",!!(draft.files.length||draft.rejected.length));
+
    if(draft.files.length&&form.dataset.mode==="parts"){
      const note=document.createElement("p");
      note.textContent=t("Додано файлів: ","Добавлено файлов: ","Files added: ")+draft.files.length+". "+
@@ -57,7 +119,7 @@ function attachments(form,draft){
    const title=document.createElement("strong");title.textContent=labels.title;
    const rows=draft.rejected.map(({name,why})=>{
      const row=document.createElement("div");
-     row.textContent=name+" — "+labels[why];return row;
+     row.textContent=name+" — "+(why==="count"&&draft.files.length<5?t("виберіть ще раз","выберите ещё раз","select again"):labels[why]);return row;
    });
    error.append(title,...rows,button(labels.go,()=>{
      draft.rejected=[];paint();one("[type=tel]",form).focus();
@@ -66,10 +128,11 @@ function attachments(form,draft){
  pick.onclick=()=>input.click();
  input.onchange=()=>{
    const chosen=Array.from(input.files);input.value="";
+   if(chosen.length)draft.undo=null;
    for(const file of chosen){
      const id=key(file);
      if(draft.files.some(f=>key(f)===id))continue;
-     draft.rejected=draft.rejected.filter(r=>r.id!==id);
+     draft.rejected=draft.rejected.filter(r=>r.id!==id&&!(r.name===file.name&&r.why==="count"));
      const why=file.size>10*1024*1024?"size":draft.files.length>=5?"count":"";
      if(why)draft.rejected.push({id,name:file.name,why});
      else draft.files.push(file);
@@ -93,6 +156,8 @@ function setupTech(form,keepCar){
  const tip=one(".techTip",form),err=one(".error",form),done=one(".done",box);
  const submit=one(".next",form),initial=submit.firstChild.textContent;
  const offers=groups.flatMap(g=>g.services),catalog=one(".techColumns aside");
+ let view=home?"":box.dataset.view??page;
+ const checkPrice=t("ціну уточнимо","цену уточним","price on request");
  const heading=one(".techHub h1"),title=heading?.textContent,originalTitle=document.title;
  const forModel=v=>groups.find(g=>g.key===classify(v)||(g.key==="zeekr"&&family(v)==="zeekr"&&!/\d/.test(v)));
  const questionLabel=t("Запит без моделі","Запрос без модели","Request without a model");
@@ -114,7 +179,7 @@ function setupTech(form,keepCar){
  if(ask)ask.onclick=()=>{showQuestion(true);question.focus()};
  const edit=()=>{form.hidden=false;done.hidden=true};
  function choose(model,focus=false){
-   edit();garage.select(model);render();
+   view="";edit();garage.select(model);render();
    if(focus)car.focus();
  }
  function chips(root,items,back=false){
@@ -126,10 +191,11 @@ function setupTech(form,keepCar){
    }
  }
  function render(){
+   box.dataset.view=view;
    const d=current(),v=d.model.trim(),key=classify(v),g=groups.find(x=>x.key===key);
    if(owner!==d){
      if(car.value!==d.model)car.value=d.model;
-     question.value=d.value;phone.value=d.tel;showQuestion(!!d.value);
+     question.value=d.value;phone.value=sharedPhone;showQuestion(!!d.value);
      // Input edits can keep the same files but change the active draft object.
      attach=attachments(form,d);
      owner=d;err.textContent="";phone.removeAttribute("aria-invalid");
@@ -142,7 +208,7 @@ function setupTech(form,keepCar){
    chips(one(".savedCars",form),garage.saved().map(x=>x.model),true);
    for(const btn of all("[data-task]",form))btn.setAttribute("aria-pressed",String(d.tasks.has(btn.dataset.task)));
    const prices=new Map(offers.map(([id,,,price])=>[id,price]));
-   const selected=(forModel(v)?.services||[]).filter(([id])=>d.services.has(id));
+   const selected=offers.filter(([id])=>d.services.has(id)).map(row=>forModel(v)?.services.includes(row)?row:[...row.slice(0,3),checkPrice]);
    const lines=new Set();
    tip.replaceChildren();
    const has=id=>d.tasks.has(id),picked=id=>d.services.has(id);
@@ -174,15 +240,19 @@ function setupTech(form,keepCar){
    submit.firstChild.textContent=key==="byd"&&picked("vin")&&selected.length===1&&!has("warning")&&!has("module")&&!has("media")?
      t("Перевірити оновлення за VIN ","Проверить обновления по VIN ","Check updates by VIN "):initial;
    if(catalog){
-     const shown=forModel(v)?.key;
-     one(".brandMenu",catalog).hidden=!!v;
+     const actual=forModel(v)?.key,shown=view==="all"?"":view||actual;
+     const requested=v||makeIn(d.value);
+     const other=!!requested&&!!shown&&actual!==shown;
+     one(".brandMenu",catalog).hidden=!!shown||!!v&&view!=="all";
      if(page){
        const match=page===shown;
        heading.textContent=match?title:heading.dataset.default;
        one(".crumb").hidden=!match;
        document.title=match?originalTitle:heading.dataset.default+" · EVLine";
      }
-     one("[data-all]",catalog).hidden=!v;
+     const allMakes=one("[data-all]",catalog);
+     allMakes.hidden=!shown&&!v;
+     allMakes.textContent=view==="all"?t("Моє авто","Моё авто","My car"):allMakes.dataset.label;
      const intro=one("[data-intro]",catalog);
      if(intro)intro.hidden=page!==shown;
      for(const panel of all("[data-family]",catalog)){
@@ -191,27 +261,26 @@ function setupTech(form,keepCar){
        for(const b of all("[data-service]",panel))b.setAttribute("aria-pressed",String(picked(b.dataset.service)));
      }
      for(const media of all("[data-proof]",catalog)){
-       media.hidden=media.dataset.proof!==(g?key:(!v?"lynk":genericZeekr?"zeekr":""));
+       media.hidden=media.dataset.proof!==(shown||(!v?"lynk":""));
        if(media.hidden)one("video",media)?.pause();
      }
      const note=one(".modelNote",catalog),section=one(".techHead h2",catalog);
-     section.textContent=v&&!shown?t("Перевірка авто","Проверка авто","Vehicle check"):section.dataset.title;
-     const jump=one(".where a");
-     jump.textContent=section.textContent+" ↓";
-     note.textContent=v&&!shown?v+" · "+unknown:"";
-     if(genericZeekr)note.textContent=t("Оберіть послуги для 9X або 8X та вкажіть модель у запиті.","Выберите услуги для 9X или 8X и укажите модель в запросе.","Choose services for 9X or 8X and specify the model in your request.");
+     section.textContent=v&&!shown&&view!=="all"?t("Перевірка авто","Проверка авто","Vehicle check"):section.dataset.title;
+     one(".where a").textContent=section.textContent+" ↓";
+     note.textContent=v&&!shown&&view!=="all"?v+" · "+unknown:"";
+     if(genericZeekr&&shown==="zeekr")note.textContent=t("Укажіть 9X або 8X у запиті.","Укажите 9X или 8X в запросе.","Include 9X or 8X in your request.");
+     if(other)note.textContent=t("У запиті ","В запросе ","Your request is for ")+requested+". "+t("Нижче ціни для ","Ниже цены для ","Prices below are for ")+groups.find(g=>g.key===shown).name+".";
+     refreshJump();
+
    }
    for(const link of all('[data-contact-intent="byd"],.reach a'))link.dataset.programmingMake=family(v)||"unspecified";
  }
- if(!home&&page&&!keepCar){
-   // Only infer a vehicle on explicit navigation. Never switch a draft on blur.
-   const draft=current(),raw=draft.value.trim().split(/[,;:—\n]/)[0].trim();
-   if(!draft.model&&raw&&raw.length<=car.maxLength&&family(raw)!=="other"&&!garage.saved().length)garage.select(raw);
-   if(!current().model||family(current().model)!=="other")garage.open(page);
- }
+ const initialDraft=current();
+ if(catalog)one("[data-all]",catalog).dataset.label=one("[data-all]",catalog).textContent;
+ if(view&&!keepCar&&!initialDraft.model&&!initialDraft.value&&!initialDraft.files.length&&!initialDraft.rejected.length&&!initialDraft.tasks.size&&!initialDraft.services.size&&!garage.saved().length)garage.open(page);
  if(!home&&!page&&new URLSearchParams(location.search).get("task")==="module")current().tasks.add("module");
  car.onfocus=()=>garage.begin();
- car.oninput=()=>{garage.type(car.value);render()};
+ car.oninput=()=>{view="";garage.type(car.value);render()};
  car.onblur=()=>{garage.end()};
  one("[data-clear]",form).onclick=()=>choose("",true);
  question.oninput=()=>{current().value=question.value};
@@ -219,23 +288,75 @@ function setupTech(form,keepCar){
  const toggle=(set,id)=>set.has(id)?set.delete(id):set.add(id);
  for(const btn of all("[data-task]",form))btn.onclick=()=>{toggle(current().tasks,btn.dataset.task);render()};
  if(catalog){
-   for(const b of all("[data-service]",catalog))b.onclick=()=>{
-     edit();toggle(current().services,b.dataset.service);render();
-     if(matchMedia("(max-width:760px)").matches)tip.scrollIntoView({block:"nearest"});
+   function pickService(b){
+     const id=b.dataset.service,group=groups.find(g=>g.key===b.closest("[data-family]").dataset.family);
+     const d=current(),mine=d.model.trim()||makeIn(d.value);
+     const name=group.name,service=group.services.find(row=>row[0]===id);
+     const apply=()=>{
+       const top=b.getBoundingClientRect().top;
+       edit();
+       if(current()===d)toggle(d.services,id);
+       else current().services.add(id);
+       render();
+       if(matchMedia("(max-width:760px)").matches){
+         window.scrollBy(0,b.getBoundingClientRect().top-top);
+         refreshJump();
+       }
+     };
+     if(d.services.has(id)||forModel(d.model)?.key===group.key)return apply();
+     const target=garage.saved().find(x=>forModel(x.model)?.key===group.key)?.model||name;
+     if(!mine&&!(d.value||d.files.length||d.rejected.length||garage.saved().length)){
+       garage.select(target);return apply()
+     }
+     const forCar=t("Для ","Для ","For ");
+     decide(service[1],[
+       [forCar+(mine||questionLabel)+" · "+checkPrice,()=>{apply()}],
+       [forCar+target,()=>{
+         if(!d.model&&(d.value||d.files.length||d.rejected.length)){
+           // Start a separate vehicle, leaving unassigned attachments in their own draft.
+           garage.separate(target);
+         }else garage.select(target);
+         apply()
+       }]
+     ]);
+   }
+   for(const b of all("[data-service]",catalog))b.onclick=()=>pickService(b);
+   one("[data-all]",catalog).onclick=()=>{
+     view=view==="all"?"":"all";render();
+     catalog.scrollIntoView({block:"start"});
    };
-   for(const b of all("[data-all],[data-other]",catalog))b.onclick=()=>{
-     if(b.hasAttribute("data-all")||family(current().model)!=="other")choose("");
-     edit();car.focus();car.scrollIntoView({block:"center"});
+   one("[data-other]",catalog).onclick=()=>{
+     edit();car.focus({preventScroll:true});car.select();car.scrollIntoView({block:"center"});
    };
  }
+
  form.onsubmit=e=>{
    e.preventDefault();
    if(attach.blocked())return;
    if(!validPhone(phone.value)){err.textContent=err.dataset.phone;phone.setAttribute("aria-invalid","true");phone.focus();return}
    const d=current();
-   const parts=[d.tel,d.model,...Array.from(d.tasks,id=>tasks[id]),...(forModel(d.model)?.services||[]).filter(([id])=>d.services.has(id)).map(x=>x[1]),d.value,d.files.length?t("Файли","Файлы","Files")+" · "+d.files.length:""];
-   one("[data-summary]",done).textContent=parts.filter(Boolean).join("\n");
-   err.textContent="";form.hidden=true;done.hidden=false;done.focus();
+   const modelMake=makeIn(d.model),questionMake=makeIn(d.value);
+   if(modelMake&&questionMake&&modelMake!==questionMake&&d.confirmed!==d.model+"|"+d.value){
+     const vehicle=d.value.split(/[,;\n]/)[0].trim();
+     const target=words(vehicle).startsWith(words(questionMake)+" ")&&vehicle.length<32&&/\d/.test(vehicle)?vehicle:questionMake;
+     decide(t("В полі авто ","В поле авто ","Vehicle field ")+d.model+t(", у питанні ",", в вопросе ",", in the question ")+questionMake,[
+       [t("Підтвердити ","Подтвердить ","Confirm ")+d.model,()=>{d.confirmed=d.model+"|"+d.value;form.requestSubmit()}],
+       [t("Для ","Для ","For ")+target,()=>{
+         garage.end();
+         if(garage.saved().some(x=>words(x.model)===words(target))){
+           err.textContent=t("Це авто вже має окремий запит. Виберіть його або уточніть модель.","У этого авто уже есть отдельный запрос. Выберите его или уточните модель.","There is a separate request for this car. Select it or specify a model.");
+           car.focus();car.select();return
+         }
+         d.model=target;view="";owner=null;render();car.focus();
+       }],
+       [t("Змінити питання","Изменить вопрос","Edit question"),()=>{showQuestion(true);question.focus()}]
+     ]);return
+   }
+   const parts=[phone.value,d.model,...Array.from(d.tasks,id=>tasks[id]),...offers.filter(([id])=>d.services.has(id)).map(row=>row[1]+" · "+(forModel(d.model)?.services.includes(row)&&row[3]||checkPrice)),d.value,d.files.length?t("Файли","Файлы","Files")+" · "+d.files.length:""];
+   err.textContent="";finish(form,done,parts);
+   let resume=one(".savedCars",done);
+   if(!resume){resume=document.createElement("div");resume.className="savedCars";done.append(resume)}
+   chips(resume,garage.saved().map(x=>x.model),true);
  };
  one("[data-edit]",box).onclick=()=>{edit();showQuestion(true);question.focus()};
  render();
@@ -243,10 +364,19 @@ function setupTech(form,keepCar){
 
 
 function mount(keepCar=false){
+for(const span of all("footer .footer-contacts__heading span")){
+ if(span.textContent.trim()!=="+38 (093) 525-10-24")continue;
+ const call=document.createElement("a");call.href="tel:+380935251024";call.textContent=span.textContent;span.replaceWith(call);
+}
 const priceList=one(".price-list");
 priceList?.classList.toggle("arrived",location.hash==="#prices");
 
-one("[data-contact]").onclick=()=>one("#contact").showModal();
+one("[data-contact]").onclick=()=>{
+ const dialog=one("#contact"),list=one(".contacts",dialog);
+ const first=one(active==="tech"?'a[href="tel:+380630630304"]':'a[href="tel:+380935251024"]',list);
+ if(first)list.prepend(first.closest(".direct").parentElement);
+ dialog.showModal();
+};
 for(const d of all("dialog")){
  one(".close",d).onclick=()=>d.close();
  d.addEventListener("click",e=>{if(e.target===d){
@@ -263,8 +393,14 @@ function show(step){
  one("span",viewer).textContent=current.alt+(photos.length>1?" · "+(pos+1)+" / "+photos.length:"");
  for(const b of all("[data-prev],[data-next]",viewer)) b.hidden=photos.length===1;
 }
+viewer.openImages=(items,index)=>{photos=items;pos=index;show(0);viewer.showModal()};
+viewer.addEventListener("close",()=>{
+ if(history.state?.viewer)history.back();
+ photos=[];one("img",viewer).removeAttribute("src");
+});
 for(const b of all("[data-photo]")) b.onclick=()=>{
- photos=all("[data-photo] img",b.parentElement);pos=photos.indexOf(one("img",b));show(0);viewer.showModal();
+ const images=all("[data-photo] img",b.parentElement);
+ viewImage(images,images.indexOf(one("img",b)));
 };
 one("[data-prev]").onclick=()=>show(-1);one("[data-next]").onclick=()=>show(1);
 viewer.onkeydown=e=>{if(e.key==="ArrowRight")show(1);if(e.key==="ArrowLeft")show(-1)};
@@ -273,11 +409,7 @@ viewer.ontouchstart=e=>{start=e.touches.length===1?e.touches[0].clientX:null};
 viewer.ontouchend=e=>{if(start==null||e.touches.length||window.visualViewport?.scale>1.05)return;let diff=e.changedTouches[0].clientX-start;if(Math.abs(diff)>55)show(diff<0?1:-1)};
 function switchMode(mode){
  active=mode;
- const phone=one('form[data-mode="'+mode+'"] [type=tel]');
- const other=one('form:not([data-mode="'+mode+'"]) [type=tel]');
- if(phone&&!phone.value&&other?.value){
-   phone.value=other.value;phone.dispatchEvent(new Event("input"));
- }
+ for(const input of all("form [type=tel]"))input.value=sharedPhone;
  for(const btn of all(".switch button"))btn.setAttribute("aria-pressed",String(btn.dataset.mode===mode));
  for(const box of all(".fast .request"))box.hidden=box.id!=="request-"+mode;
  if(one(".fast"))for(const section of all(".makes,.fast ~ #prices"))section.hidden=mode==="tech";
@@ -295,12 +427,66 @@ for(const form of all("form")){
  const mode=form.dataset.mode;
  const quotes=mode==="parts"?all('.example[data-kind="estimate"]').map(card=>({...card.dataset,card,price:one("strong",card).textContent.trim()})):[];
  const rows=all(".inventory .product").map(card=>({...card.dataset,card}));
- const product=!!form.closest(".item");
- const key=product?location.pathname.split("/").at(-2):mode;
- const seed=area.defaultValue;
+ const detail=form.closest(".item"),product=!!detail;
+ const item=detail?.dataset;
+ const key=product?"sku:"+item.sku:mode;
  const source=drafts.get(mode);
- const draft=drafts.get(key)||fresh(source?.tel,product?seed:"");
- drafts.set(key,draft);
+ const containsCode=(text,code)=>words(text).replaceAll(" ","").includes(words(code).replaceAll(" ",""));
+ const foreignCode=text=>item.otherCodes.split("|").filter(Boolean).some(code=>containsCode(text,code));
+ const compatible=product&&source&&!foreignCode(source.value)&&(
+   parseNeed(source.value).car===item.car||(!makeIn(source.value)&&[item.sku,item.cross].filter(Boolean).some(code=>containsCode(source.value,code)))
+ )&&!analyzeQuote(source.value,[item]).some(line=>line.conflict||line.car&&line.car!==item.car);
+ const draft=compatible?source:drafts.get(key)||fresh();
+ if(!compatible)drafts.set(key,draft);
+ const fixed=product?item.car+" · "+one("h1",detail).textContent.replace(item.car,"").trim()+" · "+item.sku:"";
+ let concern="";
+ if(product){
+   const chosen=one(".chosenPart",form);
+   node(chosen,"strong",fixed);
+   const link=node(chosen,"a",t("Додати до запиту","Добавить в запрос","Add to request"));
+   link.href=location.pathname.split("/parts/")[0]+"/parts/#request-parts";
+   link.onclick=e=>{
+     if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+     if(concern){e.preventDefault();e.stopPropagation();match.scrollIntoView({block:"center"});return}
+     const dest=source||draft;
+     if(dest!==draft&&(dest.value||dest.files.length)){
+       e.preventDefault();e.stopPropagation();
+       decide(t("Зберегти запити окремо?","Сохранить запросы отдельно?","Keep requests separate?"),[
+         [t("До поточного запиту","К текущему запросу","Return to request"),()=>navigate(new URL(link.href),true)],
+         [t("Окремо для ","Отдельно для ","Separate request for ")+item.car,()=>{tel.focus();box.scrollIntoView({block:"center"})}]
+       ]);return
+     }
+     const hasSku=words(draft.value).replaceAll(" ","").includes(words(item.sku).replaceAll(" ",""));
+     const merged=hasSku?draft.value:[draft.value.trim(),item.car+" — "+item.sku].filter(Boolean).join("\n");
+     if(merged.length>area.maxLength){e.preventDefault();e.stopPropagation();err.textContent=t("Скоротіть опис","Сократите описание","Shorten the description");return}
+     draft.value=merged;drafts.set(mode,draft);drafts.delete(key);
+   };
+ }
+ function checkItem(text){
+   match.replaceChildren();concern="";
+   if(!text)return;
+   const model=parseNeed(text).car,brand=makeIn(text);
+   const foreign=foreignCode(text);
+   const conflicts=[...analyzeQuote(text,[item]),...text.split(/[,;\n]/).flatMap(line=>analyzeQuote(line+" "+item.sku,[item]))];
+   const mismatch=conflicts.find(row=>row.conflict);
+   if(foreign||mismatch||(brand&&brand!==item.brand)||(model&&model!==item.car)){
+     concern=foreign?t("Вказано артикул іншого товару.","Указан артикул другого товара.","Part number belongs to another item."):
+       mismatch?.conflict==="side"?t("Сторона не збігається з артикулом.","Сторона не совпадает с артикулом.","The side does not match this part number."):
+       mismatch?.conflict==="axle"?t("Ця деталь для передньої осі.","Эта деталь для передней оси.","This is a front axle part."):
+       t("Авто не збігається з карткою.","Автомобиль не совпадает с карточкой.","Vehicle differs from this listing.");
+     const warn=node(match,"div","","line warning");
+     node(warn,"strong",concern);
+     action(warn,t("Виправити","Исправить","Edit"),()=>area.focus());
+     action(warn,t("До підбору","К подбору","Find another part"),()=>{
+       const url=new URL(location.pathname.split("/parts/")[0]+"/parts/#request-parts",location);
+       if(!source||source===draft||!source.value&&!source.files.length){
+         drafts.set(mode,draft);drafts.delete(key);
+       }
+       navigate(url,true);
+     });
+   }
+ }
+
  function selectMake(make){
    let text=draft.value;
    if(draft.brand && (text===draft.brand||text.startsWith(draft.brand+" ")||text.startsWith(draft.brand+"\n")))
@@ -316,7 +502,7 @@ for(const form of all("form")){
    return true;
  }
  const attach=attachments(form,draft);
- tel.value=draft.tel;
+ tel.value=sharedPhone;
  area.value=draft.value;
  function update(){
    draft.value=area.value;
@@ -324,6 +510,7 @@ for(const form of all("form")){
      area.style.height="";
      if(area.value)area.style.height=Math.min(Math.max(area.scrollHeight+2,84),180)+"px";
    }
+   if(product){checkItem(area.value.trim());return}
    if(!match||!quotes.length)return;
    const text=area.value.trim(),make=makeIn(text),model=parseNeed(text).car;
    const report=analyzeQuote(area.value,rows,quotes);
@@ -333,6 +520,11 @@ for(const form of all("form")){
    match.replaceChildren();
    const summaries=[],seen=new Set();
    const hasVIN=/\b[a-hj-npr-z0-9]{17}\b/i.test(text);
+   if(/^(?:vin[\s:–-]*)?[a-hj-npr-z0-9]{17}$/i.test(text)){
+     node(match,"p",t("VIN додано. Яка деталь потрібна?","VIN добавлен. Какая деталь нужна?","VIN added. Which part do you need?"));
+     if(summary)summary.textContent="";
+     return;
+   }
    let priced=false;
    for(const line of report){
      const {stock,estimate,conflict,sideNeeded,mismatch}=line;
@@ -355,7 +547,7 @@ for(const form of all("form")){
        if(seen.has(item.sku))continue;
        seen.add(item.sku);
        const card=item.card.cloneNode(true);
-       card.hidden=false;card.target="_blank";card.rel="noopener noreferrer";
+       card.hidden=false;
        node(one("div",card),"small",t("У наявності","В наличии","In stock")+" · "+refNote);
        if(item.family==="lamp"&&line.stock[0].kind==="name")
          node(one("div",card),"small",t("Лише для центру кришки багажника","Только для центра крышки багажника","For the centre of the tailgate only"));
@@ -472,10 +664,14 @@ for(const form of all("form")){
  form.onsubmit=e=>{
   e.preventDefault();
   if(attach.blocked())return;
+  if(concern){match.scrollIntoView({block:"center"});return}
   if(!validPhone(tel.value)){
     err.textContent=err.dataset.phone;tel.setAttribute("aria-invalid","true");tel.focus();return;
   }
-  err.textContent="";form.hidden=true;done.hidden=false;done.focus();
+  const prices=product?[one("h2",detail).textContent]:all(".estimate-note, .product strong",match).map(n=>n.textContent.trim());
+  const lines=[fixed,area.value.trim(),...prices,tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
+  if(one(".warning",match))lines.push(t("Потрібна перевірка за VIN","Нужна проверка по VIN","VIN check needed"));
+  err.textContent="";finish(form,done,lines);
  };
  const picker=one("#part-picker");
  if(picker&&one("[data-choose]",form)){
@@ -580,6 +776,7 @@ if(more){
  }
  more.onclick=nextPage;nextPage()
 }
+observeJump();
 }
 // Load only public, static pages. Keep drafts and File objects in memory when
 // navigating between languages, products and services, including Back/Forward.
@@ -601,12 +798,13 @@ async function navigate(url,push){
    const page=pages.get(path);
    if(push)history.pushState(null,"",url);
    current=path;
-   const languageChange=lang()!==page.language;
+   const languageChange=lang()!==page.language,oldView=one(".techBox")?.dataset.view;
    document.title=page.title;
    document.documentElement.lang=page.language;
    garage.end();revokePhotos(document);
    document.body.replaceWith(document.importNode(page.body,true));
-   mount(languageChange);
+   if(languageChange&&oldView!=null&&one(".techBox"))one(".techBox").dataset.view=oldView;
+   mount(languageChange||!push);
    const target=document.getElementById(url.hash.slice(1));
    if(target)target.scrollIntoView();
    else if(push&&!url.search)scrollTo(0,0);
@@ -624,11 +822,13 @@ document.addEventListener("click",event=>{
  if(!a||a.target||event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  const url=new URL(a.href);
  if(url.origin!==location.origin||!url.pathname.startsWith("/v2/")||!url.pathname.endsWith("/"))return;
- if(url.pathname+url.search===current&&url.hash){revision++;return}
+ if(url.pathname+url.search===current&&url.hash&&!a.closest(".brandMenu")){revision++;return}
  event.preventDefault();
  navigate(url,true);
 });
 window.addEventListener("popstate",()=>{
+ if(one("#viewer")?.open){one("#viewer").close();return}
+ if(history.state?.viewer)history.replaceState(null,"",location.href);
  if(location.pathname+location.search!==current)navigate(new URL(location.href),false);
  else revision++;
 });

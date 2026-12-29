@@ -13,9 +13,13 @@ export const models = {
 
 export function words(text) {
   return text.toLowerCase()
+    .replace(/тесла/g,"tesla").replace(/модел[ьи]\s*([3syx])(?=$|[^\p{L}\d])/gu,"model $1")
+    .replace(/(?:сонг|song)\s*(?:плюс|plus)/g,"song plus")
+    .replace(/сонг/g,"song").replace(/танг(?=$|[^\p{L}])/gu,"tang")
+    .replace(/б[іи]\s*вай\s*д[іи]|б[іи]\s+у\s+д[іи]/g,"byd")
     .replace(/з[іи]к[аеиі]?р/g,"zeekr").replace(/денза/g,"denza")
-    .replace(/б[іи]д|б[іи]вайд[іи]/g,"byd").replace(/сяом[іи]/g,"xiaomi")
-    .replace(/сонг\s*плюс/g,"song plus").replace(/аватр/g,"avatr")
+    .replace(/б[іи]д/g,"byd").replace(/сяом[іи]/g,"xiaomi")
+    .replace(/аватр/g,"avatr")
     .replace(/([0-9])х/g,"$1x").replace(/н7/g,"n7")
     .replace(/[^a-zа-яіїєґ0-9]+/gu," ").trim();
 }
@@ -24,17 +28,30 @@ export function catalogMatch(query,item){
   return words(query).split(" ").every(token=>text.includes(token));
 }
 const compact=s=>words(s).replaceAll(" ","");
-const carNames=Object.entries(models).flatMap(([brand,range])=>range.map(m=>brand+" "+m));
-const indexedCars=carNames.map(name=>({name,model:" "+words(name)+" ",joined:" "+compact(name)+" "}));
+// Recognizing an unlisted car must not publish it as an in-stock make.
+const vehicles={...models,Tesla:["Model 3","Model Y","Model S","Model X"]};
+const indexedCars=Object.entries(vehicles).flatMap(([brand,range])=>range.map(model=>{
+  const name=brand+" "+model;
+  return {name,model:" "+words(name)+" ",joined:" "+compact(name)+" ",short:" "+words(model)+" ",alias:" "+compact(model)+" "};
+}));
 export function parseNeed(input) {
-  const value=" "+words(input)+" ";
-  const matches=indexedCars.filter(entry=>value.includes(entry.model)||value.includes(entry.joined));
-  if(matches.length!==1)return {car:"",rest:words(input)};
-  const car=matches[0].name;
-  const rest=value.replace(" "+words(car)+" "," ").replace(" "+compact(car)+" "," ").trim();
-  return {car,rest};
+  const normalized=words(input),value=" "+normalized+" ";
+  const full=indexedCars.filter(e=>value.includes(e.model)||value.includes(e.joined));
+  const found=full[0];
+  if(!full.length){
+    // A bare Song can be any generation. Never assign it a Song Plus price.
+    if(value.includes(" byd song ")&&!/ song (plus|l|pro) /.test(value)&&!makes.some(make=>make!=="byd"&&value.includes(" "+make+" ")))
+      return {car:"BYD Song",rest:value.replace(" byd song "," ").trim()};
+    if(makes.some(make=>value.includes(" "+make+" ")))return {car:"",rest:normalized};
+    const short=indexedCars.filter(e=>e.alias.trim().length>=2&&!/^ \d{2} $/.test(e.short)&&
+      (value.includes(e.short)||value.includes(e.alias)));
+    if(short.length!==1)return {car:"",rest:normalized};
+    const [entry]=short;
+    return {car:entry.name,rest:value.replace(entry.short," ").replace(entry.alias," ").trim()};
+  }
+  if(full.length!==1)return {car:"",rest:normalized};
+  return {car:found.name,rest:value.replace(found.model," ").replace(found.joined," ").trim()};
 }
-
 // Match complete words. A torch (ліхтарик) is not a tail light (ліхтар).
 const parts = {
   shock:{
@@ -156,11 +173,14 @@ export function quoteStock(queries,rows){
 
 // Parse the customer's list in order. A vehicle heading applies only until
 // the next vehicle, including a make we do not yet sell from stock.
+const rear=/^(?:задн[а-яіь]*|сзади|ззаду|rear|back)$/;
+const front=/^(?:передн[а-яіь]*|спереди|спереду|front)$/;
+const qualifier=w=>left.test(w)||right.test(w)||both.test(w)||rear.test(w)||front.test(w);
 const otherMakes="volkswagen vw bmw audi mercedes tesla toyota nissan mazda kia ford hyundai porsche volvo honda geely chery mg smart skoda renault peugeot opel subaru mitsubishi haval hongqi deepal changan leapmotor aito voyah polestar wey ora acura lexus jaguar saab cadillac dodge chevrolet gmc фольксваген бмв тойота хонда мерседес тесла".split(" ");
 const makes=[...Object.keys(models).map(words),...otherMakes];
 const pair=/^(фара|фару|фари|фары|зеркал\p{L}*|дзеркал\p{L}*|крыл\p{L}*|крил\p{L}*|двер\p{L}*|рычаг[аи]?|важіл[ьі]|headlamps?|headlights?|mirrors?|fenders?|doors?|arms?)$/u;
-const left=/^(лев[а-я]*|лів[а-яі]*|left)$/;
-const right=/^(прав[а-яі]*|right)$/;
+const left=/^(слева|зліва|лев[а-я]*|лів[а-яі]*|left)$/;
+const right=/^(справа|прав[а-яі]*|right)$/;
 const both=/^(оба|обе|обидв[аі]|пара|пару|both|pair)$/;
 const partWord=/^(аморт\p{L}*|рычаг\p{L}*|важіл\p{L}*|бампер\p{L}*|лобов\p{L}*|стекл\p{L}*|скло|фонар\p{L}*|ліхтар\p{L}*|капот|камер\p{L}*|датчик|блок|колодки|диск|bumper|shock|strut|windshield|windscreen|light|taillight|hood|camera|sensor|module|brake|window)$/u;
 const numberLabel=/^(код|номер|артикул|арт|oem|oe|sku|part|number|no)$/;
@@ -209,13 +229,25 @@ function quotePieces(input,rows){
      const unknownHeading=!named&&!code&&tokens.some(w=>/\d/.test(w)&&!/^(20[12]\d|\d{5,})$/.test(w))&&tokens.some(w=>/^[a-zа-яіїєґ]+$/.test(w)&&significant(w));
      const heading=parsed.car||brands.length||unknownHeading;
      if(heading){
-       last=null;
+       if(!last?.modifier||last.car)last=null;
        ambiguous=brands.length>1||(!parsed.car&&indexedCars.filter(c=>(" "+norm+" ").includes(c.model)||(" "+norm+" ").includes(c.joined)).length>1);
        car=ambiguous?"":parsed.car||(!named&&!code?text:brands[0]||text);
        if(parsed.car&&!parsed.rest.split(" ").some(w=>w&&significant(w)))continue;
        if(!parsed.car&&!named&&!code&&!ambiguous)continue;
      }
      if(tokens.every(w=>!w||numberLabel.test(w)||!significant(w)))continue;
+     // A short qualifier is part of the nearest item, not an extra part.
+     // Slice the unmodified input so the editor can remove the exact SKU.
+     const modifier=tokens.some(qualifier)&&tokens.every(w=>qualifier(w)||/^(ось|вісь|axle|сторона|бік|side|и|і|та|and)$/.test(w));
+     if(last&&!heading&&modifier){
+       last.text=input.slice(last.start,start+text.length);
+       continue;
+     }
+     if(last?.modifier&&(named||code)){
+       last.text=input.slice(last.start,start+text.length);
+       Object.assign(last,{modifier:false,car,ambiguous,code,bareCode,family});
+       continue;
+     }
      // “Left control arm” and its number on the next line are one
      // request. Matching the number alone would suggest the right side.
      if(last&&!heading&&family&&last.family===family&&
@@ -224,7 +256,7 @@ function quotePieces(input,rows){
        last.code=true;last.bareCode=false;
        continue;
      }
-     last={text,start,car,ambiguous,code,bareCode,family};
+     last={text,start,car,ambiguous,code,bareCode,family,modifier};
      pieces.push(last);
    }
  }
@@ -242,7 +274,8 @@ export function analyzeQuote(input,rows=[],examples=[]){
      if(car&&!matched.some(row=>[compact(row.car),compact(row.brand)].includes(compact(car))))conflict="car";
      else for(const row of matched){
        const side=row.side||row.placement?.side||({"TA70-2904200BF":"right","6608238787":"center"})[row.sku];
-       if(row.sku==="UFEC-2905100"&&tokens.some(w=>/^(задн[а-яі]*|rear|back)$/.test(w))){
+       const axle=row.axle||row.placement?.axle||({"UFEC-2905100":"front","TA70-2904200BF":"front"})[row.sku];
+       if(axle==="front"&&tokens.some(w=>rear.test(w))){
          conflict="axle";
          const span=codeSpan(text,row);
          if(span)mismatch={sku:row.sku,side:"front",start:start+span.start,end:start+span.end};
