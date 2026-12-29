@@ -457,3 +457,111 @@ footer .wrap .footer-contacts { flex:0 1 auto }
 .item .shortcut { background:var(--green); color:white; padding:0 14px; border-radius:12px; margin-top:12px }
 .testmsg { font-size:11px }
 }
+
+/* Compact home and quote controls */
+@media(min-width:761px){.hero{min-height:clamp(340px,28vw,414px)}}@media(max-width:760px){.hero{min-height:clamp(162px,44vw,246px)}}@media(max-height:700px) and (max-width:760px){.hero{min-height:148px}}
+
+@media(max-height:700px) and (max-width:760px){
+body .hero{padding:12px 14px}body .hero p{margin:5px 0 8px}
+body .fast{padding:9px 12px;gap:6px;margin-top:8px}
+body .fast .cta{margin-top:7px}body .heroes{gap:7px}
+}
+@media(min-width:374px) and (max-width:760px){.home header .wrap .contact{font-size:12px;gap:6px;padding:0 12px}}
+
+.hero:after{background:linear-gradient(0deg,#020908f7,#030908c9 37%,#08120e66 65%,transparent 90%)}
+.hero h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.04em}
+.hero p{font-weight:550;line-height:1.38;min-height:2.76em;margin:7px 0 16px;max-width:36ch}
+.hero{padding:clamp(22px,2.3vw,32px)}.hero img{object-position:50% 26%}
+.hero .cta{min-height:46px}.fast{padding:18px 22px 13px;margin-top:17px}
+.makes .strip{padding:9px 0}.makes>b{color:#344a44}#prices{margin-top:36px}
+@media(max-width:1160px){.hero p{max-width:36ch}.switch{margin:auto}.fast{gap:8px}}
+@media(max-width:760px){
+.home header .wrap{padding:7px 0;gap:10px;justify-content:space-between;flex-wrap:nowrap}
+.home header nav{order:0;margin:0;width:auto;border:0;font-size:13px}.home header nav a:not(.stockLink){display:none}
+.home header .langs{margin:0}.home .contact{font-size:0;gap:0;min-width:40px;padding:0}.home header .logo img{width:94px}
+.heroes{gap:10px}.hero{padding:16px;align-items:center;border-radius:17px}.hero img{width:70%;left:auto;object-position:48% 45%;height:100%;right:-9%}
+.hero:after{background:linear-gradient(90deg,#06100f 0%,#06100f 39%,#06100fcc 55%,#06100f21 84%,transparent)}
+.hero h2{font-size:clamp(21px,6.2vw,28px);text-shadow:0 1px 5px #0009}
+.hero p{font-size:13px;line-height:1.37;width:73%;margin:6px 0 11px;max-width:none;text-wrap:pretty;text-shadow:0 1px 4px black}
+.hero .cta{font-size:13px;min-height:41px;gap:12px;padding:0 15px}
+.hero>div{width:100%}.fast{padding:12px;margin-top:12px}.fast form .tools,.fast form .files,.fast form .fileError{order:0}.fast label:nth-of-type(2){margin-top:0}
+.fast .tools{margin:0}.fast .tools button{min-height:41px}.fast .tools span{font-size:11px}
+.fast .request form>small{margin-top:7px;font-size:12px;text-align:center}.makes{padding-top:14px}.fast textarea:not(:focus)::placeholder{font-size:14px}
+}
+@media(max-width:365px){.hero{padding:13px}.hero p{width:78%}.fast .tools span{display:none}.hero img{width:70%;right:-15%}.hero:after{background:linear-gradient(90deg,#06100f 44%,#06100fbd 64%,transparent)}}
+
+.hero p span { display:block }
+.hero.tech p { max-width:40ch }
+.jump { display:inline-flex; gap:6px; align-items:center; margin:0 0 16px; min-height:40px; font-size:15px; font-weight:800; color:var(--green) }
+#prices .head { margin-bottom:4px }
+#prices .head p { max-width:76ch }
+#prices:target,#stock:target { scroll-margin-top:8px }
+.techStrip { display:flex; flex-wrap:wrap; gap:8px; padding:12px 0 }
+.techStrip button { min-height:44px; padding:9px 16px; border-radius:24px; font-size:14px; font-weight:750; background:var(--light) }
+.techStrip button:hover,.tasks button:hover,.list button[aria-pressed=true] { background:#def3e6 }
+.tasks.symptoms { margin:0 0 18px }
+.symptoms div { margin-top:10px }
+.symptoms button { min-height:44px; padding:10px 14px }
+.shipping { font-weight:700; color:var(--green) }
+.fileError { overflow-wrap:anywhere }
+.fileError button { display:block; min-height:42px; font-weight:800; text-decoration:underline }
+.files button { min-height:40px; max-width:100% }
+.match p { color:#cfe5dd; font-size:14px; margin:10px 0 }
+.fast .match p { color:var(--green) }
+.request .cta { text-align:center }
+@media(max-width:760px) {
+ .fast form>small { align-self:center }
+ .hero.tech p { width:100% }
+ .hero.tech p span { font-weight:700 }
+ .hero.tech p { max-width:27ch }
+ .hero.tech:after { background:linear-gradient(90deg,#06100f 34%,#06100fc9 61%,transparent 92%) }
+ .home .contact { gap:5px }
+ .fast form .tools button { font-size:13px }
+ .symptoms div { gap:6px }
+ .symptoms button { font-size:13px; padding:9px 12px }
+ .symptoms { padding-top:6px }
+ .tasks.symptoms { margin-bottom:14px }
+ .split.item .cta { font-size:14px; padding:9px 12px }
+ .fast .files button { min-height:42px }
+}
+@media(max-width:374px) {
+ .hero.tech p { font-size:12px }
+ .hero.tech h2 { font-size:20px }
+ .fast .tools span { display:none }
+}
+
+.loadError { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:var(--dark); color:white; padding:16px; width:min(90vw,420px); border-radius:12px; z-index:10 }
+
+.hero p { text-wrap:balance }
+.hero.tech p { max-width:100% }
+.hero.parts p { max-width:34ch }
+.hero.tech p span { text-wrap:pretty }
+.jump { padding:0 15px; background:var(--light); border-radius:24px }
+.item .shortcut { padding:9px 14px }
+@media(max-width:760px){
+ .hero.tech p { max-width:73% }
+ .hero.tech p span { max-width:29ch }
+ .network>div { display:contents }
+ .network { gap:0 }
+ .network .direct { order:3 }
+ .network .symptoms { margin-top:12px }
+ .network .symptoms div { display:grid; grid-template-columns:1fr 1fr }
+ .network .symptoms button { text-align:center; padding:6px 4px; font-size:13px }
+ .network h1+p { display:none }
+ .network .list button { padding:10px 0 }
+ .network h1 { margin-bottom:0 }
+ .network .request { margin-top:12px }
+ .network .direct { margin-bottom:14px }
+ .split.item .cta { font-size:14px }
+ .hero.parts p { text-wrap:pretty }
+}
+@media(max-height:700px) and (max-width:760px){
+ body .hero { padding:9px 14px }
+ body .hero.tech p { line-height:1.28 }
+ body .fast .tools button { min-height:38px }
+}
+@media(max-width:360px){
+ .home .contact { gap:0 }
+ .hero.tech p { max-width:82% }
+ .network .symptoms button { font-size:12px }
+}

@@ -37,33 +37,66 @@ export function parseNeed(input) {
   return {car,rest};
 }
 
+// Match complete words. A torch (ліхтарик) is not a tail light (ліхтар).
 const parts = {
-  shock:/^(аморт|стойк|стійк|shock|strut)/,
-  arm:/^(важіл|рычаг|arm$)/,
-  lamp:/^(фонар|ліхтар|taillight|tail$)/
+  shock:{
+    name:/^(?:аморт(?:ы|и|изатор[ыи]?)?|стойк[аиу]|стійк[аиу]|shocks?|struts?)$/,
+    detail:/^(?:передн(?:ий|ій|я|яя|ие|і|ю|юю)|front|absorbers?)$/
+  },
+  arm:{
+    name:/^(?:важіл[ьі]|важеля|рычаг[аи]?|arms?)$/,
+    detail:/^(?:прав(?:ый|ий|ая|а|ые|і)|нижн(?:ий|ій|яя|я|ие|і)|передн(?:ий|ій|яя|я|ие|і|ей|ьої)|подвеск[аи]|підвіск[аи]|right|front|lower|control|suspension)$/
+  },
+  lamp:{
+    name:/^(?:фонар[ьия]|ліхтар[ія]?|taillights?|tail|tailgate)$/,
+    detail:/^(?:задн(?:ий|ій|ие|і)|центральн(?:ый|ий|ые|і)|крышк[иу]|кришк[иу]|багажника|rear|cent(?:er|re)|lights?)$/
+  }
 };
+const context=/^(?:нуж(?:ен|на|ны|но)|потріб(?:ен|на|ні|но)|ищу|шукаю|на|для|код|номер|артикул|арт|детали|деталі|цена|ціна|оригинал|оригінал|original|genuine|купить|купити|oem|oe|sku|part|number|no|need|for|price|please|20[12]\d)$/;
+
+// Return only the words outside a whole part number, accepting spaces and hyphens.
+function withoutNumber(tokens, number) {
+  for(let i=0;i<tokens.length;i++){
+    let code="";
+    for(let j=i;j<tokens.length;j++){
+      code+=tokens[j];
+      if(!number.startsWith(code))break;
+      if(code===number)return [...tokens.slice(0,i),...tokens.slice(j+1)];
+    }
+  }
+  return null;
+}
+
 export function lookup(input, products) {
-  const query=compact(input);
-  if(query.length<3||/[,;\n]/.test(input))return [];
+  const tokens=words(input).split(" "), query=tokens.join("");
+  if(query.length<3)return [];
   const found=products.flatMap(item=>{
     const number=compact(item.sku);
     if(query===number)return [{item,kind:"sku"}];
-    if(item.cross.split("/").some(n=>compact(n)===query))return [{item,kind:"cross"}];
+    const refs=(item.cross||"").split("/").map(compact).filter(Boolean);
+    for(const code of (item.cross||"").split("/")){
+      const base=code.trim().match(/^(\d{8,})-00$/)?.[1];
+      if(base)refs.push(base);
+    }
+    if(refs.includes(query))return [{item,kind:"cross"}];
     if(query.length>=4 && number.startsWith(query))return [{item,kind:"prefix"}];
     const car=compact(item.car);
     if(query===car || query===compact(item.brand))return [{item,kind:"model"}];
-    const tokens=words(input).split(" ");
-    const aliases=parts[item.family];
-    if(!aliases || !tokens.some(w=>aliases.test(w)))return [];
-    // Suppress unrelated suggestions (another car, side, axle or unknown part).
-    const known=new Set(words(item.car).split(" "));
-    const fits=tokens.every(w=>known.has(w)||aliases.test(w)||w===car||
-      (item.family==="shock" && /^(передн|front$)/.test(w))||
-      (item.family==="arm" && /^(прав|нижн|передн|подвеск|підвіск|right$|front$|lower$|control$)/.test(w))||
-      (item.family==="lamp" && /^(задн|централ|rear$|center$|light$)/.test(w)));
-    return fits?[{item,kind:"name"}]:[];
+
+    const family=parts[item.family];
+    const known=new Set([...words(item.car).split(" "),car]);
+    // A matching number must never override a conflicting vehicle, part, side or axle.
+    const fits=w=>known.has(w)||context.test(w)||family?.name.test(w)||family?.detail.test(w);
+    for(const code of [number,...refs]){
+      const rest=withoutNumber(tokens,code);
+      if(rest?.every(fits))return [{item,kind:code===number?"sku":"cross"}];
+    }
+    if(!family||!tokens.some(w=>family.name.test(w))||!tokens.every(fits))return [];
+    if(item.family==="lamp" && tokens.some(w=>w==="tail"||w==="tailgate") && !tokens.some(w=>/^lights?$/.test(w)))return [];
+    return [{item,kind:"name"}];
   });
-  return found.slice(0,3);
+  const rank={sku:0,cross:1,prefix:2,model:3,name:4};
+  return found.sort((a,b)=>rank[a.kind]-rank[b.kind]).slice(0,3);
 }
 
 export function needsSide(input) {
