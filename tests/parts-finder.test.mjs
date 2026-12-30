@@ -37,7 +37,8 @@ for(const path of ['ru/zapchasti-kitajskih-avto','zapchastyny-kytajskyh-avto']){
   buttons[1].click();
   buttons[1].click();
   assert.equal(form.vin.value,'DEMO');
-  assert.match(form.part.value,/Дополнение.*DEMO-9000.*DEMO-9001/);
+  assert.equal(form.part.tagName,'TEXTAREA');
+  assert.match(form.part.value,/Дополнение\n.*DEMO-9000\n.*DEMO-9001/);
   assert.equal(form.part.value.split('DEMO-9001').length,2);
   w.confirm=()=>false;
   query('Song Plus')[0].querySelector('button').click();
