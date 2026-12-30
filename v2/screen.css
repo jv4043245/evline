@@ -1210,3 +1210,43 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
  .delivery-photos .proof svg {width:13px;height:13px}
  .phone-note {font-size:12px;margin:0 0 6px}
 }
+
+.stock-entry { position:relative; min-width:0 }
+.stock-entry .product { height:100%; padding-right:62px; overflow-wrap:anywhere }
+.stock-entry .product>svg { display:none }
+[data-add-stock] { position:absolute; right:10px; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:white; color:var(--green); border:1px solid #bed9cd }
+[data-add-stock]:hover,[data-add-stock][aria-pressed=true] { background:var(--green); color:white }
+[data-add-stock][aria-pressed=true] svg { display:none }
+[data-add-stock][aria-pressed=true]::after { content:"✓"; font-size:22px }
+.terms summary { min-height:44px; line-height:1.35; cursor:pointer; justify-content:space-between; gap:10px }
+.terms summary svg { flex-shrink:0 }
+.terms[open] summary svg { transform:rotate(180deg) }
+.terms p { color:var(--dark); line-height:1.5; margin:8px 0 }
+.item .terms { margin:0 0 10px }
+#seller { scroll-margin-top:76px }
+.quote-car { display:block; margin:8px 0 2px; font-weight:850 }
+.quote-car:first-child { margin-top:0 }
+.quote-row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 14px; padding:9px 0; border-bottom:1px solid #e0ebe6; line-height:1.35; font-size:15px }
+.quote-row span { flex:1 1 170px }
+.quote-row strong { color:var(--green); white-space:nowrap }
+.quote-row .pending { color:var(--grey); white-space:normal }
+@media(max-width:760px){
+ .match.compact .product { padding:9px 12px; gap:6px; margin:5px 0 }
+ .match.compact .product img { display:none }
+ .match.compact .product h3 { margin:2px 0; font-size:14px }
+ .match.compact .product small { font-size:12px }
+ .match.compact .product>svg { flex-shrink:0 }
+ .match.compact .line { margin-block:5px; font-size:14px }
+}
+
+.stock-entry .product h3::after { content:" ↗"; color:var(--green); font-size:.9em }
+.original-request summary { color:var(--green); min-height:44px; font-size:14px; cursor:pointer }
+.original-request summary::after { content:"+" }
+.original-request[open] summary::after { content:"−" }
+.original-request span { font-size:14px; font-weight:500 }
+@media(max-width:760px){
+ .techHub .where:has(.returnRequest:not([hidden])) { position:sticky; top:0; z-index:8; background:white }
+ .techHub .where:has(.returnRequest:not([hidden])) a { display:none }
+ .techHub .where .returnRequest { position:static; transform:none; font-size:13px; min-height:44px; padding:8px 13px; box-shadow:none }
+ .techHub .offerRow { scroll-margin-top:52px }
+}

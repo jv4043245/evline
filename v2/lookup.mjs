@@ -200,6 +200,7 @@ function codeSpan(text,row){
  }
 }
 
+const quantityPattern=/(?:^|\s)([1-9]\d{0,2}\s*(?:шт|pcs?|pieces?)\.?)(?=\s|$)/iu;
 function quotePieces(input,rows){
  const pieces=[];
  let car="",ambiguous=false,last=null;
@@ -215,7 +216,11 @@ function quotePieces(input,rows){
      const start=m.index+offset+raw.indexOf(text);
      offset+=raw.length;
      if(!text)continue;
-     const norm=words(text),tokens=norm.split(" ");
+     if(last&&text.match(quantityPattern)?.[1]===text){
+       last.text=input.slice(last.start,start+text.length);
+       continue;
+     }
+     const norm=words(text.replace(quantityPattern," ")),tokens=norm.split(" ");
      if(/^(не знаю (модель|марку)|модель неизвестна|модель невідома|модель не знаю|unknown model|i don t know the model)$/.test(norm))continue;
      const parsed=parseNeed(norm);
      const brands=makes.filter(make=>(" "+norm+" ").includes(" "+make+" "));
@@ -273,6 +278,12 @@ function requestsBothArms(tokens){
  });
 }
 
+function typeConflict(row,tokens){
+ const named=Object.keys(parts).filter(k=>tokens.some(w=>parts[k].name.test(w)));
+ if(named.length)return !named.includes(row.family);
+ return tokens.some(w=>pair.test(w)||partWord.test(w)&&w!=="light");
+}
+
 function placementConflict(row,tokens){
  const side=row.side||row.placement?.side||({"TA70-2904200BF":"right","6608238787":"center"})[row.sku];
  const axle=row.axle||row.placement?.axle||({"UFEC-2905100":"front","TA70-2904200BF":"front"})[row.sku];
@@ -285,8 +296,8 @@ function placementConflict(row,tokens){
 
 // A card supplies an implicit part number only for its own entry in a list.
 // An explicit number or vehicle conflict always takes precedence.
-export function cardConflict(input,item){
- const pieces=quotePieces(input,[item]);
+export function cardConflict(input,item,rows=[item]){
+ const pieces=quotePieces(input,rows);
  let conflict="";
  let includesMatch=false;
  for(const piece of pieces){
@@ -294,6 +305,10 @@ export function cardConflict(input,item){
    if(!piece.code&&piece.named&&piece.family!==item.family)continue;
    if(piece.car&&![compact(item.car),compact(item.brand)].includes(compact(piece.car)))return "car";
    const tokens=words(piece.text).split(" ");
+   if(piece.code){
+     if(!numbers(item).some(n=>withoutNumber(tokens,n)))continue;
+     if(typeConflict(item,tokens))return "type";
+   }
    const mismatch=placementConflict(item,tokens);
    if(piece.code&&mismatch)return mismatch.conflict;
    if(mismatch)conflict=mismatch.conflict;
@@ -307,15 +322,18 @@ export function cardConflict(input,item){
 
 export function analyzeQuote(input,rows=[],examples=[]){
  return quotePieces(input,rows).map(({text,start,car,ambiguous,code})=>{
-   const tokens=words(text).split(" ");
-   const query=car&&!parseNeed(text).car&&!words(text).includes(words(car))?car+" "+text:text;
+   const quantity=text.match(quantityPattern)?.[1]||"";
+   const description=quantity?text.replace(quantityPattern," "):text;
+   const tokens=words(description).split(" ");
+   const query=car&&!parseNeed(description).car&&!words(description).includes(words(car))?car+" "+description:description;
    const sideNeeded=tokens.some(w=>pair.test(w))&&!tokens.some(w=>left.test(w)||right.test(w)||both.test(w));
    let conflict=ambiguous?"car":"", mismatch;
+   let matched=[];
    if(code){
-     const matched=rows.filter(row=>numbers(row).some(n=>withoutNumber(tokens,n)));
-     if(car&&!matched.some(row=>[compact(row.car),compact(row.brand)].includes(compact(car))))conflict="car";
+     matched=rows.filter(row=>numbers(row).some(n=>withoutNumber(tokens,n)));
+     if(car&&!matched.every(row=>[compact(row.car),compact(row.brand)].includes(compact(car))))conflict="car";
      else for(const row of matched){
-       const problem=placementConflict(row,tokens);
+       const problem=typeConflict(row,tokens)?{conflict:"type"}:placementConflict(row,tokens);
        if(!problem)continue;
        conflict=problem.conflict;
        const span=codeSpan(text,row);
@@ -332,6 +350,6 @@ export function analyzeQuote(input,rows=[],examples=[]){
      (kind==="name"&&compact(car)===compact(item.car))
    );
    const estimate=conflict||stock.length||code?null:examples.find(e=>estimateMatch(query,e.dataset||e))||null;
-   return {text,start,car,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
+   return {text,start,car,quantity,references:matched,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
  });
 }

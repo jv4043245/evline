@@ -1,5 +1,5 @@
 // Drafts live only in this document. No storage, submission or form values in URLs.
-const {words,models,parseNeed,estimateMatch,analyzeQuote,cardConflict,lookup}=await import("./lookup.mjs"+new URL(import.meta.url).search);
+const {words,models,parseNeed,estimateMatch,analyzeQuote,cardConflict}=await import("./lookup.mjs"+new URL(import.meta.url).search);
 const one=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const lang=()=>document.documentElement.lang;
@@ -37,7 +37,7 @@ function viewImage(images,index){
  history.pushState({viewer:true},"",location.href);
 }
 function finish(form,done,lines){
- one("[data-summary]",done).textContent=lines.filter(Boolean).join("\n");
+ one("[data-summary]",done).replaceChildren(...lines.filter(Boolean).flatMap((line,i)=>i?["\n",line]:[line]));
  form.hidden=true;done.hidden=false;done.focus({preventScroll:true});
  done.scrollIntoView({block:done.getBoundingClientRect().height>innerHeight-48?"start":"nearest"});refreshJump();
 }
@@ -47,21 +47,22 @@ function refreshJump(){
  if(!jump||!box)return;
  const service=box.classList.contains("techBox");
  const n=service?garage.current.services.size:0;
- const rect=box.getBoundingClientRect(),below=rect.top>innerHeight-90;
+ const submit=one("[type=submit]",box);
+ const rect=(service?submit:box).getBoundingClientRect(),below=service?rect.bottom>innerHeight:rect.top>innerHeight;
  const initiated=service?n>0:!!one("textarea",box).value.trim()||!!one(".fileRow",box);
  jump.textContent=t("До запиту","К запросу","My request")+(n?" · "+n:"")+(below?" ↓":" ↑");
- jump.hidden=!initiated||!one("form",box).offsetHeight||(!below&&rect.bottom>60)||
-   (!service&&!one(".catalog-quote"))||one("footer").getBoundingClientRect().top<innerHeight;
+ jump.hidden=!initiated||!one("form",box).offsetHeight||(!below&&(service?rect.top:rect.bottom)>=60)||
+   (!service&&(!one(".catalog-quote")||one("footer").getBoundingClientRect().top<=innerHeight));
  jump.onclick=()=>{
-   const target=service&&!below?one(".techTip",box):box;
-   (target.offsetHeight?target:box).scrollIntoView({block:"start"});
+   if(service){submit.scrollIntoView({block:"center"});submit.focus({preventScroll:true});return}
+   box.scrollIntoView({block:"start"});
  };
 }
 function observeJump(){
  observer?.disconnect();
  if(!window.IntersectionObserver)return;
- observer=new IntersectionObserver(refreshJump,{rootMargin:"-60px 0px -90px"});
- for(const b of all(".request, footer"))observer.observe(b);
+ observer=new IntersectionObserver(refreshJump,{rootMargin:"-60px 0px 0px",threshold:[0,1]});
+ for(const b of all(".request, .techBox [type=submit], footer"))observer.observe(b);
  refreshJump();
 }
 
@@ -416,6 +417,10 @@ function setupTech(form,keepCar){
 
 
 function mount(keepCar=false){
+const sellerLink=one('footer a[href$="#seller"]');
+if(sellerLink){sellerLink.target="_blank";sellerLink.rel="noopener"}
+const locationBar=one(".techHub .where");
+if(locationBar)locationBar.append(one(".returnRequest"));
 for(const span of all("footer .footer-contacts__heading span")){
  if(span.textContent.trim()!=="+38 (093) 525-10-24")continue;
  const call=document.createElement("a");call.href="tel:+380935251024";call.textContent=span.textContent;span.replaceWith(call);
@@ -477,20 +482,37 @@ for(const form of all("form")){
  const box=form.closest(".request"),done=one(".done",box),err=one(".error",form);
  const tel=one("[type=tel]",form),area=one("textarea",form),match=one(".match",form);
  const mode=form.dataset.mode;
- const quotes=mode==="parts"?all('.example[data-kind="estimate"]').map(card=>({...card.dataset,card,price:one("strong",card).textContent.trim()})):[];
- const rows=all(".inventory .product").map(card=>({...card.dataset,card}));
  const detail=form.closest(".item"),product=!!detail;
- const item=detail?.dataset;
+ const catalog=product?JSON.parse(detail.dataset.catalog):null;
+ const quotes=catalog?.quotes||all('.example[data-kind="estimate"]').map(card=>({...card.dataset,card,price:one("strong",card).textContent.trim()}));
+ const rows=catalog?.rows||all(".inventory .product").map(card=>({...card.dataset,card,
+   name:one("h3",card).textContent,price:one("strong",card).textContent.trim(),add:one("[data-add-stock]",card.parentElement)}));
+ const item=product&&rows.find(row=>row.sku===detail.dataset.sku);
  const key=product?"sku:"+item.sku:mode;
  const source=drafts.get(mode);
- const containsCode=(text,code)=>words(text).replaceAll(" ","").includes(words(code).replaceAll(" ",""));
- const foreignCode=text=>item.otherCodes.split("|").filter(Boolean).some(code=>containsCode(text,code));
- const compatible=product&&source&&!foreignCode(source.value)&&(
-   parseNeed(source.value).car===item.car||(!makeIn(source.value)&&lookup(source.value,[item]).some(r=>r.kind==="cross"||r.kind==="sku"))
- )&&!analyzeQuote(source.value,[item]).some(line=>line.conflict||line.car&&line.car!==item.car);
+ const typeWarning=t("Назва деталі не збігається з артикулом.","Название детали не совпадает с артикулом.","The part name does not match the part number.");
+ function fitsCar(text,target){
+   const brand=makeIn(text),model=parseNeed(text).car;
+   if(brand&&brand!==target.brand||model&&model!==target.car)return false;
+   return !analyzeQuote(text,rows).some(line=>line.conflict==="car"||
+     line.car&&![words(target.car),words(target.brand)].includes(words(line.car))||
+     line.references.some(other=>other.car!==target.car));
+ }
+ function withStock(text,target){
+   const report=analyzeQuote(text,rows);
+   if(report.some(line=>line.references.includes(target)))return text;
+   const hit=report.find(line=>line.stock.some(hit=>hit.item===target&&hit.kind==="name"));
+   if(hit){
+     const at=hit.start+hit.text.length;
+     return text.slice(0,at)+" "+target.sku+text.slice(at);
+   }
+   return [text.trim(),target.car+" — "+target.sku].filter(Boolean).join("\n");
+ }
+ const compatible=product&&source&&fitsCar(source.value,item);
+ const inherited=compatible?analyzeQuote(source.value,rows).flatMap(line=>line.references):[];
  const draft=compatible?source:drafts.get(key)||fresh();
  if(!compatible)drafts.set(key,draft);
- const fixed=product?item.car+" · "+one("h1",detail).textContent.replace(item.car,"").trim()+" · "+item.sku:"";
+ const fixed=product?item.car+" · "+item.name+" · "+item.sku:"";
  let concern="";
  if(product){
    const chosen=one(".chosenPart",form);
@@ -508,8 +530,7 @@ for(const form of all("form")){
          [t("Окремо для ","Отдельно для ","Separate request for ")+item.car,()=>{tel.focus();box.scrollIntoView({block:"center"})}]
        ]);return
      }
-     const hasSku=words(draft.value).replaceAll(" ","").includes(words(item.sku).replaceAll(" ",""));
-     const merged=hasSku?draft.value:[draft.value.trim(),item.car+" — "+item.sku].filter(Boolean).join("\n");
+     const merged=withStock(draft.value,item);
      if(merged.length>area.maxLength){e.preventDefault();e.stopPropagation();err.textContent=t("Скоротіть опис","Сократите описание","Shorten the description");return}
      draft.value=merged;drafts.set(mode,draft);drafts.delete(key);
    };
@@ -517,11 +538,13 @@ for(const form of all("form")){
  function checkItem(text){
    match.replaceChildren();concern="";
    if(!text)return;
-   const model=parseNeed(text).car,brand=makeIn(text);
-   const foreign=foreignCode(text);
-   const mismatch=cardConflict(text,item);
-   if(foreign||mismatch||(brand&&brand!==item.brand)||(model&&model!==item.car)){
+   const report=analyzeQuote(text,rows);
+   const refs=report.flatMap(line=>line.references);
+   const foreign=refs.some(row=>row.car!==item.car)||(!refs.includes(item)&&refs.some(row=>!inherited.includes(row)));
+   const mismatch=report.find(line=>line.conflict)?.conflict||cardConflict(text,item,rows);
+   if(foreign||mismatch||!fitsCar(text,item)){
      concern=foreign?t("Вказано артикул іншого товару.","Указан артикул другого товара.","Part number belongs to another item."):
+       mismatch==="type"?typeWarning:
        mismatch==="side"?t("Сторона не збігається з артикулом.","Сторона не совпадает с артикулом.","The side does not match this part number."):
        mismatch==="axle"?t("Ця деталь для передньої осі.","Эта деталь для передней оси.","This is a front axle part."):
        t("Авто не збігається з карткою.","Автомобиль не совпадает с карточкой.","Vehicle differs from this listing.");
@@ -566,6 +589,8 @@ for(const form of all("form")){
    const text=area.value.trim(),make=makeIn(text),model=parseNeed(text).car;
    const report=analyzeQuote(area.value,rows,quotes);
    const summary=one(".price-summary"),copy=one("[data-copy]",form);
+   match.classList.toggle("compact",report.length>1);
+   for(const row of rows)row.add.setAttribute("aria-pressed",String(report.some(line=>line.references.includes(row)&&!line.conflict)));
    copy.hidden=!text;
    one(".parts-contact span",form).textContent="";
    match.replaceChildren();
@@ -583,8 +608,8 @@ for(const form of all("form")){
        const warn=node(match,"div","","line warning");
        if(mismatch){
          const side={front:t("передня вісь","передняя ось","front axle"),right:t("праворуч","справа","right"),left:t("ліворуч","слева","left"),center:t("по центру","по центру","centre")}[mismatch.side];
-         node(warn,"strong",mismatch.sku+" — "+side+". ");
-         node(warn,"span",conflict==="axle"?t("Ви вказали задню вісь.","Вы указали заднюю ось.","You asked for the rear axle."):t("В описі інший бік. Звіримо за VIN.","В описании другая сторона. Сверим по VIN.","The side differs from your description. We’ll check the VIN."));
+         node(warn,"strong",conflict==="type"?mismatch.sku+" · "+typeWarning:mismatch.sku+" — "+side+". ");
+         if(conflict!=="type")node(warn,"span",conflict==="axle"?t("Ви вказали задню вісь.","Вы указали заднюю ось.","You asked for the rear axle."):t("В описі інший бік. Звіримо за VIN.","В описании другая сторона. Сверим по VIN.","The side differs from your description. We’ll check the VIN."));
          const opts=node(warn,"div","","options");
          action(opts,t("Залишити опис без номера","Оставить описание без номера","Keep description only"),()=>{
            const before=area.value.slice(0,mismatch.start),after=area.value.slice(mismatch.end);
@@ -599,10 +624,10 @@ for(const form of all("form")){
        seen.add(item.sku);
        const card=item.card.cloneNode(true);
        card.hidden=false;
-       node(one("div",card),"small",t("У наявності","В наличии","In stock")+" · "+refNote);
+       if(report.length===1)node(one("div",card),"small",t("У наявності","В наличии","In stock")+" · "+refNote);
        if(item.family==="lamp"&&line.stock[0].kind==="name")
          node(one("div",card),"small",t("Лише для центру кришки багажника","Только для центра крышки багажника","For the centre of the tailgate only"));
-       if(item.family==="arm"&&line.bothArms)
+       if(item.family==="arm"&&report.some(x=>x.bothArms&&x.stock.some(hit=>hit.item===item)))
          node(one("div",card),"small",t("Ціну лівого уточнимо.","Цену левого уточним.","We’ll check the left arm price."));
        match.append(card);
        summaries.push(item.sku+" · "+one("strong",card).textContent.trim());
@@ -712,6 +737,47 @@ for(const form of all("form")){
  function edit(){form.hidden=false;done.hidden=true}
  one("[data-edit]",box).onclick=()=>{edit();area.focus()};
  tel.oninput=()=>{draft.tel=tel.value;err.textContent="";tel.removeAttribute("aria-invalid")};
+ function requestSummary(){
+   const text=area.value.trim();
+   const list=analyzeQuote(product?withStock(text,item):text,rows,quotes);
+   const pending=t("Уточнить менеджер","Уточнит менеджер","Manager to confirm");
+   const result=document.createElement("span");
+   const year=[...new Set(text.match(/\b20[12]\d\b/g))];
+   let previous="";
+   function row(car,name,price){
+     if(car&&car!==previous)node(result,"span",car+(year.length===1&&parseNeed(text).car===car?" · "+year[0]:""),"quote-car");
+     previous=car;
+     const line=node(result,"span","","quote-row");
+     node(line,"span",name);
+     node(line,"strong",price||pending,price?"":"pending");
+   }
+   const seen=new Set();
+   for(const line of list){
+     const hits=line.stock.filter(hit=>hit.kind!=="prefix");
+     for(const {item:part} of hits){
+       const identity=part.sku+"|"+line.quantity;
+       if(seen.has(identity))continue;
+       seen.add(identity);
+       row(part.car,part.name+" · "+part.sku+(line.quantity?" · "+line.quantity:""),part.price);
+       if(part.family==="arm"&&list.some(x=>x.bothArms&&x.stock.some(hit=>hit.item===part)))row(part.car,t("Лівий важіль","Левый рычаг","Left control arm"));
+     }
+     if(hits.length)continue;
+     const {car,estimate}=line;
+     const label=car&&line.text.toLowerCase().startsWith(car.toLowerCase())?
+       line.text.slice(car.length).replace(/^[ ·—-]*(?:20[12]\d)?[ ·—-]*/,""):"";
+     if(/^(?:vin\b|[a-hj-npr-z0-9]{17}\b|прошу |пожалуйста |будь ласка |please )/i.test(line.text)&&!line.references.length&&!estimate){
+       node(result,"span",line.text,"quote-car");continue;
+     }
+     row(car,year.length>1?line.text:label||line.text,estimate&&estimate.price+" "+t("за шт.","за шт.","each"));
+   }
+   if(!result.childElementCount)row("",text||t("За фото або списком","По фото или списку","Photo or list"));
+   if(text&&seen.size){
+     const original=node(result,"details","","original-request");
+     node(original,"summary",t("Мій опис","Моё описание","My description"));
+     node(original,"span",text);
+   }
+   return result;
+ }
  form.onsubmit=e=>{
   e.preventDefault();
   if(attach.blocked())return;
@@ -719,8 +785,7 @@ for(const form of all("form")){
   if(!validPhone(tel.value)){
     err.textContent=err.dataset.phone;tel.setAttribute("aria-invalid","true");tel.focus();return;
   }
-  const prices=product?[]:all(".estimate-note, .product strong",match).map(n=>n.textContent.trim());
-  const lines=[fixed,product?one("h2",detail).textContent:"",area.value.trim(),...prices,tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
+  const lines=[requestSummary(),tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
   if(one(".warning",match))lines.push(t("Потрібна перевірка за VIN","Нужна проверка по VIN","VIN check needed"));
   err.textContent="";finish(form,done,lines);
  };
@@ -788,6 +853,17 @@ for(const form of all("form")){
    };
  }
 
+ if(!product)for(const row of rows)row.add.onclick=()=>{
+   switchMode(mode);edit();
+   if(!fitsCar(area.value,row)){
+     decide(t("У запиті інше авто.","В запросе другой автомобиль.","Your request is for another vehicle."),[
+       [t("До запиту","К запросу","My request"),()=>box.scrollIntoView({block:"start"})],
+       [t("Окремо для ","Отдельно для ","Separate request for ")+row.car,()=>navigate(new URL(row.card.href),true)]
+     ]);
+     return;
+   }
+   if(replaceText(withStock(area.value,row)))box.scrollIntoView({block:"start"});
+ };
  for(const btn of all("[data-fill]")){
    btn.onclick=()=>{
      switchMode(mode);edit();
@@ -818,7 +894,7 @@ for(const form of all("form")){
 // Keep a short shelf as inventory grows. Numeric matches still scan the complete catalogue.
 const more=one("[data-more]");
 if(more){
- const cards=all(".inventory .product");
+ const cards=all(".inventory .stock-entry");
  let count=0;
  function nextPage(){
   count+=6;
