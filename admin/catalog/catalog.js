@@ -106,10 +106,10 @@ historyFile.onchange=async()=>{
  if(!f)return;
  try{
   if(f.size>60000)throw Error('Файл завеликий');
-  const items=JSON.parse(await f.text()),data={action:'audit',items};
+  const raw=JSON.parse(await f.text()),data={action:'audit',items:Array.isArray(raw)?raw:raw.items,reviews:raw.reviews};
   const preview=await evidence(data);
   if(f!==historyFile.files[0])return;
-  result.textContent='Збігів — '+preview.count+'. Автоціна — '+preview.allowed+'. На паузі — '+(preview.count-preview.allowed)+'. Архівні ціни залишаться в адмінці.';
+  result.textContent='Збігів — '+preview.count+'. Автоціна — '+preview.allowed+'. На паузі — '+(preview.count-preview.allowed)+'. Звірені рядки рахунків — '+preview.reviewed+'. Архівні ціни залишаться в адмінці.';
   apply.disabled=false;
   apply.onclick=async()=>{
    apply.disabled=true;
@@ -141,7 +141,8 @@ async function readFiles(){
    const done=files.filter(f=>f.stage==='done').length;
    const errors=files.filter(f=>f.stage==='error').length;
    const suggestions=new Set(files.flatMap(f=>f.items.filter(i=>i.unknown).map(i=>i.sku)));
-   status.textContent='оброблено '+done+' із '+files.length+' · збігів '+files.flatMap(f=>f.items.filter(i=>!i.unknown)).length+' · нових номерів '+suggestions.size+
+   const held=files.flatMap(f=>f.items.filter(i=>['used','conflict'].includes(i.decision))).length;
+   status.textContent='оброблено '+done+' із '+files.length+' · збігів '+(files.flatMap(f=>f.items.filter(i=>!i.unknown)).length-held)+' · відкладено '+held+' · нових номерів '+suggestions.size+
     (errors?' · вручну '+errors:'')+(enabled?'':' · розпізнавання недоступне');
   }
   counts();
@@ -152,7 +153,7 @@ async function readFiles(){
    const box=document.createElement('div');box.className='file';$('files').append(box);
    function draw(){
     box.innerHTML=`<small>${kinds[f.kind]} · ${f.orders?esc(f.orders)+' · ':''}${esc(f.stamp.slice(0,10))} · ${({busy:'обробка',done:f.items.length?'до перевірки':'без збігів',error:'перегляньте вручну'})[f.stage]||'у черзі'}</small>
-    ${f.items.map(i=>'<b>'+(i.unknown?'Новий · ':'')+esc(i.sku)+(i.balanced?' · '+esc(i.qty)+' × '+esc(i.unit)+(i.unverified?' (валюта не підтверджена)':' ¥'):'')+' · '+esc(i.date||'без дати')+'</b>').join('')}
+    ${f.items.map(i=>'<b>'+({listed:'Звірено · ',used:'Відкладено · б/в · ',conflict:'Відкладено · уточнити назву · '}[i.decision]||(i.unknown?'Новий · ':''))+esc(i.sku)+(i.original&&i.original!==i.sku?' <small>(OCR '+esc(i.original)+')</small>':'')+(i.balanced?' · '+esc(i.qty)+' × '+esc(i.unit)+(i.unverified?' (валюта не підтверджена)':' ¥'):'')+' · '+esc(i.date||'без дати')+'</b>').join('')}
     <div><button>Переглянути</button>${enabled&&(f.stage==='error'||f.stage==='done'&&!f.items.length)?'<button>Повторити</button>':''}</div><div></div>`;
     const [open,retry]=box.querySelectorAll('button');
     open.onclick=()=>preview(f,open,box.lastElementChild);
