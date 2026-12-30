@@ -233,9 +233,9 @@ test('monthly scan: discover a missing source, verify exact product, hold for re
  ];
  const urls=[];
  t.mock.method(globalThis,'fetch',async (target,options)=>{
-   urls.push(target);assert.equal(options.redirect,'error');
+   urls.push(target);assert.equal(options.redirect,'manual');
    assert.equal(options.headers.authorization,undefined);
-   return new Response(replies.shift());
+   return replies.length?new Response(replies.shift()):new Response('',{status:503});
  });
  assert.equal((await tick()).done,false);
  assert.equal((await tick()).count,1);
@@ -249,7 +249,7 @@ test('monthly scan: discover a missing source, verify exact product, hold for re
  assert.equal((await call({action:'verified',sku,version:m.version,checked:true})).ok,true);
  assert.equal((await get()).conflict,false);
  DB.prepare("UPDATE catalog_edits SET data=json_set(data,'$.attempt',1,'$.at','2020-01-01') WHERE source_id=?").bind('market:'+sku).run();
- assert.equal((await tick()).error,true);
+ assert.equal((await tick()).error,'http503');
  assert.equal((await get()).price,1500);
  assert.equal((await get()).current,false);
  assert.equal((await tick()).done,true);

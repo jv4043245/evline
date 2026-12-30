@@ -63,15 +63,16 @@ export function product(html,m){
   delivery:status==='order'?visible[1].match(/\d+/)[0]:'',photo:!!p.image?.length};
 }
 export async function readPage(url,limit=2000000){
- const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(11000),headers:{Accept:'text/html, application/xml'}});
- if(!res.ok||!res.body||Number(res.headers.get('content-length'))>limit)throw Error('unavailable');
+ const res=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(11000),headers:{Accept:'text/html, application/xhtml+xml, application/xml','Accept-Language':'uk-UA,uk;q=0.9,ru;q=0.7','User-Agent':'EVLineMarketResearch/2.0 (+https://evline.com.ua/)'}});
+ if(!res.ok){await res.body?.cancel();throw Error('http'+res.status)}
+ if(!res.body||Number(res.headers.get('content-length'))>limit)throw Error('size');
  const reader=res.body.getReader(),decoder=new TextDecoder();
  let data='',n=0;
  while(true){
   const {done,value}=await reader.read();
   if(done)break;
   n+=value.byteLength;
-  if(n>limit){await reader.cancel();throw Error('unavailable')}
+  if(n>limit){await reader.cancel();throw Error('size')}
   data+=decoder.decode(value,{stream:true});
  }
  return data+decoder.decode();

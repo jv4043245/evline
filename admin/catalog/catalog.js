@@ -52,7 +52,7 @@ async function marketApi(body){
  return response.json();
 }
 let checking=false;
-async function syncMarket(){
+async function syncMarket(retry=false){
  if(checking)return;
  checking=true;
  const status=$('market-state'),button=$('market-check');
@@ -61,7 +61,7 @@ async function syncMarket(){
  try{
   for(let i=0;i<40&&!done;i++){
    status.textContent='Перевіряємо джерела… '+count;
-   const result=await marketApi({action:'tick'});
+   const result=await marketApi({action:'tick',retry:retry===true&&i===0});
    count+=result.count||0;errors+=Number(!!result.error);done=result.done;
    if(!done)await new Promise(r=>setTimeout(r,1200));
   }
@@ -75,7 +75,7 @@ async function syncMarket(){
  }catch(e){status.textContent=e.message}
  finally{checking=false;button.disabled=false}
 }
-$('market-check').onclick=syncMarket;
+$('market-check').onclick=()=>syncMarket(true);
 $('cards').addEventListener('click',async e=>{
  const b=e.target.closest('[data-market]');
  if(!b)return;
