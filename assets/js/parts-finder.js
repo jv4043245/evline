@@ -84,7 +84,11 @@
    }
    for(const x of filtered.slice(0,limit)){
      const a=node('article','',grid,'finder-card');
-     const top=node('div','',a,'part-car');icon(top,x.group);
+     const top=node('div','',a,'part-car');if(x.photo){
+       const img=node('img','',top);img.alt=title(x);img.width=76;img.height=68;img.loading='lazy';img.style.objectFit='contain';
+       img.onerror=()=>{img.remove();icon(top,x.group)};
+       img.src='/api/catalog-photo?id='+encodeURIComponent(x.photo);
+     }else icon(top,x.group);
      const caption=node('div','',top);node('b',x.car,caption);node('small',labels[x.group],caption);
      node('h3',title(x),a);
      const sku=node('span',x.sku,a,'part-code');if(x.alias)sku.append(' / '+x.alias);

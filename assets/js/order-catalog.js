@@ -49,6 +49,10 @@
   for(const x of filtered.slice(0,limit)){
    const card=node('article','',grid);
    node('small',x.car+' · '+(type[x.variant]||t('Під замовлення','Под заказ')),card);
+   if(x.photo){
+     const pic=node('img','',card);pic.width=90;pic.height=74;pic.style.objectFit='contain';pic.alt=x.title;pic.loading='lazy';
+     pic.src='/api/catalog-photo?id='+encodeURIComponent(x.photo);
+   }
    node('h3',x.title,card);node('span',x.sku,card);
    if(x.usd&&x.uah)node('strong','$'+x.usd.toLocaleString('uk-UA')+' / '+x.uah.toLocaleString('uk-UA')+' грн',card);
    if(x.usd)node('small','+ доставка',card);
