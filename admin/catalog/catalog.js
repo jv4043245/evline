@@ -124,7 +124,7 @@ function attachFacts(){
  for(const el of document.querySelectorAll('.evidence')){
   const lines=[];
   for(const f of documents)for(const i of f.items)if(i.sku===el.dataset.sku){
-   lines.push('<small>'+kinds[f.kind]+' · '+esc(i.date||'без дати')+(i.balanced?' · '+i.qty+' × '+i.unit+(i.unverified?' (валюта не підтверджена)':' ¥'):'')+' · звірити</small>');
+   lines.push('<small>'+kinds[f.kind]+' · '+(f.orders?esc(f.orders)+' · ':'')+esc(i.date||'без дати')+(i.balanced?' · '+i.qty+' × '+i.unit+(i.unverified?' (валюта не підтверджена)':' ¥'):'')+' · звірити</small>');
   }
   el.innerHTML=lines.join('');
  }
@@ -140,7 +140,8 @@ async function readFiles(){
    attachFacts();
    const done=files.filter(f=>f.stage==='done').length;
    const errors=files.filter(f=>f.stage==='error').length;
-   status.textContent='оброблено '+done+' із '+files.length+' · збігів '+files.filter(f=>f.items.some(i=>!i.unknown)).length+
+   const suggestions=new Set(files.flatMap(f=>f.items.filter(i=>i.unknown).map(i=>i.sku)));
+   status.textContent='оброблено '+done+' із '+files.length+' · збігів '+files.flatMap(f=>f.items.filter(i=>!i.unknown)).length+' · нових номерів '+suggestions.size+
     (errors?' · вручну '+errors:'')+(enabled?'':' · розпізнавання недоступне');
   }
   counts();
@@ -150,12 +151,15 @@ async function readFiles(){
   for(const f of files){
    const box=document.createElement('div');box.className='file';$('files').append(box);
    function draw(){
-    box.innerHTML=`<small>${kinds[f.kind]} · ${esc(f.stamp.slice(0,10))} · ${({busy:'обробка',done:f.items.length?'до перевірки':'без збігів',error:'перегляньте вручну'})[f.stage]||'у черзі'}</small>
+    box.innerHTML=`<small>${kinds[f.kind]} · ${f.orders?esc(f.orders)+' · ':''}${esc(f.stamp.slice(0,10))} · ${({busy:'обробка',done:f.items.length?'до перевірки':'без збігів',error:'перегляньте вручну'})[f.stage]||'у черзі'}</small>
     ${f.items.map(i=>'<b>'+(i.unknown?'Новий · ':'')+esc(i.sku)+(i.balanced?' · '+esc(i.qty)+' × '+esc(i.unit)+(i.unverified?' (валюта не підтверджена)':' ¥'):'')+' · '+esc(i.date||'без дати')+'</b>').join('')}
-    <div><button>Переглянути</button>${enabled&&f.stage==='error'?'<button>Повторити</button>':''}</div><div></div>`;
+    <div><button>Переглянути</button>${enabled&&(f.stage==='error'||f.stage==='done'&&!f.items.length)?'<button>Повторити</button>':''}</div><div></div>`;
     const [open,retry]=box.querySelectorAll('button');
     open.onclick=()=>preview(f,open,box.lastElementChild);
-    if(retry)retry.onclick=()=>enqueue(()=>run(true));
+    if(retry)retry.onclick=()=>{
+     retry.disabled=true;
+     enqueue(async()=>{await run(true);await local.release()});
+    };
    }
    async function run(retry=false){
     f.stage='busy';draw();

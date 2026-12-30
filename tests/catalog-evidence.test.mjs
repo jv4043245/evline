@@ -114,3 +114,12 @@ test('balanced table with no printed currency is a private suggestion only',()=>
  data.lines[0].unit=89;
  assert.equal(invoiceFacts(data,[part])[0].unit,undefined);
 });
+test('reviewers see source orders and can retry a blank scan without losing results',async()=>{
+ const {DB}=await fixture();
+ const [file]=await queue(DB);
+ assert.equal(file.orders,'O-example');
+ const blank={lines:[]},parsed={lines:[{sku,fee:false}]};
+ assert.deepEqual((await saveScan(DB,file.source,[part],blank)).items,[]);
+ assert.equal((await saveScan(DB,file.source,[part],parsed,true)).items[0].sku,sku);
+ assert.equal((await saveScan(DB,file.source,[part],blank,true)).items[0].sku,sku);
+});
