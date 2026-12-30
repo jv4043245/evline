@@ -200,7 +200,24 @@ function codeSpan(text,row){
  }
 }
 
-const quantityPattern=/(?:^|\s)([1-9]\d{0,2}\s*(?:шт|pcs?|pieces?)\.?)(?=\s|$)/iu;
+// The multiplication sign is unambiguous. Treat Latin/Cyrillic x as a
+// multiplier only after a part or reference, never in a car name.
+function getQuantity(text){
+ const units=text.match(/(?:^|[\s,;])([1-9]\d{0,2}\s*(?:шт|pcs?|pieces?)\.?)(?=\s|$)/iu);
+ if(units)return units[1];
+ const times=text.match(/[×*]\s*[1-9]\d{0,2}(?=\s|$)/u);
+ if(times)return times[0];
+ const suffix=text.match(/(?:^|\s)([xх]\s*[1-9]\d{0,2})(?=\s|$)/iu);
+ if(!suffix)return "";
+ const previous=words(text.slice(0,suffix.index)).split(" ").at(-1);
+ return partWord.test(previous)||pair.test(previous)||/\d{5}/.test(previous)?suffix[1]:"";
+}
+function withoutQuantity(text){
+ const qty=getQuantity(text);
+ return qty?text.replace(qty," "):text;
+}
+// A VIN is vehicle context, never a new model or a separate item.
+const vinToken=/\b(?:vin[\s:–-]*)?[a-hj-npr-z0-9]{17}\b/i;
 function quotePieces(input,rows){
  const pieces=[];
  let car="",ambiguous=false,last=null;
@@ -216,11 +233,12 @@ function quotePieces(input,rows){
      const start=m.index+offset+raw.indexOf(text);
      offset+=raw.length;
      if(!text)continue;
-     if(last&&text.match(quantityPattern)?.[1]===text){
+     if(last&&getQuantity(text)===text){
        last.text=input.slice(last.start,start+text.length);
        continue;
      }
-     const norm=words(text.replace(quantityPattern," ")),tokens=norm.split(" ");
+     const norm=words(withoutQuantity(text).replace(vinToken," ")),tokens=norm.split(" ");
+     if(!norm)continue;
      if(/^(не знаю (модель|марку)|модель неизвестна|модель невідома|модель не знаю|unknown model|i don t know the model)$/.test(norm))continue;
      const parsed=parseNeed(norm);
      const brands=makes.filter(make=>(" "+norm+" ").includes(" "+make+" "));
@@ -304,7 +322,7 @@ export function cardConflict(input,item,rows=[item]){
    if(piece.ambiguous)return "car";
    if(!piece.code&&piece.named&&piece.family!==item.family)continue;
    if(piece.car&&![compact(item.car),compact(item.brand)].includes(compact(piece.car)))return "car";
-   const tokens=words(piece.text).split(" ");
+   const tokens=words(withoutQuantity(piece.text)).split(" ");
    if(piece.code){
      if(!numbers(item).some(n=>withoutNumber(tokens,n)))continue;
      if(typeConflict(item,tokens))return "type";
@@ -322,8 +340,8 @@ export function cardConflict(input,item,rows=[item]){
 
 export function analyzeQuote(input,rows=[],examples=[]){
  return quotePieces(input,rows).map(({text,start,car,ambiguous,code})=>{
-   const quantity=text.match(quantityPattern)?.[1]||"";
-   const description=quantity?text.replace(quantityPattern," "):text;
+   const quantity=getQuantity(text);
+   const description=withoutQuantity(text).replace(vinToken," ");
    const tokens=words(description).split(" ");
    const query=car&&!parseNeed(description).car&&!words(description).includes(words(car))?car+" "+description:description;
    const sideNeeded=tokens.some(w=>pair.test(w))&&!tokens.some(w=>left.test(w)||right.test(w)||both.test(w));
@@ -352,4 +370,53 @@ export function analyzeQuote(input,rows=[],examples=[]){
    const estimate=conflict||stock.length||code?null:examples.find(e=>estimateMatch(query,e.dataset||e))||null;
    return {text,start,car,quantity,references:matched,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
  });
+}
+
+// A shelf click adds a number under the current car, not another car heading.
+// This lets later edits re-check every number in that section.
+export function addStock(text,target,rows){
+ const report=analyzeQuote(text,rows);
+ if(report.some(line=>line.references.includes(target)))return text;
+ const hit=report.find(line=>line.stock.some(hit=>hit.item===target&&hit.kind==="name"));
+ if(hit){
+   const at=hit.start+hit.text.length;
+   return text.slice(0,at)+" "+target.sku+text.slice(at);
+ }
+ const active=parseNeed(text.split(/[,;\n]/).at(-1)).car||report.at(-1)?.car||parseNeed(text).car;
+ const heading=active===target.car?"":target.car;
+ return [text.trimEnd(),heading,target.sku].filter(Boolean).join("\n");
+}
+
+// Remove one parsed range, including its separator, but keep the vehicle
+// for the remaining parts even if it was typed on the same line.
+export function removePart(input,line){
+ const {text,start,car}=line;
+ const before=input.slice(0,start),after=input.slice(start+text.length);
+ const vehicle=parseNeed(text).car;
+ const year=text.match(/\b20[12]\d\b/)?.[0];
+ const vin=text.match(vinToken)?.[0];
+ let header=vehicle===car?vehicle:"";
+ if(!header&&car){
+   const bits=(vin?text.replace(vin," "):text).split(/\s+/);
+   const first=bits.findIndex(bit=>makes.includes(words(bit)));
+   if(first>=0){
+     const end=bits.findIndex((bit,i)=>i>first&&(qualifier(words(bit))||partWord.test(words(bit))||pair.test(words(bit))||/\d{5}/.test(bit)));
+     header=bits.slice(first,end<0?first+2:end).join(" ").trim();
+   }
+ }
+ const keep=[header,header&&year&&!header.includes(year)?year:"",vin].filter(Boolean).join(" ");
+ const left=before.replace(/(?:\s+(?:и|і|та|and)\s+|[\s,;:+/]+|\.\s+)$/iu,"").trimEnd();
+ const right=after.replace(/^(?:\s+(?:и|і|та|and)\s+|[\s,;:+/]+|\.\s+)/iu,"").trimStart();
+ return [left,keep,right].filter(Boolean).join("\n");
+}
+
+// Reconcile only rows created by the picker. A customer may append a
+// reference number or a quantity without deselecting the original part.
+export function pickerKey(text,rows){
+ const tokens=words(withoutQuantity(text)).split(" ");
+ for(const row of rows)for(const number of numbers(row)){
+   const rest=withoutNumber(tokens,number);
+   if(rest)return rest.join(" ");
+ }
+ return tokens.join(" ");
 }

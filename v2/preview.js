@@ -1,5 +1,5 @@
 // Drafts live only in this document. No storage, submission or form values in URLs.
-const {words,models,parseNeed,estimateMatch,analyzeQuote,cardConflict}=await import("./lookup.mjs"+new URL(import.meta.url).search);
+const {words,models,parseNeed,estimateMatch,analyzeQuote,cardConflict,addStock,removePart,pickerKey}=await import("./lookup.mjs"+new URL(import.meta.url).search);
 const one=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const lang=()=>document.documentElement.lang;
@@ -30,6 +30,20 @@ function decide(message,choices){
  }
  one("[data-cancel]",dialog).onclick=()=>dialog.close();
  dialog.showModal();
+}
+function offerCallback(form,done,phone,context,add){
+ const tech=form.dataset.mode==="tech";
+ const dialog=one("#choose-car"),heading=one("h2",dialog),cancel=one("[data-cancel]",dialog);
+ const oldTitle=heading.textContent,oldCancel=cancel.textContent;
+ const callback=t("Зворотний дзвінок","Обратный звонок","Callback");
+ heading.textContent=t("Що потрібно?","Что вам нужно?","How can we help?");
+ cancel.textContent=t("Скасувати","Отмена","Cancel");
+ dialog.addEventListener("close",()=>{heading.textContent=oldTitle;cancel.textContent=oldCancel},{once:true});
+ const label=tech?t("Описати завдання","Описать задачу","Describe the task"):t("Додати деталь або фото","Добавить деталь или фото","Add a part or photo");
+ decide(phone,[
+   [label,add],
+   [callback,()=>finish(form,done,[callback+" · "+(tech?t("Програмування","Программирование","Programming"):t("Запчастини","Запчасти","Parts")),context,phone])]
+ ]);
 }
 function viewImage(images,index){
  const viewer=one("#viewer");
@@ -156,7 +170,8 @@ function setupTech(form,keepCar){
  let view=home?"":box.dataset.view??page;
  const checkPrice=t("ціну уточнимо","цену уточним","price on request");
  const heading=one(".techHub h1"),title=heading?.textContent,originalTitle=document.title;
- const forModel=v=>groups.find(g=>g.key===classify(v)||(g.key==="zeekr"&&family(v)==="zeekr"&&!/\d/.test(v)));
+ const unspecifiedZeekr=v=>words(v).replace(/\b20[12]\d\b/g,"").trim()==="zeekr";
+ const forModel=v=>groups.find(g=>g.key===classify(v)||(g.key==="zeekr"&&unspecifiedZeekr(v)));
  const questionLabel=t("Запит без моделі","Запрос без модели","Request without a model");
  const unknown=t("Майстер перевірить можливість і ціну до запису.","Мастер проверит возможность и цену до записи.","A technician will confirm availability and price before booking.");
  const goBack=t("Повернутися","Вернуться","Resume");
@@ -165,7 +180,7 @@ function setupTech(form,keepCar){
  const compact=s=>words(s).replaceAll(" ","");
  const options=groups.flatMap(g=>g.opts);
  const featured=groups.flatMap(g=>g.key==="byd"?g.opts.slice(0,1):g.opts).slice(0,6);
- let attach,owner,expandedFor;
+ let attach,owner,expandedFor,manualMake=false;
  const ask=one("[data-ask]",form),issueLabel=one("label[for=issue]",form);
  function showQuestion(open){
    if(!ask)return;
@@ -176,7 +191,7 @@ function setupTech(form,keepCar){
  if(ask)ask.onclick=()=>{showQuestion(true);question.focus({preventScroll:true});question.scrollIntoView({block:"nearest"})};
  const edit=()=>{form.hidden=false;done.hidden=true};
  function choose(model,focus=false){
-   view="";edit();garage.select(model);render(true);
+   manualMake=false;view="";edit();garage.select(model);render(true);
    if(focus)car.focus();
  }
  function chips(root,items,back=false){
@@ -230,9 +245,10 @@ function setupTech(form,keepCar){
      attach=attachments(form,d);
      owner=d;err.textContent="";phone.removeAttribute("aria-invalid");
    }
-   const genericZeekr=family(v)==="zeekr"&& !/\d/.test(v);
+   const genericZeekr=unspecifiedZeekr(v);
    one("[data-clear]",form).hidden=!v;
-   const choices=!v?(home||!d.tasks.size&&!form.classList.contains("showMakes")?[]:featured):genericZeekr?groups.find(x=>x.key==="zeekr").opts:
+   car.placeholder=manualMake?t("Марка, модель і рік","Марка, модель и год","Make, model and year"):genericZeekr?"Zeekr 9X / 8X":t("Наприклад, BYD Song Plus","Например, BYD Song Plus","e.g. BYD Song Plus");
+   const choices=manualMake&&!v?[]:!v?(home||!d.tasks.size&&!form.classList.contains("showMakes")?[]:featured):genericZeekr?groups.find(x=>x.key==="zeekr").opts:
      options.filter(n=>compact(n).includes(compact(v))&&compact(n)!==compact(v));
    chips(one(".suggestCars",form),choices.slice(0,6));
    chips(one(".savedCars",form),garage.saved().map(x=>x.model),true);
@@ -320,7 +336,7 @@ function setupTech(form,keepCar){
      form.classList.add("showMakes");render();
    }
  };
- car.oninput=()=>{view="";garage.type(car.value);render()};
+ car.oninput=()=>{if(car.value.trim())manualMake=false;view="";garage.type(car.value);render()};
  car.onblur=()=>{garage.end()};
  one("[data-clear]",form).onclick=()=>choose("",true);
  question.oninput=()=>{current().value=question.value};
@@ -371,7 +387,7 @@ function setupTech(form,keepCar){
      catalog.scrollIntoView({block:"start"});
    };
    one("[data-other]",catalog).onclick=()=>{
-     edit();car.focus({preventScroll:true});car.select();car.scrollIntoView({block:"center"});
+     edit();manualMake=true;render();car.focus({preventScroll:true});car.select();car.scrollIntoView({block:"center"});
    };
  }
 
@@ -380,6 +396,9 @@ function setupTech(form,keepCar){
    if(attach.blocked())return;
    if(!validPhone(phone.value)){err.textContent=err.dataset.phone;phone.setAttribute("aria-invalid","true");phone.focus();return}
    const d=current();
+   if(!d.tasks.size&&!d.services.size&&!d.value.trim()&&!d.files.length){
+     return offerCallback(form,done,phone.value,d.model.trim(),()=>{showQuestion(true);question.focus()});
+   }
    const explicit=v=>v.match(/zeekr\s*([89])[xх]/i)?.[1];
    const differentModels=explicit(d.model)&&explicit(d.value)&&explicit(d.model)!==explicit(d.value);
    const modelMake=makeIn(d.model),questionMake=differentModels?"Zeekr "+explicit(d.value)+"X":makeIn(d.value);
@@ -401,10 +420,10 @@ function setupTech(form,keepCar){
    }
    const {services,estimates,needsCheck}=quote(d);
    const parts=[
-     phone.value,d.model,...Array.from(d.tasks,id=>tasks[id]),...services,
+     unspecifiedZeekr(d.model)?d.model+" · "+t("модель уточнимо","модель уточним","model to confirm"):d.model,...Array.from(d.tasks,id=>tasks[id]),...services,
      ...estimates.map(line=>t("За прайсом","По прайсу","Listed rate")+" · "+line),
      d.value,d.files.length?t("Файли","Файлы","Files")+" · "+d.files.length:"",
-     needsCheck?unknown:""
+     needsCheck?unknown:"",phone.value
    ];
    err.textContent="";finish(form,done,parts);
    let resume=one(".savedCars",done);
@@ -498,16 +517,7 @@ for(const form of all("form")){
      line.car&&![words(target.car),words(target.brand)].includes(words(line.car))||
      line.references.some(other=>other.car!==target.car));
  }
- function withStock(text,target){
-   const report=analyzeQuote(text,rows);
-   if(report.some(line=>line.references.includes(target)))return text;
-   const hit=report.find(line=>line.stock.some(hit=>hit.item===target&&hit.kind==="name"));
-   if(hit){
-     const at=hit.start+hit.text.length;
-     return text.slice(0,at)+" "+target.sku+text.slice(at);
-   }
-   return [text.trim(),target.car+" — "+target.sku].filter(Boolean).join("\n");
- }
+ const withStock=(text,target)=>addStock(text,target,rows);
  const compatible=product&&source&&fitsCar(source.value,item);
  const inherited=compatible?analyzeQuote(source.value,rows).flatMap(line=>line.references):[];
  const draft=compatible?source:drafts.get(key)||fresh();
@@ -606,6 +616,7 @@ for(const form of all("form")){
      const {stock,estimate,conflict,sideNeeded,mismatch}=line;
      if(conflict){
        const warn=node(match,"div","","line warning");
+       removal(warn,line);
        if(mismatch){
          const side={front:t("передня вісь","передняя ось","front axle"),right:t("праворуч","справа","right"),left:t("ліворуч","слева","left"),center:t("по центру","по центру","centre")}[mismatch.side];
          node(warn,"strong",conflict==="type"?mismatch.sku+" · "+typeWarning:mismatch.sku+" — "+side+". ");
@@ -615,6 +626,8 @@ for(const form of all("form")){
            const before=area.value.slice(0,mismatch.start),after=area.value.slice(mismatch.end);
            replaceText((before.replace(/[,;\s]+$/,"")+(after?"\n"+after.replace(/^[,;\s]+/,""):"")).trim());
          });
+       }else if(line.car&&line.references.length){
+         node(warn,"strong",line.car+" · "+line.references.map(part=>part.sku).join(", ")+" — "+t("перевірте модель","проверьте модель","check the model"));
        }else node(warn,"strong",t("Перевірте авто й артикул. Сумісність уточнимо за VIN.","Проверьте автомобиль и артикул. Уточним совместимость по VIN.","Check the car and part number. We’ll confirm fitment by VIN."));
        action(one(".options",warn)||node(warn,"div","","options"),t("Редагувати","Исправить","Edit"),()=>{area.focus();area.setSelectionRange(line.start,line.start+line.text.length)});
        continue;
@@ -629,12 +642,15 @@ for(const form of all("form")){
          node(one("div",card),"small",t("Лише для центру кришки багажника","Только для центра крышки багажника","For the centre of the tailgate only"));
        if(item.family==="arm"&&report.some(x=>x.bothArms&&x.stock.some(hit=>hit.item===item)))
          node(one("div",card),"small",t("Ціну лівого уточнимо.","Цену левого уточним.","We’ll check the left arm price."));
-       match.append(card);
+       const entry=node(match,"div","","stock-match");
+       entry.append(card);
+       removal(entry,line,item.name+" · "+item.sku);
        summaries.push(item.sku+" · "+one("strong",card).textContent.trim());
      }
      if(stock.length&&!sideNeeded)continue;
      if(!estimate&&!sideNeeded&&(text.length<3||hasVIN&&words(line.text).length===17||words(line.text)===words(make||"")))continue;
      const block=node(match,"div","","line");
+     if(!stock.length)removal(block,line);
      if(estimate){
        const value=estimate.car+" · "+estimate.name+" — "+estimate.price+" "+t("за шт.","за шт.","each");
        node(block,"strong",value,"estimate-note");
@@ -682,6 +698,19 @@ for(const form of all("form")){
  }
  function action(parent,label,run){
    const el=node(parent,"button",label);el.type="button";el.onclick=run;return el;
+ }
+ function removal(container,line,title=line.text){
+   container.classList.add("removable");
+   const remove=action(container,"×",()=>{
+     const next=removePart(area.value,line);
+     if(!replaceText(next))return;
+     const buttons=all(".remove-part",match);
+     (buttons.find(el=>Number(el.dataset.start)>=line.start)||buttons.at(-1)||area).focus({preventScroll:true});
+     if(!buttons.length)box.scrollIntoView({block:"nearest"});
+   });
+   remove.className="remove-part";
+   remove.dataset.start=line.start;
+   remove.setAttribute("aria-label",t("Видалити","Удалить","Remove")+" · "+title);
  }
  function replaceText(text,apply){
    if(text.length>area.maxLength){
@@ -770,7 +799,13 @@ for(const form of all("form")){
      }
      row(car,year.length>1?line.text:label||line.text,estimate&&estimate.price+" "+t("за шт.","за шт.","each"));
    }
-   if(!result.childElementCount)row("",text||t("За фото або списком","По фото или списку","Photo or list"));
+   const vins=text.match(/\b[a-hj-npr-z0-9]{17}\b/gi)||[];
+   if(!result.childElementCount){
+     if(text)node(result,"span",text,"quote-car");
+     row("",t("За фото або списком","По фото или списку","Photo or list"));
+   }else for(const vin of new Set(vins)){
+     if(!result.textContent.includes(vin))node(result,"span","VIN · "+vin,"quote-car");
+   }
    if(text&&seen.size){
      const original=node(result,"details","","original-request");
      node(original,"summary",t("Мій опис","Моё описание","My description"));
@@ -785,6 +820,10 @@ for(const form of all("form")){
   if(!validPhone(tel.value)){
     err.textContent=err.dataset.phone;tel.setAttribute("aria-invalid","true");tel.focus();return;
   }
+  const description=area.value.trim();
+  if(!product&&!draft.files.length&&(!description||!analyzeQuote(description,rows).length||/^(?:vin[\s:–-]*)?[a-hj-npr-z0-9]{17}$/i.test(description))){
+    return offerCallback(form,done,tel.value,description,()=>area.focus());
+  }
   const lines=[requestSummary(),tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
   if(one(".warning",match))lines.push(t("Потрібна перевірка за VIN","Нужна проверка по VIN","VIN check needed"));
   err.textContent="";finish(form,done,lines);
@@ -795,7 +834,14 @@ for(const form of all("form")){
    const options=all("input",picker);
    const selected=()=>options.filter(el=>el.checked);
    const lines=()=>area.value.split("\n");
-   const previous=()=>Object.entries(draft.picks||{}).filter(([,name])=>lines().includes(name));
+   function previous(){
+     const entries=lines();
+     return Object.entries(draft.picks||{}).flatMap(([id,original])=>{
+       const key=pickerKey(original,rows);
+       const matches=entries.filter(value=>pickerKey(value,rows)===key);
+       return matches.length===1?[[id,matches[0]]]:[];
+     });
+   }
    function sync(){
      const n=selected().length;
      apply.disabled=!n&&!previous().length;

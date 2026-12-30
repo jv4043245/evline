@@ -903,7 +903,8 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
 .techBox label span,.techBox small,.offerRow small { color:#52685f; font-weight:550; font-size:13px }
 .techBox.request input,.techBox.request textarea { display:block; width:100%; border-radius:11px; border:1px solid #d0ddd6; background:white; padding:11px 13px; font-size:16px; color:#13221f; min-height:46px; height:auto; margin:0; line-height:1.4 }
 .techBox input::placeholder,.techBox textarea::placeholder { color:#617069; opacity:1 }
-.techBox.request textarea:focus,.techBox.request textarea:not(:placeholder-shown) { height:90px }
+/* Opening a question reserves its full height, including while focus leaves for submit. */
+.techBox.request textarea:not([hidden]) { height:90px }
 .techBox :focus-visible { outline:3px solid #4a9d8b; outline-offset:2px }
 .vehicle { position:relative }
 .techBox.request .vehicle input { padding-right:42px }
@@ -1249,4 +1250,21 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
  .techHub .where:has(.returnRequest:not([hidden])) a { display:none }
  .techHub .where .returnRequest { position:static; transform:none; font-size:13px; min-height:44px; padding:8px 13px; box-shadow:none }
  .techHub .offerRow { scroll-margin-top:52px }
+}
+
+.terms .seller-link { display:inline-flex; align-items:center; min-height:44px; color:var(--green); font-size:15px; text-decoration:underline; text-underline-offset:3px }
+.item .item-promise { margin:0 0 12px; font-size:14px; line-height:1.4; font-weight:650; color:var(--green) }
+.serviceList .group-rate { font-size:14px; color:var(--green); font-weight:750; margin:6px 0 }
+.match .removable { position:relative; min-height:44px; padding-right:46px }
+.match .remove-part { display:grid; place-items:center; text-align:center; border:0; position:absolute; right:0; top:0; padding:0; width:44px; height:44px; font-size:22px; font-weight:600; line-height:1; border-radius:50%; background:transparent; color:#405a52 }
+.match .remove-part:is(:hover,:focus-visible) { background:#e2ede8; color:var(--dark) }
+.match .stock-match .remove-part { top:50%; transform:translateY(-50%) }
+.match .stock-match .product { max-width:none }
+.match .line.removable { padding-block:10px; line-height:1.4 }
+.match .line.removable .options { margin-right:-44px }
+@media(max-width:760px){
+ .fast .switch button { flex:1 1 0; min-width:0; min-height:44px; height:auto; padding:5px 6px; line-height:1.2 }
+ .match .stock-match .product { gap:7px; padding-inline:9px }
+ .match .stock-match .product>svg { display:none }
+ .match .stock-match .product img { max-width:22% }
 }
