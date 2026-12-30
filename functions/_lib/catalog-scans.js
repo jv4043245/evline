@@ -3,15 +3,17 @@ import {matcher,candidate} from './catalog-evidence.js';
 const create=`CREATE TABLE IF NOT EXISTS catalog_scans (
  source TEXT PRIMARY KEY, checked_at TEXT NOT NULL, facts TEXT, stage TEXT NOT NULL
 )`;
-export const sources=`SELECT 'invoice:'||v.id AS source,v.created_at AS stamp,'invoice' AS kind,v.mime AS mime
+export const sources=`SELECT 'invoice:'||v.id AS source,v.created_at AS stamp,'invoice' AS kind,v.mime AS mime,
+ (SELECT group_concat(DISTINCT o.order_number) FROM supplier_document_links l JOIN orders o ON o.id=l.order_id
+ WHERE l.document_id=d.id AND l.archived_at IS NULL AND o.type='parts' AND o.order_number NOT LIKE '%QA%') AS orders
  FROM supplier_documents d JOIN supplier_document_versions v ON v.document_id=d.id AND v.version=d.current_version
  WHERE d.kind='invoice' AND EXISTS (SELECT 1 FROM supplier_document_links l JOIN orders o ON o.id=l.order_id
   WHERE l.document_id=d.id AND l.archived_at IS NULL AND o.type='parts' AND o.order_number NOT LIKE '%QA%')
- UNION ALL SELECT 'image:'||i.id,i.created_at,'image',NULL FROM supplier_request_images i
+ UNION ALL SELECT 'image:'||i.id,i.created_at,'image',NULL,(SELECT order_number FROM orders WHERE id=r.order_id) FROM supplier_request_images i
  JOIN supplier_requests r ON r.id=i.supplier_request_id
  WHERE r.public_number NOT LIKE 'SR-QA-%' AND r.status!='draft'
  AND (i.image_type='quote' OR i.image_type GLOB 'attachment:*:supplier:*')
- UNION ALL SELECT 'room:'||id,created_at,'room',NULL FROM supplier_room
+ UNION ALL SELECT 'room:'||id,created_at,'room',NULL,NULL FROM supplier_room
  WHERE sender='supplier' AND length(attachment)>0 AND json_valid(attachment)`;
 export async function queue(db){
  await db.prepare(create).run();
@@ -71,7 +73,7 @@ export async function saveScan(db,source,parts,data,retry=false){
  await db.prepare(create).run();
  const result=await db.prepare(`INSERT INTO catalog_scans(source,checked_at,stage,facts) VALUES(?,?,?,?)
  ON CONFLICT(source) DO UPDATE SET checked_at=excluded.checked_at,stage=excluded.stage,facts=excluded.facts
- WHERE catalog_scans.stage='error' AND ?=1`)
+ WHERE (catalog_scans.stage='error' OR (catalog_scans.facts='[]' AND excluded.stage='done')) AND ?=1`)
  .bind(source,new Date().toISOString(),stage,JSON.stringify(items),+retry).run();
  if(!result.meta.changes){
   const prev=await db.prepare('SELECT stage,facts FROM catalog_scans WHERE source=?').bind(source).first();
