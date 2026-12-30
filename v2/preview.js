@@ -186,11 +186,42 @@ function setupTech(form,keepCar){
      b.onclick=()=>choose(model);root.append(b);
    }
  }
+ function quote(d){
+   const key=classify(d.model);
+   const group=groups.find(item=>item.key===key);
+   const selected=offers.filter(([id])=>d.services.has(id));
+   const prices=new Map((group?.services||[]).map(([id,,,price])=>[id,price]));
+   const services=selected.map(([id,label])=>label+" · "+(prices.get(id)||checkPrice));
+   const estimates=[];
+   const general=!d.tasks.size&&!selected.length;
+   let needsCheck=general||selected.some(([id])=>!prices.get(id));
+   // General rates are examples, never a quote for an unspecified task.
+   if(general&&view!==key){
+     if(key==="byd")estimates.push(t("Перевірка оновлень за VIN безкоштовна.","Проверка обновлений по VIN бесплатна.","Free VIN check for available updates.")+" "+group.rate);
+     if(key==="lynk")estimates.push(group.services[0][1]+" · "+group.rate);
+   }
+   for(const task of d.tasks){
+     if(selected.some(row=>row[4]===task&&group?.services.includes(row)))continue;
+     if(group?.key==="byd"&&task==="update"){
+       estimates.push(t("Перевірка за VIN безкоштовна. Оновлення всіх блоків ","Проверка по VIN бесплатна. Обновление всех блоков ","Free VIN check. Full module update ")+prices.get("install"));
+     }else if(group?.key==="byd"&&task==="warning"){
+       estimates.push(group.rate);
+     }else if(group?.key==="byd"&&task==="media"){
+       estimates.push(t("Програмування ","Программирование ","Programming ")+prices.get("code"));
+     }else if(group?.key==="lynk"&&task==="media"){
+       estimates.push(group.services[0][1]+" · "+group.rate);
+     }else{
+       needsCheck=true;
+     }
+   }
+   return {key,group,services,estimates,needsCheck};
+ }
  function render(keepPosition=false){
    const stable=(keepPosition||box.contains(document.activeElement))&&catalog&&matchMedia("(max-width:760px)").matches;
    const before=stable?box.getBoundingClientRect().top:0;
    box.dataset.view=view;
-   const d=current(),v=d.model.trim(),key=classify(v),g=groups.find(x=>x.key===key);
+   const d=current(),v=d.model.trim();
+   const {key,group:g,services:selected,estimates,needsCheck}=quote(d);
    if(owner!==d){
      if(car.value!==d.model)car.value=d.model;
      question.value=d.value;phone.value=sharedPhone;showQuestion(!!(d.value||d.files.length||d.rejected.length));
@@ -205,8 +236,6 @@ function setupTech(form,keepCar){
    chips(one(".suggestCars",form),choices.slice(0,6));
    chips(one(".savedCars",form),garage.saved().map(x=>x.model),true);
    for(const btn of all("[data-task]",form))btn.setAttribute("aria-pressed",String(d.tasks.has(btn.dataset.task)));
-   const prices=new Map(offers.map(([id,,,price])=>[id,price]));
-   const selected=offers.filter(([id])=>d.services.has(id)).map(row=>forModel(v)?.services.includes(row)?row:[...row.slice(0,3),checkPrice]);
    const folded=!!selected.length&&!d.tasks.size&&expandedFor!==d;
    one(".techTasks",form).hidden=one("h2",form).hidden=folded;
    one("[data-expand-tasks]",form).hidden=!folded;
@@ -223,22 +252,20 @@ function setupTech(form,keepCar){
      else lines.add(unknown);
    }else if(key==="byd"){
      if(picked("vin"))lines.add(vin);
-     if(has("update")&&!picked("vin")&&!picked("install"))lines.add(t("Перевірка за VIN безкоштовна. Оновлення всіх блоків ","Проверка по VIN бесплатна. Обновление всех блоков ","Free VIN check. Full module update ")+prices.get("install")+".");
-     if(has("warning")&&!picked("diag"))lines.add(g.rate+". "+t("Додайте фото помилки.","Приложите фото ошибки.","Attach a photo of the warning."));
-     if(has("media")&&!picked("code"))lines.add(t("Програмування ","Программирование ","Programming ")+prices.get("code")+". "+t("Мови й карти залежать від версії ПЗ.","Языки и карты зависят от версии ПО.","Languages and maps depend on the software version."));
-     if(!d.tasks.size&&!selected.length)lines.add(t("Перевірка оновлень за VIN безкоштовна.","Проверка обновлений по VIN бесплатна.","Free VIN check for available updates.")+" "+g.rate+".");
+     if(has("warning")&&!picked("diag"))lines.add(t("Додайте фото помилки.","Приложите фото ошибки.","Attach a photo of the warning."));
+     if(has("media")&&!picked("code"))lines.add(t("Мови й карти залежать від версії ПЗ.","Языки и карты зависят от версии ПО.","Languages and maps depend on the software version."));
    }else if(key==="lynk"&&(!d.tasks.size||has("media"))&&!picked("lynk")){
-     lines.add(g.services[0][1]+" · "+g.rate+". "+t("Додайте фото версії ПЗ.","Приложите фото версии ПО.","Attach a photo of the software version."));
+     lines.add(t("Додайте фото версії ПЗ.","Приложите фото версии ПО.","Attach a photo of the software version."));
    }else if(key==="zeekr"){
-     lines.add(g.rate+". "+t("Додайте фото екрана «Про систему».","Приложите фото экрана «О системе».","Attach a photo of the About screen."));
+     lines.add(t("Додайте фото екрана «Про систему».","Приложите фото экрана «О системе».","Attach a photo of the About screen."));
    }
-   if(g&&(has("module")||key!=="byd"&&(has("update")||has("warning"))))lines.add(unknown);
+   if(g&&needsCheck&&(d.tasks.size||selected.length))lines.add(unknown);
    if(catalog&&g&&!d.tasks.size&&!selected.length&&!genericZeekr&&view===key)lines.clear();
    const vinMode=picked("vin");
    one("span",ask).textContent=vinMode?t("Додати VIN або фото","Добавить VIN или фото","Add VIN or photo"):t("Фото або запитання","Фото или вопрос","Photo or question");
    issueLabel.textContent=vinMode?t("VIN або запитання","VIN или вопрос","VIN or question"):t("Питання майстру","Вопрос мастеру","Question for the technician");
    question.placeholder=vinMode?t("VIN можна повідомити пізніше","VIN можно сообщить позже","You can provide the VIN later"):t("Опишіть задачу","Опишите задачу","Describe the issue");
-   for(const [,label,,price] of selected)notice(tip,label+(price?" · "+price:""));
+   for(const line of [...selected,...estimates])notice(tip,line);
    for(const line of lines)notice(tip,line);
    if(g&&home&&v){
      const a=document.createElement("a");a.href=new URL(g.key+"/#services",one("[data-hub]",box).href);a.textContent=g.name+" · "+t("Усі послуги →","Все услуги →","All services →");tip.append(a);
@@ -371,7 +398,13 @@ function setupTech(form,keepCar){
        [t("Змінити питання","Изменить вопрос","Edit question"),()=>{showQuestion(true);question.focus()}]
      ]);return
    }
-   const parts=[phone.value,d.model,...Array.from(d.tasks,id=>tasks[id]),...offers.filter(([id])=>d.services.has(id)).map(row=>row[1]+" · "+(forModel(d.model)?.services.includes(row)&&row[3]||checkPrice)),d.value,d.files.length?t("Файли","Файлы","Files")+" · "+d.files.length:""];
+   const {services,estimates,needsCheck}=quote(d);
+   const parts=[
+     phone.value,d.model,...Array.from(d.tasks,id=>tasks[id]),...services,
+     ...estimates.map(line=>t("За прайсом","По прайсу","Listed rate")+" · "+line),
+     d.value,d.files.length?t("Файли","Файлы","Files")+" · "+d.files.length:"",
+     needsCheck?unknown:""
+   ];
    err.textContent="";finish(form,done,parts);
    let resume=one(".savedCars",done);
    if(!resume){resume=document.createElement("div");resume.className="savedCars";done.append(resume)}

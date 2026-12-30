@@ -767,7 +767,7 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
 }
 @media(max-width:760px){
  .parts-contact { justify-content:center; gap:0 12px; text-align:center }
- .price-nav a { font-size:13px; padding:10px }
+ .price-nav a { font-size:13px; padding:10px 7px }
  .help-group .accident { padding:0 18px 12px }
  .fast .tools span { display:block; font-size:11px }
  .fast .tools { flex-wrap:wrap; gap:0 4px }
@@ -775,7 +775,7 @@ body .fast .cta{margin-top:7px}body .heroes{gap:7px}
 }
 @media(max-width:374px){
  .price-nav { gap:4px }
- .price-nav a { font-size:12px; padding:9px 6px }
+ .price-nav a { font-size:12px; padding:9px 4px }
  .catalog-quote .tools button { font-size:12px }
  .catalog-quote .tools button svg { display:none }
 }
