@@ -1,11 +1,124 @@
 const $=id=>document.getElementById(id);
-const labels={auto:'Автоціна',hold:'Автоціна на паузі',archive:'Ціна в архіві',check:'Звірити нову ціну',all:'Усі',mentioned:'Є в листуванні',listed:'На сайті · з історії',duplicate:'Повтор',review:'Перевірити',visible:'На сайті',waiting:'Очікуємо',draft:'Чернетка',refresh:'Оновити ціну',hidden:'Приховано'};
+const marketLabels={enriched:'Збагачення',reference:'Ціни магазинів',photoLead:'Джерела фото',unmatched:'Без джерела',resolve:'Звірити',ready:'Наша ціна',livePhoto:'Фото на сайті'};
+function linkedFiles(x){
+ return documents.filter(f=>f.kind!=='invoice'&&(f.orders&&f.orders===x.number||f.items.some(i=>i.sku===x.sku&&!i.unknown&&!['used','conflict'].includes(i.decision))));
+}
+function flags(x){
+ const m=x.market;
+ return {enriched:true,reference:m?.current,photoLead:m?.photo&&!m.ignored||linkedFiles(x).length>0,
+  unmatched:!m?.url||m.ignored,resolve:x.checkPrice||m?.hold||m?.error||(!m?.ignored&&m?.price&&!m.current),
+  ready:x.priceChecked&&x.pair,livePhoto:x.edit.photo?.sku===x.sku&&x.edit.photo?.car===x.car};
+}
+function dashboard(){
+ const list=rows.filter(x=>x.state==='listed'&&x.reviewed);
+ const counts=Object.keys(marketLabels).map(k=>[k,list.filter(x=>flags(x)[k]).length]);
+ $('market-stats').innerHTML=counts.map(([k,n])=>'<button type="button" data-show="'+k+'" aria-pressed="'+($('filter').value===k)+'">'+marketLabels[k]+' <strong>'+n+'</strong></button>').join('');
+}
+$('market-stats').onclick=e=>{
+ const key=e.target.closest('button')?.dataset.show;
+ if(!key)return;
+ $('search').value='';$('filter').value=key;render();
+};
+function link(url,label){
+ if(!url)return '';
+ return '<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(label||new URL(url).hostname)+' ↗</a> ';
+}
+function marketBlock(x){
+ const m=x.market;
+ const btn=(k,title)=>'<button type="button" data-market="'+k+'" data-ref="'+esc(x.id)+'">'+title+'</button>';
+ let html='';
+ if(m){
+  const state={stock:'у наявності',order:'під замовлення',out:'немає в наявності',unknown:'статус невідомий'}[m.status];
+  const signal=m.ignored?'Джерело виключено':m.current?'Орієнтир магазину':m.price?'Архів магазину':'';
+  if(m.price)html+='<strong>'+signal+' · '+esc(m.price)+' '+esc(m.currency)+'</strong><small>'+esc(m.at.slice(0,10))+' · '+esc(state)+(m.delivery?' · '+esc(m.delivery)+' дн.':'')+'</small>';
+  if(m.delta!=null)html+='<small>Наша ціна відносно магазину '+(m.delta>0?'+':'')+m.delta.toFixed(1)+'%</small>';
+  if(m.hold)html+='<b class="warn">Звірити перед автоціною</b>';
+  if(m.error)html+='<small class="warn">'+(m.error==='identity'?'Змінився товар або номер':'Не вдалося оновити ціну')+'</small>';
+  if(m.url)html+='<div>'+link(m.url)+(m.photo&&!m.ignored?' · фото для звірки':'')+'</div>';
+  html+='<small>'+esc(m.note)+'</small>';
+  html+='<details><summary>Джерела та перевірка</summary>'+esc(m.vendorTitle||'')+'<div>'+m.links.map(u=>link(u)).join('')+'</div>';
+  if(m.automatic&&!m.ignored)html+='<p>Період перевірки · '+(m.weekly?'7':'30')+' днів</p>'+btn('refresh','Оновити ціну магазину')+btn('weekly',m.weekly?'Щомісяця':'Щотижня');
+  if(m.url)html+=btn('ignore',m.ignored?'Повернути джерело':'Виключити джерело');
+  if(m.conflict&&!m.error)html+=btn('verified','Збіг перевірено');
+  if(m.previous)html+='<small>Попередній запис · '+esc(m.previous.changed?.slice(0,10))+' '+esc(m.previous.price||'')+' '+esc(m.previous.currency||'')+'</small>'+btn('rollback','Відновити запис');
+  html+='</details>';
+ }
+ if(!m?.url)html='<small>Немає перевіреного джерела ціни</small>'+html;
+ return '<div class="market">'+html+'<div class="related" data-ref="'+esc(x.id)+'"></div><details><summary>Додати своє фото</summary><input aria-label="Власне фото" type="file" accept="image/jpeg,image/png,image/webp" data-own="'+esc(x.id)+'"><div></div></details><output role="status"></output></div>';
+}
+async function marketApi(body){
+ const response=await fetch('/api/admin/catalog-market',{method:'POST',headers:{authorization:'Bearer '+localStorage.getItem('evline_admin_token'),'content-type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+ if(!response.ok)throw Error('Перевірте дані або оновіть сторінку');
+ return response.json();
+}
+let checking=false;
+async function syncMarket(){
+ if(checking)return;
+ checking=true;
+ const status=$('market-state'),button=$('market-check');
+ button.disabled=true;
+ let count=0,errors=0,done=false;
+ try{
+  for(let i=0;i<40&&!done;i++){
+   status.textContent='Перевіряємо джерела… '+count;
+   const result=await marketApi({action:'tick'});
+   count+=result.count||0;errors+=Number(!!result.error);done=result.done;
+   if(!done)await new Promise(r=>setTimeout(r,1200));
+  }
+  status.textContent=(done?'Перевірку завершено':'Є ще джерела')+' · оброблено '+count+(errors?' · помилок '+errors:'');
+  if(count){
+   // Don't silently destroy partially edited forms.
+   const refresh=document.createElement('button');
+   refresh.textContent='Показати зміни';refresh.onclick=()=>location.reload();
+   status.append(' ',refresh);
+  }
+ }catch(e){status.textContent=e.message}
+ finally{checking=false;button.disabled=false}
+}
+$('market-check').onclick=syncMarket;
+$('cards').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-market]');
+ if(!b)return;
+ const x=rows.find(r=>r.id===b.dataset.ref),action=b.dataset.market;
+ if(action==='verified'&&!confirm('Звірено повний код, марку, модель, призначення, сторону та комплектність? Це зніме обмеження для автоціни.'))return;
+ if(action==='rollback'&&!confirm('Повернути попередню версію орієнтира та налаштувань?'))return;
+ b.disabled=true;
+ try{
+  await marketApi({action,sku:x.sku,version:x.market.version,checked:action==='verified'});
+  await load();
+ }catch(err){b.closest('.market').querySelector('output').textContent=err.message;b.disabled=false}
+});
+$('cards').addEventListener('change',async e=>{
+ const file=e.target.files?.[0],id=e.target.dataset.own;
+ if(!id)return;
+ const box=e.target.nextElementSibling;box.replaceChildren();
+ if(!file)return;
+ if(file.size>12582912||!/^image\/(jpeg|png|webp)$/.test(file.type)){box.textContent='Оберіть JPEG, PNG або WebP до 12 МБ';return}
+ const open=document.createElement('button');open.hidden=true;box.append(open);
+ const view=document.createElement('div');box.append(view);
+ await preview({source:'own',kind:'own'},open,view,id,file);
+});
+function related(){
+ dashboard();
+ for(const el of document.querySelectorAll('.related')){
+  const x=rows.find(r=>r.id===el.dataset.ref);
+  el.replaceChildren();
+  for(const f of linkedFiles(x)){
+   const b=document.createElement('button'),view=document.createElement('div');
+   b.textContent='Звірити вкладення · '+f.stamp.slice(0,10);
+   b.onclick=()=>preview(f,b,view,x.id);el.append(b,view);
+  }
+ }
+}
+
+const labels={...marketLabels,auto:'Автоціна',hold:'Автоціна на паузі',archive:'Ціна в архіві',check:'Звірити нову ціну',all:'Усі',mentioned:'Є в листуванні',listed:'На сайті · з історії',duplicate:'Повтор',review:'Перевірити',visible:'На сайті',waiting:'Очікуємо',draft:'Чернетка',refresh:'Оновити ціну',hidden:'Приховано'};
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 let rows=[],started=false,documents=[];
 function matches(x,key){
  if(key==='all'||x.state===key)return true;
  if(key==='mentioned')return x.mentioned;
  if(x.state!=='listed')return false;
+ if(key in marketLabels)return x.reviewed&&flags(x)[key];
  return {auto:x.audit?.auto,hold:!x.audit?.auto,archive:x.audit?.unit>0,check:x.checkPrice}[key];
 }
 async function api(body){
@@ -21,11 +134,11 @@ async function load(){
  f.innerHTML=Object.entries(labels).map(([k,l])=>`<option value="${k}">${l} · ${rows.filter(x=>matches(x,k)).length}</option>`).join('');
  f.value=v||'all';render();
  $('incoming').textContent=data.incoming?.length?'Нові номери з повідомлень для перевірки — '+data.incoming.map(i=>i.sku).join(', '):'';
- if(!started){started=true;readFiles()}
+ if(!started){started=true;readFiles();syncMarket()}
  }catch(e){$('status').textContent=e.message}
 }
 function render(){
- $('cards').innerHTML=rows.filter(x=>matches(x,$('filter').value)&&[x.car,x.number,x.title,x.sku].join(' ').toLowerCase().includes($('search').value.toLowerCase())).map(x=>`<article>
+ $('cards').innerHTML=rows.filter(x=>matches(x,$('filter').value)&&[x.car,x.number,x.title,x.sku,x.reviewed?.alias].join(' ').toLowerCase().includes($('search').value.toLowerCase())).map(x=>`<article>
  ${x.mentioned?'<b>Артикул є у відповіді постачальника</b>':''}
  <small>${esc(x.number)} · ${labels[x.state]} · ${esc(x.quoted.slice(0,10))}</small>
  <b>${esc(x.car)} · ${esc(x.title)}</b>${esc(x.sku||'Без артикула')} ${esc(x.variant)}
@@ -77,6 +190,7 @@ function facts(x){
  if(x.state!=='listed')return '';
  const a=x.audit;
  return `<div class="facts">
+ ${marketBlock(x)}
  ${a?.unit?'Архів · '+esc(a.unit)+' '+esc(a.cc)+' / шт.':''}
  ${x.checkPrice?'<b class="warn">Ціни відрізняються. Перевірте вручну.</b>':''}
  ${[...x.offers||[],...x.hints||[]].map(h=>'<small>'+kinds[h.kind]+' · '+esc(h.date?.slice(0,10))+(h.unit?' · '+esc(h.unit)+' ¥ / шт.':'')+(h.strict?'':' · звірити')+'</small>').join('')}
@@ -121,6 +235,7 @@ historyFile.onchange=async()=>{
  }catch(err){result.textContent=err.message}
 };
 function attachFacts(){
+ related();
  for(const el of document.querySelectorAll('.evidence')){
   const lines=[];
   for(const f of documents)for(const i of f.items)if(i.sku===el.dataset.sku){
@@ -182,12 +297,12 @@ async function readFiles(){
   await enqueue(local.release);
  }catch(err){status.textContent=err.message}
 }
-async function preview(f,button,box){
+async function preview(f,button,box,id,file){
  if(box.firstChild){box.replaceChildren();button.textContent='Переглянути';return}
  button.disabled=true;
  let url;
  try{
-  const blob=await evidence(null,f.source);
+  const blob=file||await evidence(null,f.source);
   url=URL.createObjectURL(blob);
   if(blob.type==='application/pdf'){
    const link=document.createElement('a');link.href=url;link.download='invoice.pdf';link.click();
@@ -195,13 +310,15 @@ async function preview(f,button,box){
   }
   const img=new Image();img.src=url;await img.decode();box.append(img);button.textContent='Закрити';
   if(f.kind==='invoice')return;
-  const choices=rows.filter(r=>r.state==='listed'&&r.reviewed);
+  const choices=rows.filter(r=>r.state==='listed'&&r.reviewed&&!r.market?.conflict&&(!id||id===r.id));
+  if(!choices.length){tools.textContent='Спочатку звірте відповідність деталі.';return}
   const tools=document.createElement('div');box.append(tools);
   tools.innerHTML=`<select aria-label="Деталь для фото"><option value="">Оберіть деталь</option>
     ${choices.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.sku+' · '+x.car+' · '+x.title)+'</option>').join('')}</select>
     <label><input type="checkbox"> Звірено деталь і право публікації. Без документів, цін, VIN та контактів.</label>
     <button disabled>Опублікувати копію фото</button><output></output>`;
   const pick=tools.querySelector('select'),ok=tools.querySelector('input'),publish=tools.querySelector('button');
+  if(id){pick.value=id;pick.disabled=true}
   pick.onchange=()=>{ok.checked=false;publish.disabled=true};
   ok.onchange=()=>{publish.disabled=!pick.value||!ok.checked};
   publish.onclick=async()=>{
@@ -213,7 +330,7 @@ async function preview(f,button,box){
      const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
      let image=canvas.toDataURL('image/jpeg',.78);
      if(image.length>500000)image=canvas.toDataURL('image/jpeg',.58);
-     await evidence({action:'photo',source:f.source,id:row.id,sku:row.sku,image,approved:ok.checked});
+     await evidence({action:'photo',source:f.source,id:row.id,sku:row.sku,car:row.car,own:!!file,image,approved:ok.checked});
      tools.textContent='Копію опубліковано · '+row.sku;await load();
     }catch(err){tools.querySelector('output').textContent=err.message;publish.disabled=false}
   };

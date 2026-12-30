@@ -70,9 +70,14 @@ export async function onRequestPost({env,request}){
  if(p.action==='photo'||p.action==='remove'){
   const removing=p.action==='remove';
   if(!removing){
+   if(row.market?.conflict||row.market?.error==='identity')return fail();
    if(p.approved!==true||typeof p.image!=='string'||p.image.length>500000||!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(p.image))return fail();
-   const f=(await queue(db)).find(x=>x.source===p.source);
-   if(!f||f.kind==='invoice')return fail();
+   if(p.source==='own'){
+    if(p.own!==true||p.car!==row.car)return fail();
+   }else{
+    const f=(await queue(db)).find(x=>x.source===p.source);
+    if(!f||f.kind==='invoice')return fail();
+   }
   }
   await db.prepare('CREATE TABLE IF NOT EXISTS catalog_photos(id TEXT PRIMARY KEY, source TEXT NOT NULL, jpeg TEXT NOT NULL)').run();
   const id=crypto.randomUUID();

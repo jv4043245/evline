@@ -1,3 +1,4 @@
+import {guard} from './catalog-market.js';
 import {reconcile,ownershipSQL,messagesSQL,addMessages} from './catalog-evidence.js';
 import {enrich,historicalCard} from './reviewed-parts.js';
 import {catalogRates} from './catalog-rate.js';
@@ -146,6 +147,7 @@ export async function catalog(db,admin=false,skipRates=false){
  if(parts.length){
    const owners=rows.some(x=>x.id.startsWith('q:'))?(await db.prepare(ownershipSQL).all()).results:[];
    reconcile(rows,parts,owners,fx,prices);
+   guard(rows,map,admin);
  }
  let incoming=[];
  if(admin){

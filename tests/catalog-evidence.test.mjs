@@ -154,3 +154,103 @@ test('reviewed paid invoice lines without a SKU in the request, no private field
  db.exec("UPDATE supplier_payments SET status='canceled'");
  assert.equal((await catalog(DB,false,true)).items.length,0);
 });
+
+import {onRequestPost as market} from '../functions/api/admin/catalog-market.js';
+import {discover,product,guard,current,shop} from '../functions/_lib/catalog-market.js';
+const url='https://mahina.in.ua/catalog/byd-yuan-up/part_12345789_00/';
+const item={car,sku,title:part.uk,alias:'',url,links:[],vendorTitle:'BYD original',vendorSku:sku,price:1500,currency:'UAH',status:'stock',delivery:'',at:before,photo:true,conflict:false,note:'private benchmark'};
+test('market observations: dry run, exact identity, no public leaks, collisions and rollback',async()=>{
+ const {DB,db,post}=await fixture();
+ const send=body=>market({env:{DB},request:{json:async()=>body}});
+ const seed=(x,apply=true)=>send({action:'seed',items:[x],apply});
+ for(const bad of [{url:'http://127.0.0.1/'},{links:['javascript:alert(1)']},{url:'https://mahina.in.ua@other.net/'},{title:'Двері'},{car:'BYD Han'},{alias:'test'},{at:'2099-04-01'},{currency:'EUR'}])
+   assert.equal((await seed({...item,...bad})).status,422);
+ const get=async()=>(await catalog(DB,true,true)).rows.find(x=>x.sku===sku&&x.reviewed);
+ assert.deepEqual(await (await seed(item,false)).json(),{count:1,applied:0});
+ assert.equal((await get()).market,undefined);
+ assert.deepEqual(await (await seed(item)).json(),{count:1,applied:1});
+ assert.equal((await seed(item)).status,422);
+ const a=(await get()).market;
+ assert.ok(a.current&&a.automatic);
+ const update={action:'weekly',sku,version:a.version};
+ assert.equal((await send(update)).status,200);
+ assert.equal((await send(update)).status,422);
+ const b=(await get()).market;
+ assert.equal(b.weekly,true);
+ assert.equal((await send({action:'rollback',sku,version:b.version})).status,200);
+ assert.ok(!(await get()).market.weekly);
+ assert.doesNotMatch(JSON.stringify(await catalog(DB,false,true)),/benchmark|mahina|1500|vendor|market/);
+ assert.equal(db.prepare('SELECT count(*) n FROM supplier_reads').get().n,0);
+ const pic={id:'o:b',sku,car,action:'photo',approved:true,source:'own',image:'data:image/jpeg;base64,/9j/2Q=='};
+ assert.equal((await post(pic)).status,422);
+ assert.equal((await post({...pic,own:true,car:'wrong'})).status,422);
+ assert.equal((await post({...pic,own:true})).status,200);
+});
+test('automatic prices vetoed on conflict or deviation, never inferred from retail',()=>{
+ const check=(change={},m={})=>{
+  const row={sku,car,title:part.uk,state:'listed',reviewed:part,priceChecked:true,origin:'quote',pair:{uah:1850},...change};
+  guard([row],new Map([['market:'+sku,{...item,...m}]]),false);
+  assert.equal(row.market,undefined);
+  return row.priceChecked;
+ };
+ assert.equal(check(),false);
+ assert.equal(check({origin:'manager'}),true);
+ assert.equal(check({pair:{uah:1800}}),true);
+ assert.equal(check({pair:{uah:1000}}),false);
+ assert.equal(check({priceChecked:false}),false);
+ assert.equal(check({}, {currency:'USD'}),true);
+ assert.equal(check({}, {status:'out'}),true);
+ assert.equal(check({}, {ignored:true}),true);
+ assert.equal(check({}, {at:'2022-07-01'}),true);
+ assert.equal(check({pair:{uah:1500}},{conflict:true}),false);
+ assert.equal(check({pair:{uah:1500}},{error:'identity'}),false);
+ assert.ok(!current({...item,weekly:true},Date.parse(before)+7*86400000));
+});
+test('product identification uses main product fields, visible delivery, matching prices and exact revisions',()=>{
+ const ld={'@type':'Product',name:item.vendorTitle,sku,image:['image.jpg'],offers:{price:1500,priceCurrency:'UAH',url,availability:'InStock'}};
+ const doc=p=>'<script type="application/ld+json">'+JSON.stringify(p)+'</script><div>Поставка 90 днів</div>1 500 грн';
+ assert.equal(product(doc(ld),item).delivery,'90');
+ assert.equal(product(doc(ld),item).status,'order');
+ assert.throws(()=>product(doc({...ld,sku:sku+'X'}),item));
+ assert.throws(()=>product(doc({...ld,name:'Other'}),item));
+ assert.throws(()=>product(doc(ld).replace('1 500','1 400'),item));
+ assert.throws(()=>product(doc(ld)+doc(ld),item));
+ assert.equal(shop('https://mahina.in.ua/catalog/category/item/?r=0'),false);
+ assert.deepEqual(discover('<loc>'+url+'</loc>',[part]),[[sku,url]]);
+ assert.deepEqual(discover('<loc>'+url.replace('_00/','_00_x/')+'</loc>',[part]),[]);
+ assert.deepEqual(discover('<loc>'+url+'</loc>',[part,{...part,sku:'NEW-12345',alias:sku}]),[]);
+});
+
+test('monthly scan: discover a missing source, verify exact product, hold for review and preserve old offer on failure',async t=>{
+ const {DB}=await fixture();
+ const call=async p=>(await market({env:{DB},request:{json:async()=>p}})).json();
+ const tick=()=>call({action:'tick'});
+ const get=async()=>(await catalog(DB,true,true)).rows.find(x=>x.reviewed).market;
+ const replies=[
+  '<loc>https://mahina.in.ua/sitemap-products-ru.part4.xml</loc>',
+  '<urlset><loc>'+url+'</loc></urlset>',
+  '<script type="application/ld+json">'+JSON.stringify({'@type':'Product',sku,name:'BYD original',image:['x'],offers:{price:1500,priceCurrency:'UAH',url}})+'</script>В наличии 1 500 грн'
+ ];
+ const urls=[];
+ t.mock.method(globalThis,'fetch',async (target,options)=>{
+   urls.push(target);assert.equal(options.redirect,'error');
+   assert.equal(options.headers.authorization,undefined);
+   return new Response(replies.shift());
+ });
+ assert.equal((await tick()).done,false);
+ assert.equal((await tick()).count,1);
+ assert.equal((await get()).conflict,true);
+ assert.equal((await tick()).error,false);
+ assert.equal((await get()).price,1500);
+ assert.equal((await tick()).done,true);
+ assert.equal(urls.length,3);
+ assert.equal(urls[2],url);
+ const m=await get();
+ assert.equal((await call({action:'verified',sku,version:m.version,checked:true})).ok,true);
+ assert.equal((await get()).conflict,false);
+ DB.prepare("UPDATE catalog_edits SET data=json_set(data,'$.attempt',1,'$.at','2020-01-01') WHERE source_id=?").bind('market:'+sku).run();
+ assert.equal((await tick()).error,true);
+ assert.equal((await get()).price,1500);
+ assert.equal((await get()).current,false);
+ assert.equal((await tick()).done,true);
+});
