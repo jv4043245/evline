@@ -1,6 +1,6 @@
 import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from '../cash.js?v=3';
-import {installReplies,replyButton,combinedReply} from '../client-reply.js?v=1';
-import {newRequest} from './new-request.js?v=1';
+import {installReplies,replyButton,combinedReply} from '../client-reply.js?v=2';
+import {newRequest} from './new-request.js?v=2';
 installReplies(api);
 const newButton='<button type="button" class="pt-new" data-create-request>+ Новая заявка</button>';
 const main=document.querySelector('main'), logout=document.querySelector('#logout');

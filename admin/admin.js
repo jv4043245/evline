@@ -1,4 +1,4 @@
-import {installReplies,replyButton,combinedReply} from './client-reply.js?v=1';
+import {installReplies,replyButton,combinedReply} from './client-reply.js?v=2';
 installReplies((path,body)=>api(path,{method:'POST',body:JSON.stringify(body)}));
 import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from './cash.js?v=3';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';

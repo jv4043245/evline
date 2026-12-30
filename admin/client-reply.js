@@ -127,6 +127,7 @@ function openReply(context,post){
         <label>Подставить цену в<select data-target></select></label>
         <div data-offers></div>
       </details>
+      <label hidden data-review-check><input type="checkbox"> Я сверил варианты и замечания с сообщением поставщика</label>
       <b>Клиент увидит</b><div class="pt-preview" data-text></div>
       <small role="status" data-state></small>
       <button type="button" class="pt-main" data-copy disabled>Скопировать ответ</button>
@@ -141,7 +142,10 @@ function openReply(context,post){
     target.value=entries[selected]?selected:'0';
     const output=customerText(q('[data-intro]').value,entries,unit.value);
     q('[data-text]').textContent=output||[q('[data-intro]').value,...entries.map(l=>'• '+(l.description.trim()||'Описание')+' — '+(l.price.trim()||'ваша цена')+' '+currency[unit.value])].join('\n');
-    q('[data-state]').textContent=output?'':'Заполните описание и розничную цену каждого варианта.';copy.disabled=!output;
+    const review=q('[data-review-check]');
+    const unchecked=!review.hidden&&!review.querySelector('input').checked;
+    q('[data-state]').textContent=!output?'Заполните описание и розничную цену каждого варианта.':unchecked?'Подтвердите проверку описания.':'';
+    copy.disabled=!output||unchecked;
     for(const b of d.querySelectorAll('[data-delete]'))b.hidden=entries.length<=1;
   }
   function add(description=''){
@@ -156,7 +160,13 @@ function openReply(context,post){
     q('[data-ai]').textContent=data?.variants?.length?'Черновик ИИ. Сверьте варианты и дефекты с ответом поставщика.':'Заполните варианты по сообщению выше.';
     q('[data-editor]').hidden=false;
     q('[data-intro]').parentElement.before(q('[data-market]'));
-    q('[data-intro]').value=data?.part?'Можем предложить '+data.part+':':'Можем предложить следующие варианты:';
+    if(data?.review?.length){
+      q('[data-ai]').textContent='Проверьте, всё ли учтено: '+data.review.join(', ')+'. При необходимости добавьте вариант или поправьте описание.';
+      q('[data-ai]').className='pt-source';
+      q('[data-review-check]').hidden=false;
+      q('[data-review-check] input').onchange=sync;
+    }
+    q('[data-intro]').value=data?.part?'По вашему запросу «'+data.part+'» можем предложить:':'Можем предложить следующие варианты:';
     if(data?.variants?.length)data.variants.forEach(add);else add();
     setupMarket(d,{...context,part:context.part||data?.part||''},post,sync);
   }
