@@ -1,8 +1,9 @@
+import {attachLookup} from '../../_lib/photo-lookup.js';
 import {queue} from '../../_lib/catalog-scans.js';
 import {catalog,ensureCatalog,sourceSQL,expand} from '../../_lib/order-catalog.js';
 import {parseParts,readParts} from '../../_lib/reviewed-parts.js';
 import {json} from '../../_lib/http.js';
-export async function onRequestGet({env}){return json(await catalog(env.DB,true))}
+export async function onRequestGet({env}){return json(await attachLookup(env.DB,await catalog(env.DB,true)))}
 export async function onRequestPost({env,request}){
  const db=env.DB,p=await request.json();
  const fail=msg=>json({error:msg},{status:422});
