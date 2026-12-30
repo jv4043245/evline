@@ -49,7 +49,7 @@ SELECT l.*,o.order_number,o.status,
  ORDER BY l.quoted DESC,l.id`;
 const day=86400000;
 const safeCar=/^(BYD|Denza|Zeekr|Geely|Lynk & Co|Xiaomi|Xpeng|NIO|Jetour|Chery|Volkswagen|Toyota|Audi|BMW|Li Auto|Avatr|Tesla|Leapmotor|Hongqi|Voyah|Honda|Mazda|Ford|Smart|Kia|Hyundai)( (?:[a-z0-9.-]{1,10})){1,5}$/i;
-const safePart=/^(?=.{2,90}$)(?:(?:передн[а-яії]+|задн[а-яії]+|лев[а-я]+|лів[а-яі]+|прав[а-яії]+|нижн[а-яії]+|верхн[а-яії]+|в сборе|у зборі|стойка|стійка|дверь|двері|бампер|крыло|крило|фара|фонарь|ліхтар|поворотный|кулак|подвески|рычаг|важіль|диск|колеса|капот|стекло|скло|амортизатор|крышка|лючок|зарядки|пиропредохранитель|підкрилок|подкрылок|зеркало|дзеркало|молдинг|лобовое|лобового|накладка|датчик|панель|ручка|двери|дверей|радиатор|радіатор|решетка|бампера|ступица|подшипник|тормозной|колодки|насос|камер[аы]|крепление|компрессор|кронштейн|мотор|фильтр|масла|двигателя|клипса|пружина|стабилизатора|рулевая|тяга|проводов|коса|противотуманный|колпак|фаркоп|бачок|арки|деталь)(?: |$)){1,9}$/iu;
+const safePart=/^(?=.{2,90}$)(?:(?:передн[а-яії]+|задн[а-яії]+|лев[а-я]+|лів[а-яі]+|прав[а-яії]+|нижн[а-яії]+|верхн[а-яії]+|в сборе|у зборі|амортизационная|зарядного|порта|стойка|стійка|дверь|двері|бампер|крыло|крило|фара|фонарь|ліхтар|поворотный|кулак|подвески|рычаг|важіль|диск|колеса|капот|стекло|скло|амортизатор|крышка|лючок|зарядки|пиропредохранитель|підкрилок|подкрылок|зеркало|дзеркало|молдинг|лобовое|лобового|накладка|датчик|панель|ручка|двери|дверей|радиатор|радіатор|решетка|бампера|ступица|подшипник|тормозной|колодки|насос|камер[аы]|крепление|компрессор|кронштейн|мотор|фильтр|масла|двигателя|клипса|пружина|стабилизатора|рулевая|тяга|проводов|коса|противотуманный|колпак|фаркоп|бачок|арки|деталь)(?: |$)){1,9}$/iu;
 const clean=v=>String(v||'').trim().replace(/\s+/g,' ');
 const validSku=s=>/^[a-z\d][a-z\d./-]{4,28}$/i.test(s)&&/\d/.test(s)&&!/^0+$|^0\d{9}$|^380\d{9}$|^[a-z\d]{17}$/i.test(s);
 const money=n=>Math.round(n*100)/100;
@@ -65,21 +65,33 @@ export function expand(rows){
  return rows.flatMap(x=>{
    if(!x.id.startsWith('o:'))return [x];
    const found=new Map();
-   for(const part of String(x.title||'').split(/(?:\n| {2,})+/)){
-     const a=part.trim().match(/^([^—]{2,95}) — арт\. ([a-z0-9-]{5,28}) — ([\d ]+) ¥, оригинал$/i);
-     const b=part.trim().match(/^([a-z0-9-]{5,28}) — ([^—]{2,95}) — (\d+) шт\. × ([\d ]+) ¥ = ([\d ]+) ¥, оригинал$/i);
-     if(!a&&!b)continue;
-     const title=a?a[1]:b[2],sku=a?a[2]:b[1],qty=b?Number(b[3]):1,cost=Number((a?a[3]:b[4]).replaceAll(' ',''));
-     if(!validSku(sku)||!qty||!cost||(b&&qty*cost!==Number(b[5].replaceAll(' ',''))))continue;
-     const id=x.id+':'+sku;
+   const parts=String(x.title||'').split(/\n| {2,}|(?<=¥|оригинал) (?=[A-Z0-9-]{5,28} — )/);
+   for(const part of parts){
+     const text=part.trim();
+     const a=text.match(/^([^—]{2,95}) — (?:арт\. ([a-z0-9-]{5,28}) — )?([\d ]+) ¥(?:,| —) (оригинал|неоригинал(?: \(китайский бренд\))?)$/i);
+     const b=text.match(/^([a-z0-9-]{5,28}) — ([^—]{2,95}) — (\d+) шт\. × ([\d ]+) ¥ = ([\d ]+) ¥, оригинал$/i);
+     const c=text.match(/^([a-z0-9-]{5,28}) — ([^—]{2,95}) — ([\d ]+) ¥(?:\/шт\., (\d+) шт\. = ([\d ]+) ¥)?$/i);
+     const number=v=>Number(v.replaceAll(' ',''));
+     if(!a&&!b&&!c)continue;
+     const title=a?a[1]:(b||c)[2],sku=a?a[2]||'':(b||c)[1],qty=Number(b?.[3]||c?.[4]||1),cost=number(a?a[3]:b?b[4]:c[3]);
+     const sum=b?.[5]||c?.[5];
+     if((sku&&!validSku(sku))||!qty||!cost||(sum&&qty*cost!==number(sum))||/доставка|упаковка/i.test(title))continue;
+     const id=x.id+':'+(sku||title);
      if(found.has(id))return [{...x,title:'Перевірити повторні рядки рахунку'}];
-     found.set(id,{...x,id,sku,title,cost,qty,notes:1,eligible:1,variant:'original'});
+     const variant=c?'':a?.[4].startsWith('не')?'aftermarket':'original';
+     found.set(id,{...x,id,sku,title,cost,qty,notes:1,eligible:1,variant});
    }
    return found.size?[...found.values()]:[{...x,title:clean(x.title).slice(0,160)}];
  });
 }
 export function project(x,edit={},fx,now=Date.now()){
-  const car=clean(edit.car||x.car),title=clean(edit.title||x.title),sku=clean(edit.sku||x.sku).toUpperCase();
+  const raw=clean(x.sku).toUpperCase();
+  // A BYD numeric OEM number followed by its factory reference and a Chinese caption.
+  const paired=raw.match(/^(\d{8}-\d{2}) (?:[A-Z0-9]+-[A-Z0-9/]+)(?:_[\p{Script=Han}]+(?:_[A-Z0-9]+)?)?$/u);
+  const car=clean(edit.car||x.car).replace(/, (20\d{2})$/,' $1');
+  const title=clean(edit.title||x.title)
+   .replace(/^Лючок зарядного порта в сборе \(крышка, основание и механизм открывания и закрывания\)$/i,'Лючок зарядного порта в сборе');
+  const sku=clean(edit.sku||paired?.[1]||raw).toUpperCase();
   const last=Math.max(Date.parse(x.touched),Date.parse(x.quoted),Date.parse(edit.contact||'1970-01-01T00:00:00Z'));
   const idle=Math.floor((now-last)/day);
   const stale=!(now-Date.parse(edit.confirmed||x.quoted)<=30*day);

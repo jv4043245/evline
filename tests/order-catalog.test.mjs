@@ -70,3 +70,13 @@ test('bank fallback chooses higher sale, requires a fresh commercial CNY quote',
  assert.equal(bankRates(m,p,now).usd,45.6);
  assert.throws(()=>bankRates(m,p,now+5*86400000));
 });
+
+test('BYD paired numbers, multiline calculations, packaging, and repeated quotes',()=>{
+ const row=fixture().prepare(sourceSQL).get();
+ const x=project({...row,sku:'12345678-00 SC3E-1111111A/70_右翼子板总成'}, {},fx,now);
+ assert.equal(x.sku,'12345678-00');assert.equal(x.state,'visible');
+ const parse=title=>expand([{id:'o:1',title}]);
+ assert.equal(parse('Крыло — арт. 12345678-00 — 12 ¥ — оригинал  Капот — арт. 12345677-00 — 1 250 ¥ — оригинал').length,2);
+ assert.equal(parse('P0111111 — дверь — 100 ¥ P0111112 — крыло — 50 ¥   DMJMJ — упаковка — 55 ¥').length,2);
+ assert.equal(parse('5530000001 — шайба — 45 ¥/шт., 3 шт. = 135 ¥')[0].qty,3);
+});
