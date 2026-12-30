@@ -165,7 +165,8 @@ test('without an account brand search continues, and enabling VIN later invalida
   assert.equal(result.summary.work.total, 22); assert.equal(fetch.mock.callCount(), 0);
   for (let i = 0; i < 23; i++) result = await continueMarketResearch({ DB }, order, result.run.id);
   assert.equal(result.run.status, 'complete'); assert.equal(result.should_refresh, false);
-  assert.equal(fetch.mock.callCount(), 22);
+  assert.equal(fetch.mock.callCount(), 20);
+  assert.equal(result.sources.filter(s=>s.error==="source_permission_required").length,2);
   assert.equal((await getLatestMarketResearch({ ...config, DB }, order)).should_refresh, true);
 });
 
@@ -196,7 +197,9 @@ test('VIN resolution is a separate persisted step before competitor queries and 
   assert.ok(!JSON.stringify(result.summary).includes(VIN));
   assert.equal(result.summary.vehicle_lookup.source, '17VIN');
   result = await continueMarketResearch(env, order, result.run.id);
-  assert.equal(urls.length, 2); assert.equal(result.summary.work.next, 1);
+  assert.equal(urls.length, 1); assert.equal(result.summary.work.next, 1);
+  result = await continueMarketResearch(env, order, result.run.id);
+  assert.equal(urls.length, 2); assert.equal(result.summary.work.next, 2);
   assert.deepEqual(order, before);
   assert.equal(db.prepare('SELECT count(*) AS n FROM orders').get().n, 1);
   const changed = await getLatestMarketResearch(env, { ...order, vin: VIN.slice(0, -1) + '2' });
