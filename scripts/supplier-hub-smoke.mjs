@@ -142,6 +142,22 @@ const browser=await webkit.launch();
 try{
  const pg=await browser.newPage({viewport:{width:375,height:780}});
  const errors=[];
+ const {onRequestPost:replyDraft}=await import('../functions/api/admin/client-reply.js');
+ const {onRequestPost:createOrder}=await import('../functions/api/admin/orders.js');
+ const {onRequestPost:sendPart}=await import('../functions/api/admin/orders/[id]/supplier-requests.js');
+ let lookups=0,ordersSent=0;
+ const ai={run:async()=>({response:JSON.stringify({part:'фары',variants:['Новая, оригинал','Б/у, трещина на креплении']})})};
+ const lookup=async request=>{
+   const payload=await request.json();
+   lookups++;
+   if(payload.action!=='continue'){
+     assert(!payload.message&&!payload.vin&&payload.query);
+     return Response.json({run:{id:'local',status:'pending'},summary:{work:{version:1}}});
+   }
+   assert.equal(payload.run_id,'local');
+   return Response.json({run:{status:'completed'},summary:{items:[{key:'lamp',label:'Фара'}]},
+    offers:[10000,12000].map((price_uah,i)=>({item_key:'lamp',price_uah,source_name:'Магазин '+i,title:'Фара правая BYD',match_type:'exact',verified_product:true,part_type:'original',condition:'new',availability:'in_stock'}))});
+ };
  pg.on("pageerror",e=>{console.log("error",e.message,e.stack?.slice(0,150));errors.push(e.message)});
  pg.on("dialog",async dialog=>{console.log("dialog",dialog.message().slice(0,100));await dialog.accept()});
  pg.setDefaultTimeout(3500);
@@ -152,7 +168,11 @@ try{
   const request=new Request(req.url(),{method:req.method(),headers:req.headers(),body:req.postData()||undefined});
   const ctx={request,env,params:{token:path.split('/').at(-1)}};
   try{
-   const res=path==="/api/admin/cash-rates"?await ratesApi():
+   const res=path==="/api/admin/client-reply"?await replyDraft({...ctx,env:{AI:ai}}):
+     path==="/api/admin/market-search"?await lookup(request):
+     path==="/api/admin/orders"&&req.method()==="POST"?(ordersSent++,await createOrder(ctx)):
+     path.startsWith("/api/admin/orders/")&&path.endsWith("/supplier-requests")?await sendPart({...ctx,params:{id:path.split("/")[4]}}):
+     path==="/api/admin/cash-rates"?await ratesApi():
      path.startsWith("/api/supplier/dashboard/")?await dashApi(ctx):
      path.startsWith("/api/supplier/request/")?await api[({"GET":"onRequestGet","POST":"onRequestPost","PATCH":"onRequestPatch"})[req.method()]](ctx):
      path==="/api/admin/partners"?await manager(ctx):
@@ -243,11 +263,17 @@ try{
  await pg.addInitScript(()=>localStorage.setItem('evline_admin_token','synthetic-admin'));
  await pg.goto("https://test.local/admin/?tab=china");await pg.waitForTimeout(700);await show();
  if(await pg.locator('[data-china-request-panel][aria-hidden=false]').count())await click('[data-china-request-panel] [data-china-request-close]');await click('[data-hub-open]');await pg.waitForSelector('.china-hub select');await show();
- await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await checkPrices('[data-log]');await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('.china-hub [data-close]');
+ await pg.selectOption('.china-hub select',s.id);await pg.waitForSelector('[data-log] article');await checkPrices('[data-log]');
+ await click('[data-log] [data-client-reply]');await pg.waitForSelector('.partner-tool [data-retail]');await click('.partner-tool [data-dismiss]');
+ await fill('.china-hub textarea','Здравствуйте');await click('.china-hub button[type=submit]');await pg.waitForFunction(()=>document.querySelector('.china-hub textarea').value==='');await click('[data-sales-open]');await pg.waitForSelector('[data-sales] article');await click('[data-dismiss]');await click('[data-from-chat]');await pg.waitForSelector('[data-china-preorder-form] [name=item_name]');
+ assert.equal(await pg.inputValue('[data-china-supplier]'),'Test');
+ await click('[data-china-request-panel] [data-china-request-close]');
  await pg.waitForSelector('.china-order-group summary');
  assert.equal(await pg.locator('.china-order-group').count(),1);
  await pg.waitForFunction(()=>document.querySelector('.china-order-group summary')?.textContent.includes('¥ 540.00 / ≈$81.00'));
- await click('.china-order-group summary');await click('[data-china-open-preorder="'+last.request.id+'"]');await pg.waitForSelector('[data-china-reply-text]');await checkPrices('.china-chat');console.log('PASS admin room and request');
+ await click('.china-order-group summary');await click('[data-china-open-preorder="'+last.request.id+'"]');await pg.waitForSelector('[data-china-reply-text]');await checkPrices('.china-chat');
+ await click('.china-chat [data-client-reply]');await pg.waitForSelector('.partner-tool [data-retail]');await click('.partner-tool [data-dismiss]');
+ console.log('PASS admin room and request');
  await click('[data-china-preorder-panel] [data-china-preorder-close]');await click('[data-china-request-open]');
  await pg.selectOption('[data-china-supplier]','BYD');await fill('[data-china-preorder-form] [name=item_name]','фара');
  await click('[data-china-preorder-form] button[type=submit]');await pg.waitForSelector('.china-hub [name=item_name_cn]');
@@ -260,6 +286,9 @@ try{
  await show();
  const chooseTest=()=>pg.locator("a.card").filter({hasText:"Test"}).click();
  if(process.env.MOBILE_PREVIEW)await pg.screenshot({path:process.env.MOBILE_PREVIEW+'-home.png'});
+ await click('[data-create-request]');
+ await pg.waitForSelector('[data-new-part]');
+ await click('.partner-tool [data-dismiss]');
  await chooseTest();await click(".order-group summary");await pg.waitForSelector(".part");await show();
  assert.equal(await pg.locator('.order').count(),1);
  assert((await pg.locator('.order-group summary').textContent()).includes('¥ 540.00 / ≈$81.00'));
@@ -271,7 +300,33 @@ try{
  await fill('input[type=search]',last.request.public_number);
  assert.equal(await pg.locator('.part').count(),1);
  await click('.part');await pg.waitForSelector('#chat');await show();
- await checkPrices('#log');await pg.goBack();await pg.waitForSelector('.part');
+ await checkPrices('#log');
+ await click('#log [data-client-reply]');
+ await pg.waitForSelector('[data-retail]');
+ assert.equal(await pg.locator('[data-retail]').count(),2);
+ assert(await pg.locator('[data-copy]').isDisabled());
+ assert.equal(lookups,0);
+ await pg.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>window.clip=value},configurable:true}));
+ await pg.locator('[data-retail]').nth(1).fill('7200');
+ assert(await pg.locator('[data-copy]').isDisabled());
+ if(process.env.REPLY_PREVIEW)await pg.screenshot({path:process.env.REPLY_PREVIEW+'-reply.png'});
+ await click('[data-market] summary');
+ assert.equal(lookups,0);
+ await click('[data-lookup]');
+ await pg.waitForSelector('[data-use]');
+ assert.equal(lookups,2);
+ if(process.env.REPLY_PREVIEW)await pg.screenshot({path:process.env.REPLY_PREVIEW+'-market.png'});
+ await click('[data-use]');
+ assert.equal(await pg.inputValue('[data-retail]'),'11000');
+ await fill('[data-intro]','Можем предложить фары для BYD:');
+ await click('[data-copy]');
+ const copied=await pg.evaluate(()=>window.clip);
+ assert(copied.includes('для BYD')&&copied.includes('трещина на креплении')&&copied.replace(/\s/g,'').includes('11000грн'));
+ assert(!/120|доллар|юан|¥|закуп|Магазин/.test(copied));
+ assert(await pg.locator('.partner-tool').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+ await click('.partner-tool [data-dismiss]');
+ console.log('PASS AI variants, price gate, market only by click, edited retail clipboard');
+ await pg.goBack();await pg.waitForSelector('.part');
  await pg.goForward();await pg.waitForSelector('#chat');
  await fill('#chat textarea','Проверка');
  await pg.reload();await pg.waitForSelector('#chat');
@@ -300,6 +355,33 @@ try{
  assert.equal(await pg.inputValue('textarea'),'');
  assert.equal(await pg.locator('.preview img').count(),0);
  await checkPrices('#log');
+ await click('#log [data-client-reply]');await pg.waitForSelector('[data-retail]');await click('.partner-tool [data-dismiss]');
+ db.exec('SAVEPOINT quick');
+ assert(await pg.locator('.composer [data-create-request]').isVisible());
+ await click('[data-create-request]');
+ assert.equal(await pg.inputValue('[name=supplier_name]'),'Test');
+ await fill('[name=item_name]','фара');await fill('[name=car]','BYD Yuan UP');
+ if(process.env.REPLY_PREVIEW)await pg.screenshot({path:process.env.REPLY_PREVIEW+'-create.png'});
+ await click('[data-new-part] [type=submit]');
+ await pg.waitForSelector('[name=item_name_cn]');
+ assert.equal(ordersSent,0);assert.equal(await pg.inputValue('[name=item_name_cn]'),'大灯');
+ await click('[data-new-part] [type=submit]');
+ await pg.waitForSelector('.partner-tool',{state:'detached'});
+ await pg.waitForSelector('main .panel h2');
+ assert.equal(ordersSent,1);
+ await click('[data-create-request]');
+ await fill('[name=item_name]','фара');
+ await click('[data-new-part] [type=submit]');await pg.waitForSelector('[name=item_name_cn]');
+ await click('[data-new-part] [type=submit]');await pg.waitForSelector('.partner-tool',{state:'detached'});
+ await pg.waitForSelector('main .panel h2');
+ assert.equal(ordersSent,1);
+ assert.equal(db.prepare("SELECT count(distinct order_id) n FROM supplier_requests WHERE supplier_id=? AND order_id!='test'").get(s.id).n,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM supplier_requests WHERE supplier_id=?').get(s.id).n,7);
+ await pg.waitForTimeout(150);
+ await pg.goBack();await pg.waitForSelector('main .panel h2');
+ db.exec('ROLLBACK TO quick; RELEASE quick');
+ await pg.goBack();await pg.waitForSelector('#chat');
+ console.log('PASS mobile request from chat with preview and order creation');
  assert.equal(db.prepare("SELECT cn FROM supplier_room WHERE sender='supplier' ORDER BY id LIMIT 1").get().cn,cn);
  console.log('PASS chat currencies on supplier, admin and mobile, both general and part');
  await choosePhoto('camera');

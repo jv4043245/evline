@@ -1,0 +1,41 @@
+.partner-tool{width:min(540px,calc(100% - 16px));box-sizing:border-box;max-width:100%;max-height:92vh;max-height:92dvh;padding:0;margin:auto;border:none;border-radius:18px;background:white;color:#163b35;box-shadow:0 16px 60px #001d2033;font:16px/1.45 system-ui,sans-serif;overscroll-behavior:contain;overflow:auto;overflow-wrap:anywhere}
+.partner-tool *{box-sizing:border-box}
+.partner-tool::backdrop{background:#0a252b88}
+.partner-tool [hidden]{display:none!important}
+.partner-tool .pt-head,.partner-tool .pt-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.partner-tool .pt-head{position:sticky;top:0;background:white;z-index:2;padding:9px 16px;border-bottom:1px solid #dce8e6;font-size:18px}
+.partner-tool .pt-head button{font-size:25px;line-height:1}
+.partner-tool .pt-body{padding:14px 16px max(20px,env(safe-area-inset-bottom))}
+.partner-tool label,.partner-tool small{display:block;margin:7px 0;font-size:14px;font-weight:500;color:#476761}
+.partner-tool .pt-row>*{min-width:0}
+.partner-tool .pt-row label:first-child{flex:1}
+.partner-tool .pt-row label:last-child{width:78px}
+.partner-tool :is(input,textarea,select,button){min-width:0;max-width:100%;font:inherit;font-size:16px;padding:9px;border-radius:9px;min-height:44px;border:1px solid #b3cbc5;color:#143d33;background:white}
+.partner-tool :is(input,textarea,select){width:100%;display:block;margin-top:4px}
+.partner-tool .pt-row select{width:100px}
+.partner-tool button{background:#e9f5ef;font-size:14px;font-weight:650;color:#086049;cursor:pointer;border:none;min-width:44px}
+.partner-tool button:disabled{opacity:.5;cursor:default}
+.partner-tool .pt-main{width:100%;font-size:16px;background:#096948;color:white;margin-top:10px}
+.partner-tool .pt-source,.partner-tool .pt-preview{padding:12px;border-radius:10px;white-space:pre-wrap;background:#eef8f2;margin:6px 0}
+.partner-tool .pt-source{color:#863910;background:#fff3df;font-size:14px;max-height:150px;overflow:auto}
+.partner-tool [data-variant]{padding:8px 0;border-top:1px solid #dfebe6}
+.partner-tool [data-retail]{background:#f2fbf5;border-color:#29815e;font-weight:650}
+.partner-tool details{border-block:1px solid #d7e5df;margin:12px 0;padding:4px 0}
+.partner-tool summary{cursor:pointer;min-height:44px;padding:11px 0;font-weight:650;color:#126449}
+.partner-tool .pt-offer{padding:12px 0;border-top:1px solid #d7e5df;font-size:14px}
+.partner-tool [role=alert]{color:#9b3120}
+body button.client-link,body button.pt-new{display:block;background:#e5f4ed;color:#085945;border:0;min-height:42px;font:600 14px system-ui;padding:8px 12px;border-radius:10px;cursor:pointer;margin-top:7px;white-space:normal}
+body button.pt-new{background:#096344;color:white;font-size:16px;min-height:46px;width:100%;margin:10px 0}
+body .china-hub button.pt-new{width:auto;font-size:14px;min-height:42px;margin:0}
+body:has(.partner-tool[open]){overflow:hidden}
+
+.partner-tool [data-delete]{flex:0 0 44px;font-size:21px;color:#874731;background:#fcf0e8}
+.partner-tool .pt-row input{flex:1}
+.partner-tool [data-market] summary{color:#066946}
+.partner-tool [data-variant] textarea{margin:0}
+.partner-tool .pt-offer a{color:#06634f;text-decoration:underline}
+.partner-tool small[data-state]{color:#70420b}
+.partner-tool select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23135c46' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center;padding-right:32px}
+
+.composer .photo-tools:has(.pt-quick){gap:4px;flex-wrap:wrap}
+.composer .photo-tools .pt-quick{background:#096344;color:white;border-radius:10px;padding-inline:9px}
