@@ -1,3 +1,4 @@
+import {withApproved} from './price-publication.js';
 import {guard} from './catalog-market.js';
 import {reconcile,ownershipSQL,messagesSQL,addMessages} from './catalog-evidence.js';
 import {enrich,historicalCard} from './reviewed-parts.js';
@@ -163,5 +164,5 @@ export async function catalog(db,admin=false,skipRates=false){
    if(['listed','visible'].includes(row.state)&&seen.has(key))row.state='duplicate';
    if(row.sku&&!row.linked)seen.add(key);
  }
- return admin?{rows,incoming,fx:fx?.unavailable?null:fx}:{items:storefront(rows),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
+ return admin?{rows,incoming,fx:fx?.unavailable?null:fx}:{items:withApproved(storefront(rows),map,fx,prices),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
 }

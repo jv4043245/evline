@@ -4,6 +4,18 @@
 <h1>Запчастини під замовлення</h1>
 <p>Після 14 днів без руху розрахунок може потрапити на сайт. Статус замовлення зберігається. Кнопка «Клієнт на зв’язку» відкладе показ ще на 14 днів.</p>
 <div id="status" role="status">Завантаження…</div>
+<details class="panel" id="prices"><summary><strong>Прайси постачальників · імпорт і чернетки</strong></summary>
+<p>Виберіть XLSX, DOCX, CSV або пакет EVLine. Перевірте розпізнані рядки й збережіть у CRM. Файл обробляється на пристрої. Ціни й фото залишаються приватними.</p>
+<input id="pr-file" type="file" accept=".xlsx,.docx,.csv,.json" aria-label="Прайс постачальника">
+<div class="pr-controls"><label>Валюта за документом <select id="pr-cc"><option value="">Не вказана</option><option>CNY</option><option>USD</option><option>UAH</option></select></label>
+<label>Дата пропозиції <input type="date" id="pr-date"></label></div>
+<div class="pr-controls"><button id="pr-save" disabled>Зберегти чернетки</button><button id="pr-download" disabled>Завантажити пакет</button><button id="pr-list">Чернетки CRM</button></div>
+<div id="pr-result" role="status" aria-live="polite"></div>
+<div class="pr-controls"><input id="pr-search" type="search" placeholder="Артикул" aria-label="Артикул у прайсах"><button id="pr-go">Знайти</button><select id="pr-filter" aria-label="Фільтр прайсу"><option value="">Усі рядки</option><option value="candidate">Кандидати під замовлення</option><option value="hold">Потрібна звірка картки</option><option value="warn">Зі зауваженнями</option><option value="photo">З фото</option><option value="text">З назвою UA та RU</option></select></div>
+<section id="pr-rows"></section><button id="pr-more" hidden>Показати ще</button></details>
+<style>
+#prices{scroll-margin:18px}#prices .pr-controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}#prices .pr-controls label{margin:0;max-width:100%}#prices .pr-controls button:not(#pr-save),#pr-more{color:#006552;background:#fff}#pr-search{flex:1;min-width:135px}#prices img{object-fit:contain;width:100%;height:144px}#pr-result{font-size:15px;margin:10px 0;overflow-wrap:anywhere}#prices p,#prices small{font-size:14px;white-space:pre-line}#pr-rows article{min-width:0;padding:12px}#pr-rows .pr-warning{color:#854006;background:#fff5df;padding:7px;border-radius:6px}#prices input,#prices button{min-height:44px}#prices label input{display:block}#prices [hidden]{display:none}
+</style><script type="module" src="/admin/catalog/price-drafts.js?v=3012"></script>
 <div class="panel" id="market-box"><h2>Автоматичне збагачення каталогу</h2><div id="market-stats"></div><div id="photo-info" role="status"></div><details id="photo-update"><summary>Оновити довідник фото</summary><input type="file" accept=".json" id="photo-import"></details>
 <p>Ціни магазинів і посилання на фото бачить лише команда. Зіставляємо рахунки, пропозиції й вкладення. Посилання на фото потрібні для звірки. Для публікації перевірте право на використання конкретного знімка.</p>
 <button id="market-check">Перевірити чергу</button> <span id="market-state" role="status"></span></div>
