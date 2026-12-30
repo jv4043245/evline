@@ -115,5 +115,5 @@ export async function catalog(db,admin=false){
    if(row.state==='visible'&&seen.has(key))row.state='duplicate';
    if(row.sku)seen.add(key);
  }
- return admin?{rows,fx:fx?.unavailable?null:fx}:{items:storefront(rows),reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
+ return admin?{rows,fx:fx?.unavailable?null:fx}:{items:storefront(rows),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
 }

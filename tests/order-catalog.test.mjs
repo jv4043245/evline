@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
 import {sourceSQL,project,storefront,prices,expand} from '../functions/_lib/order-catalog.js';
-import {maximum} from '../functions/_lib/catalog-rate.js';
+import {maximum,bankRates} from '../functions/_lib/catalog-rate.js';
 import {onRequestPost} from '../functions/api/admin/order-catalog.js';
 const fx={usd:46,cny:7},now=Date.parse('2026-12-30T12:00:00Z'),before='2026-12-15T12:00:00Z';
 function fixture(){
@@ -62,4 +62,11 @@ test('legacy calculations are per piece and must balance',()=>{
  const [line]=expand([x]);
  assert.equal(line.qty,8);assert.equal(line.cost,15);assert.equal(line.notes,1);
  assert.equal(expand([{...x,title:x.title.replace('120','110')}])[0].eligible,undefined);
+});
+
+test('bank fallback chooses higher sale, requires a fresh commercial CNY quote',()=>{
+ const m=[{currencyCodeA:840,currencyCodeB:980,date:now/1000,rateSell:45},{currencyCodeA:156,currencyCodeB:980,date:now/1000,rateCross:6.8}];
+ const p=[{ccy:'USD',base_ccy:'UAH',sale:'45.60'}];
+ assert.equal(bankRates(m,p,now).usd,45.6);
+ assert.throws(()=>bankRates(m,p,now+5*86400000));
 });

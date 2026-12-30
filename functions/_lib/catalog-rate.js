@@ -30,7 +30,24 @@ export async function catalogRates(){
       return read('').catch(()=>read('ua/'));
     }));
     if(usd.date!==cny.date||usd.rate<=cny.rate)throw Error();
-    snapshot={usd:usd.rate,cny:cny.rate,date:usd.date,time:Date.now()};
+    snapshot={source:"Minfin",usd:usd.rate,cny:cny.rate,date:usd.date,time:Date.now()};
     return snapshot;
-  }catch(e){return {unavailable:true,reason:/^(HTTP \d+|Missing cash table|Missing or old quote|Invalid quote|No dated bank rates)$/.test(e.message)?e.message:'Rate temporarily unavailable'}}
+  }catch{
+    try{
+      const [mono,privat]=await Promise.all(['https://api.monobank.ua/bank/currency','https://api.privatbank.ua/p24api/pubinfo?exchange&coursid=5'].map(async url=>{
+        const r=await fetch(url,{signal:AbortSignal.timeout(3500),cf:{cacheTtl:300,cacheEverything:true}});
+        if(!r.ok)throw Error();
+        return r.json();
+      }));
+      snapshot=bankRates(mono,privat);
+      return snapshot;
+    }catch{return {unavailable:true,reason:'Rate temporarily unavailable'}}
+  }
+}
+export function bankRates(mono,privat,now=Date.now()){
+ const quote=code=>mono.find(v=>v.currencyCodeA===code&&v.currencyCodeB===980&&v.date*1000<=now+60000&&now-v.date*1000<86400000*4);
+ const a=Number(quote(840)?.rateSell),b=Number(privat.find(v=>v.ccy==='USD'&&v.base_ccy==='UAH')?.sale);
+ const yuan=quote(156),cny=Number(yuan?.rateSell||yuan?.rateCross);
+ if(!(a>0&&b>0&&cny>0&&Math.max(a,b)/Math.min(a,b)<1.15&&a/cny>4&&a/cny<10))throw Error('Invalid bank quotes');
+ return {usd:Math.max(a,b),cny,source:'monobank / ПриватБанк',date:new Date(now).toLocaleDateString('de-DE',{timeZone:'Europe/Kyiv',day:'2-digit',month:'2-digit',year:'numeric'}),time:now};
 }

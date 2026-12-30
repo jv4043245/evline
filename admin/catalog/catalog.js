@@ -10,7 +10,7 @@ async function api(body){
 async function load(){
  try{
  const data=await api();rows=data.rows;
- $('status').textContent=data.fx?'Продаж USD · '+data.fx.usd+' грн · '+data.fx.date:'Курс недоступний. Ціни призупинено.';
+ $('status').textContent=data.fx?'Продаж USD · '+data.fx.usd+' грн · '+data.fx.date+' · '+data.fx.source:'Курс недоступний. Ціни призупинено.';
  const f=$('filter'),v=f.value;
  f.innerHTML=Object.entries(labels).map(([k,l])=>`<option value="${k}">${l} · ${rows.filter(x=>k==='all'||x.state===k).length}</option>`).join('');
  f.value=v||'all';render();

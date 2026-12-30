@@ -19,14 +19,14 @@
  const requested=new URLSearchParams(location.search).get('part');
  const res=await fetch('/api/order-catalog');
  if(!res.ok)return;
- const {items,date,rate}=await res.json();
+ const {items,date,rate,source}=await res.json();
  if(!items?.length)return;
  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/order-catalog.css';document.head.append(style);
  root.hidden=false;
  node('h2',t('Запчастини під замовлення','Запчасти под заказ'),root);
  const input=node('input','',root);input.type='search';input.placeholder=t('Модель, назва або артикул','Модель, название или артикул');
  const grid=node('div','',root),more=node('button',t('Показати ще','Показать ещё'),root);
- node('small',t('Орієнтовні ціни. Сумісність і вартість перевіримо за VIN.','Ориентировочные цены. Совместимость и стоимость проверим по VIN.')+' USD / UAH · '+rate+' · '+date,root);
+ node('small',t('Орієнтовні ціни. Сумісність і вартість перевіримо за VIN.','Ориентировочные цены. Совместимость и стоимость проверим по VIN.')+' USD / UAH · '+rate+' · '+date+' · '+source,root);
  let limit=6;
  function render(){
   grid.replaceChildren();
