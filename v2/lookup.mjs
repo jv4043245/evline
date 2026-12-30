@@ -203,24 +203,35 @@ function codeSpan(text,row){
 // The multiplication sign is unambiguous. Treat Latin/Cyrillic x as a
 // multiplier only after a part or reference, never in a car name.
 function getQuantity(text){
- const units=text.match(/(?:^|[\s,;])([1-9]\d{0,2}\s*(?:шт|pcs?|pieces?)\.?)(?=\s|$)/iu);
+ const units=text.match(/(?:^|[\s,;])([1-9]\d{0,2}\s*(?:шт|pcs?|pieces?)\.?)(?=[\s,;]|$)/iu);
  if(units)return units[1];
- const times=text.match(/[×*]\s*[1-9]\d{0,2}(?=\s|$)/u);
+ const times=text.match(/[×*]\s*[1-9]\d{0,2}(?=[\s,;]|$)/u);
  if(times)return times[0];
- const suffix=text.match(/(?:^|\s)([xх]\s*[1-9]\d{0,2})(?=\s|$)/iu);
- if(!suffix)return "";
- const previous=words(text.slice(0,suffix.index)).split(" ").at(-1);
- return partWord.test(previous)||pair.test(previous)||/\d{5}/.test(previous)?suffix[1]:"";
+ for(const suffix of text.matchAll(/(?:^|[\s,;])([xх]\s*[1-9]\d{0,2})(?=[\s,;]|$)/giu)){
+   const prefix=words(text.slice(0,suffix.index)),previous=prefix.split(" ").at(-1);
+   if(partWord.test(previous)||pair.test(previous)||/\d{5}/.test(previous)||/\d{5,} \d{2}$/u.test(prefix))return suffix[1];
+ }
+ return "";
 }
 function withoutQuantity(text){
  const qty=getQuantity(text);
- return qty?text.replace(qty," "):text;
+ if(!qty)return text;
+ const at=text.lastIndexOf(qty);
+ return text.slice(0,at)+" "+text.slice(at+qty.length);
 }
 // A VIN is vehicle context, never a new model or a separate item.
 const vinToken=/\b(?:vin[\s:–-]*)?[a-hj-npr-z0-9]{17}\b/i;
 function quotePieces(input,rows){
  const pieces=[];
- let car="",ambiguous=false,last=null;
+ let car="",ambiguous=false,last=null,vehicle={year:"",vin:""};
+ function updateVehicle(year,vin){
+   if((vin&&vehicle.vin&&vin!==vehicle.vin)||(year&&vehicle.year&&year!==vehicle.year)){
+     vehicle={year,vin};last=null;
+   }else{
+     if(vin)vehicle.vin=vin;
+     if(year)vehicle.year=year;
+   }
+ }
  for(const m of input.matchAll(/[^,;:\r\n+]+/g)){
    const segment=m[0];
    // Keep “left and right mirror” together, but separate two named parts.
@@ -233,12 +244,18 @@ function quotePieces(input,rows){
      const start=m.index+offset+raw.indexOf(text);
      offset+=raw.length;
      if(!text)continue;
-     if(last&&getQuantity(text)===text){
+     if(last&&(getQuantity(text)===text||((last.code||last.named)&&/^[xх]\s*[1-9]\d{0,2}$/iu.test(text)))){
        last.text=input.slice(last.start,start+text.length);
        continue;
      }
+     const year=text.match(/\b20[12]\d\b/)?.[0]||"";
+     const vin=text.match(vinToken)?.[0].slice(-17).toUpperCase()||"";
      const norm=words(withoutQuantity(text).replace(vinToken," ")),tokens=norm.split(" ");
-     if(!norm)continue;
+     // A VIN on its own line belongs to this section, even when pasted last.
+     if(!norm||/^(20[12]\d)( год| г| року| year)?$/.test(norm)){
+       updateVehicle(year,vin);
+       continue;
+     }
      if(/^(не знаю (модель|марку)|модель неизвестна|модель невідома|модель не знаю|unknown model|i don t know the model)$/.test(norm))continue;
      const parsed=parseNeed(norm);
      const brands=makes.filter(make=>(" "+norm+" ").includes(" "+make+" "));
@@ -254,10 +271,16 @@ function quotePieces(input,rows){
      if(heading){
        if(!last?.modifier||last.car)last=null;
        ambiguous=brands.length>1||(!parsed.car&&indexedCars.filter(c=>(" "+norm+" ").includes(c.model)||(" "+norm+" ").includes(c.joined)).length>1);
-       car=ambiguous?"":parsed.car||(!named&&!code?text:brands[0]||text);
-       if(parsed.car&&!parsed.rest.split(" ").some(w=>w&&significant(w)))continue;
-       if(!parsed.car&&!named&&!code&&!ambiguous)continue;
-     }
+       const model=text.replace(vinToken," ").replace(/\b20[12]\d\b/," ").trim();
+       const nextCar=ambiguous?"":parsed.car||(!named&&!code?model:brands[0]||model);
+       const standalone=parsed.car?!parsed.rest.split(" ").some(w=>w&&significant(w)):!named&&!code&&!ambiguous;
+       // A repeated, standalone heading starts a new section. A VIN pasted
+       // after its last part may only update that section, never an earlier car.
+       if(pieces.at(-1)?.vehicle===vehicle&&(standalone||car!==nextCar))vehicle={year,vin};
+       else updateVehicle(year,vin);
+       car=nextCar;
+       if(standalone)continue;
+     }else if(year||vin)updateVehicle(year,vin);
      if(tokens.every(w=>!w||numberLabel.test(w)||!significant(w)))continue;
      // A short qualifier is part of the nearest item, not an extra part.
      // Slice the unmodified input so the editor can remove the exact SKU.
@@ -268,7 +291,7 @@ function quotePieces(input,rows){
      }
      if(last?.modifier&&(named||code)){
        last.text=input.slice(last.start,start+text.length);
-       Object.assign(last,{modifier:false,car,ambiguous,code,bareCode,family,named});
+       Object.assign(last,{modifier:false,car,vehicle,ambiguous,code,bareCode,family,named});
        continue;
      }
      // “Left control arm” and its number on the next line are one
@@ -279,11 +302,11 @@ function quotePieces(input,rows){
        last.code=true;last.bareCode=false;
        continue;
      }
-     last={text,start,car,ambiguous,code,bareCode,family,modifier,named};
+     last={text,start,car,vehicle,ambiguous,code,bareCode,family,modifier,named};
      pieces.push(last);
    }
  }
- return pieces;
+ return {pieces,vehicle,car};
 }
 
 function requestsBothArms(tokens){
@@ -315,7 +338,7 @@ function placementConflict(row,tokens){
 // A card supplies an implicit part number only for its own entry in a list.
 // An explicit number or vehicle conflict always takes precedence.
 export function cardConflict(input,item,rows=[item]){
- const pieces=quotePieces(input,rows);
+ const {pieces}=quotePieces(input,rows);
  let conflict="";
  let includesMatch=false;
  for(const piece of pieces){
@@ -338,8 +361,12 @@ export function cardConflict(input,item,rows=[item]){
  return "";
 }
 
+export function stockKey(line,part){
+ const count=line.quantity.match(/\d+/)?.[0]||"1";
+ return [line.group,part.sku,count].join("|");
+}
 export function analyzeQuote(input,rows=[],examples=[]){
- return quotePieces(input,rows).map(({text,start,car,ambiguous,code})=>{
+ return quotePieces(input,rows).pieces.map(({text,start,car,vehicle,ambiguous,code})=>{
    const quantity=getQuantity(text);
    const description=withoutQuantity(text).replace(vinToken," ");
    const tokens=words(description).split(" ");
@@ -368,22 +395,25 @@ export function analyzeQuote(input,rows=[],examples=[]){
      (kind==="name"&&compact(car)===compact(item.car))
    );
    const estimate=conflict||stock.length||code?null:examples.find(e=>estimateMatch(query,e.dataset||e))||null;
-   return {text,start,car,quantity,references:matched,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
+   const {year,vin}=vehicle;
+   const group=[car||stock[0]?.item.car||"",year,vin].join("|");
+   return {text,start,car,year,vin,group,quantity,references:matched,stock,estimate,conflict,sideNeeded,bothArms,...(mismatch?{mismatch}:{})};
  });
 }
 
 // A shelf click adds a number under the current car, not another car heading.
 // This lets later edits re-check every number in that section.
 export function addStock(text,target,rows){
- const report=analyzeQuote(text,rows);
+ const {car,vehicle}=quotePieces(text,rows);
+ const active=[car||target.car,vehicle.year,vehicle.vin].join("|");
+ const report=analyzeQuote(text,rows).filter(line=>line.group===active);
  if(report.some(line=>line.references.includes(target)))return text;
  const hit=report.find(line=>line.stock.some(hit=>hit.item===target&&hit.kind==="name"));
  if(hit){
    const at=hit.start+hit.text.length;
    return text.slice(0,at)+" "+target.sku+text.slice(at);
  }
- const active=parseNeed(text.split(/[,;\n]/).at(-1)).car||report.at(-1)?.car||parseNeed(text).car;
- const heading=active===target.car?"":target.car;
+ const heading=car===target.car?"":target.car;
  return [text.trimEnd(),heading,target.sku].filter(Boolean).join("\n");
 }
 
