@@ -45,5 +45,6 @@ export function historicalCard(row){
  const p=row.reviewed;
  if(!p||row.state!=='listed')return null;
  return {car:p.car,sku:p.sku,title:p.ru,uk:p.uk,group:p.group,alias:p.alias,rank:p.rank,
+   ...(row.edit?.photo?.sku===p.sku&&row.edit.photo.car===p.car?{photo:row.edit.photo.id}:{}),
    ...(row.priceChecked&&row.pair?row.pair:{})};
 }

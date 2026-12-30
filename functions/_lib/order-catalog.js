@@ -1,3 +1,4 @@
+import {reconcile,ownershipSQL,messagesSQL,addMessages} from './catalog-evidence.js';
 import {enrich,historicalCard} from './reviewed-parts.js';
 import {catalogRates} from './catalog-rate.js';
 const ddl=`CREATE TABLE IF NOT EXISTS catalog_edits (
@@ -14,7 +15,7 @@ export const sourceSQL=`WITH lines AS (
  AND q.quantity>0 AND q.quantity=r.quantity AND a.unit_cny>0 AND a.freight_cny>=0
  AND abs(a.unit_cny*q.quantity+a.freight_cny-q.price_cny)<0.005 THEN 1 ELSE 0 END AS eligible,
  (length(coalesce(q.comment_cn,''))>0 OR length(coalesce(q.comment_ru,''))>0) AS notes
- FROM supplier_quotes q JOIN supplier_requests r ON r.id=q.supplier_request_id AND r.order_id=q.order_id
+ FROM supplier_quotes q JOIN supplier_requests r ON r.id=q.supplier_request_id AND r.order_id=q.order_id AND q.supplier_id=r.supplier_id
  JOIN orders o ON o.id=q.order_id LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id
  WHERE r.public_number NOT LIKE 'SR-QA-%' AND r.status!='draft'
  UNION ALL
@@ -28,6 +29,7 @@ export const sourceSQL=`WITH lines AS (
  AND NOT EXISTS(SELECT 1 FROM supplier_quotes q WHERE q.order_id=o.id)
 )
 SELECT l.*,o.order_number,o.status,
+ (SELECT sr.supplier_id FROM supplier_requests sr WHERE sr.id=l.request_id) AS sid,
  substr(o.manager_notes,1,1800) AS noteCodes,
  EXISTS(SELECT 1 FROM supplier_payments WHERE order_id=o.id AND status='paid' AND paid_amount>0) AS bought,
  (lower(coalesce(o.loss_reason,'')) IN ('spam','duplicate','test','no_stock','invalid') OR coalesce(o.loss_reason,'') LIKE '%дубл%') AS invalid,
@@ -121,39 +123,43 @@ export function project(x,edit={},fx,now=Date.now()){
   const approved=x.reviewed&&!x.invalid&&x.status!=='canceled'&&
     (x.bought||(!x.blocked&&open&&idle>=14))&&sku===x.reviewed.sku&&car===x.reviewed.car&&title===x.reviewed.uk;
   const state=edit.hide?'hidden':approved?'listed':x.blocked||!x.eligible?'draft':needs?'review':!lost?'waiting':stale||!pair?'refresh':'visible';
-  return {reviewed:x.reviewed,priceChecked:!!edit.confirmed&&!stale&&manual,id:x.id,number:x.order_number,status:x.status,car,title,sku,variant:x.variant,qty:x.qty,
+  return {eligible:!!x.eligible,invalid:!!x.invalid,notes:!!x.notes,itemPrice:x.itemPrice,oid:x.order_id,sid:x.sid,rawSku:x.sku,rawCar:x.car,rawTitle:x.title,reviewed:x.reviewed,priceChecked:!!edit.confirmed&&!stale&&manual,id:x.id,number:x.order_number,status:x.status,car,title,sku,variant:x.variant,qty:x.qty,
     cost:x.cost,currency:x.currency,quoted:x.quoted,idle,state,pair,edit,source:manual?'manager':x.itemPrice>0?'order':'double'};
 }
 export function storefront(rows){
  const cards=new Map();
  for(const x of rows){
-   if(!x.sku)continue;
+   if(!x.sku||x.linked)continue;
    const key=[x.car.toLowerCase(),x.sku.replace(/[- ]/g,''),x.variant].join('|');
    if(cards.has(key))continue;
    cards.set(key,x.state==='listed'?historicalCard(x):x.state==='visible'?{car:x.car,title:x.title,sku:x.sku,variant:x.variant,...x.pair}:null);
  }
  return [...cards.values()].filter(Boolean).sort((a,b)=>(a.rank??-1)-(b.rank??-1));
 }
-export async function catalog(db,admin=false){
+export async function catalog(db,admin=false,skipRates=false){
  if(admin)await ensureCatalog(db);
  const exists=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='catalog_edits'").first();
- const [lines,changes,fx]=await Promise.all([db.prepare(sourceSQL).all(),exists?db.prepare("SELECT * FROM catalog_edits").all():{results:[]},catalogRates()]);
+ const [lines,changes,fx]=await Promise.all([db.prepare(sourceSQL).all(),exists?db.prepare("SELECT * FROM catalog_edits").all():{results:[]},skipRates?null:catalogRates()]);
  const map=new Map(changes.results.map(x=>[x.source_id,JSON.parse(x.data)]));
  const rows=expand(lines.results,map.get('approved-parts')||[]).map(x=>project(x,map.get(x.id)||{hide:map.get('o:'+x.order_id)?.hide},fx));
+ const parts=map.get('approved-parts')||[];
+ if(parts.length){
+   const owners=rows.some(x=>x.id.startsWith('q:'))?(await db.prepare(ownershipSQL).all()).results:[];
+   reconcile(rows,parts,owners,fx,prices);
+ }
+ let incoming=[];
  if(admin){
-   // Match only literal references in supplier replies. Never send the conversation to the browser.
-   const replies=await db.prepare("SELECT coalesce(text_cn,'')||' '||coalesce(text_ru,'') AS body FROM supplier_telegram_messages WHERE direction='supplier_to_manager' UNION ALL SELECT coalesce(cn,'')||' '||coalesce(ru,'') FROM supplier_room WHERE sender='supplier'").all();
-   const mentions=new Set();
-   for(const m of replies.results){
-     for(const v of m.body.normalize('NFKC').toUpperCase().match(/[A-Z0-9-]{5,30}/g)||[])mentions.add(v.replaceAll('-',''));
+   incoming=addMessages(rows,parts,(await db.prepare(messagesSQL).all()).results);
+   for(const row of rows){
+     delete row.itemPrice;delete row.rawTitle;delete row.rawSku;delete row.rawCar;delete row.oid;delete row.sid;
+     if(row.linked&&row.state==='visible')row.state='duplicate';
    }
-   for(const row of rows)row.mentioned=!!row.sku&&mentions.has(row.sku.replaceAll('-',''));
  }
  const seen=new Set();
  for(const row of rows){
    const key=[row.car.toLowerCase(),row.sku.replace(/[- ]/g,''),row.variant].join('|');
    if(['listed','visible'].includes(row.state)&&seen.has(key))row.state='duplicate';
-   if(row.sku)seen.add(key);
+   if(row.sku&&!row.linked)seen.add(key);
  }
- return admin?{rows,fx:fx?.unavailable?null:fx}:{items:storefront(rows),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
+ return admin?{rows,incoming,fx:fx?.unavailable?null:fx}:{items:storefront(rows),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
 }

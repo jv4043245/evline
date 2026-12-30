@@ -1,0 +1,7 @@
+Local recognition assets for the EVLine administration page
+
+Tesseract.js 6.0.1 and tesseract.js-core 6.1.2, Apache License 2.0.
+English and Simplified Chinese traineddata from tesseract-ocr/tessdata_fast (Apache License 2.0), distributed through @tesseract.js-data/eng and @tesseract.js-data/chi_sim 1.0.0, 4.0.0_best_int.
+PDF.js 5.4.624 (pdfjs-dist), Mozilla Foundation, Apache License 2.0.
+The original browser distributions and model files are served locally.
+See the LICENSE files in this directory for terms and attribution.
