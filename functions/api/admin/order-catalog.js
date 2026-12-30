@@ -1,3 +1,4 @@
+import {queue} from '../../_lib/catalog-scans.js';
 import {catalog,ensureCatalog,sourceSQL,expand} from '../../_lib/order-catalog.js';
 import {parseParts,readParts} from '../../_lib/reviewed-parts.js';
 import {json} from '../../_lib/http.js';
@@ -11,9 +12,26 @@ export async function onRequestPost({env,request}){
  if('checkParts' in p||'addParts' in p){
    let parts;
    try{parts=parseParts(p.checkParts??p.addParts)}catch{return fail('Перевірте формат файлу й унікальність артикулів')}
+   // An operator can approve invoice-only lines after reviewing a paid order.
+   // Only the linked current invoice may supply a missing reference.
+   if(parts.some(p=>p.invoiceOrder)){
+    const files=await queue(db);
+    const canonical=s=>s.replaceAll('-','');
+    const used=new Set(products.map(p=>canonical(p.sku)));
+    for(const part of parts.filter(p=>p.invoiceOrder)){
+     const key=canonical(part.sku);
+     const hits=files.filter(f=>f.kind==='invoice'&&f.orders===part.invoiceOrder&&f.stage==='done')
+       .flatMap(f=>f.items.filter(i=>canonical(i.sku)===key));
+     if(hits.length!==1||!hits[0].balanced||!hits[0].unit||
+        used.has(key)&&!products.some(p=>p.sku===part.sku&&p.invoiceOrder===part.invoiceOrder))
+       return fail('Перевірте артикул і зв’язок з оплаченим рахунком');
+     used.add(key);
+    }
+   }
    const keys=new Set(expand(input,parts).filter(x=>x.reviewed).map(x=>x.sku));
    if('checkParts' in p)return json({count:parts.length,matched:keys.size});
    if(!keys.size)return fail('Немає збігів');
+   if(parts.some(p=>p.invoiceOrder&&!keys.has(p.sku)))return fail('Не знайдено оплачену позицію');
    const all=new Map(products.map(x=>[x.sku,x]));
    for(const part of parts)if(keys.has(part.sku))all.set(part.sku,part);
    const data=JSON.stringify([...all.values()].map((part,rank)=>({...part,rank})));
