@@ -76,6 +76,12 @@ async function indexStep(db,rows,old,now,retry){
 export async function onRequestPost({request,env}){
  const db=env.DB,now=Date.now(),p=await request.json();
  if(!p||typeof p!=='object')return invalid();
+ // Automated access is separate from rights to display any photograph.
+ // Only enable for the agreed catalog scope after recording written permission.
+ if(env.MAHINA_CATALOG_PERMISSION!=='confirmed'&&['tick','refresh','weekly'].includes(p.action)){
+  if(p.action==='tick')return json({done:true,paused:true,count:0});
+  return json({error:'Автоперевірку джерела призупинено'},{status:403});
+ }
  const {rows}=await catalog(db,true,true);
  const list=rows.filter(r=>r.state==='listed'&&r.reviewed);
  const values=(await db.prepare("SELECT source_id,data FROM catalog_edits WHERE source_id LIKE 'market%'").all()).results;

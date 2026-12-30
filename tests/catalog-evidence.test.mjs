@@ -172,13 +172,13 @@ test('market observations: dry run, exact identity, no public leaks, collisions 
  assert.equal((await seed(item)).status,422);
  const a=(await get()).market;
  assert.ok(a.current&&a.automatic);
- const update={action:'weekly',sku,version:a.version};
+ const update={action:'ignore',sku,version:a.version};
  assert.equal((await send(update)).status,200);
  assert.equal((await send(update)).status,422);
  const b=(await get()).market;
- assert.equal(b.weekly,true);
+ assert.equal(b.ignored,true);
  assert.equal((await send({action:'rollback',sku,version:b.version})).status,200);
- assert.ok(!(await get()).market.weekly);
+ assert.ok(!(await get()).market.ignored);
  assert.doesNotMatch(JSON.stringify(await catalog(DB,false,true)),/benchmark|mahina|1500|vendor|market/);
  assert.equal(db.prepare('SELECT count(*) n FROM supplier_reads').get().n,0);
  const pic={id:'o:b',sku,car,action:'photo',approved:true,source:'own',image:'data:image/jpeg;base64,/9j/2Q=='};
@@ -223,7 +223,7 @@ test('product identification uses main product fields, visible delivery, matchin
 
 test('monthly scan: discover a missing source, verify exact product, hold for review and preserve old offer on failure',async t=>{
  const {DB}=await fixture();
- const call=async p=>(await market({env:{DB},request:{json:async()=>p}})).json();
+ const call=async p=>(await market({env:{DB,MAHINA_CATALOG_PERMISSION:'confirmed'},request:{json:async()=>p}})).json();
  const tick=()=>call({action:'tick'});
  const get=async()=>(await catalog(DB,true,true)).rows.find(x=>x.reviewed).market;
  const replies=[
@@ -253,4 +253,16 @@ test('monthly scan: discover a missing source, verify exact product, hold for re
  assert.equal((await get()).price,1500);
  assert.equal((await get()).current,false);
  assert.equal((await tick()).done,true);
+});
+
+import {fetchMarketPage} from '../functions/_lib/market-fetch.js';
+test('no network requests to MAHINA by default, including old UI clients and market search',async t=>{
+ const {DB}=await fixture();
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async()=>{calls++;throw Error('Unexpected network')});
+ const send=action=>market({env:{DB},request:{json:async()=>({action,sku})}});
+ assert.equal((await (await send('tick')).json()).paused,true);
+ for(const action of ['refresh','weekly'])assert.equal((await send(action)).status,403);
+ await assert.rejects(fetchMarketPage(url,{home:'https://mahina.in.ua/'},{requests:0,deadline:Date.now()+5000}),/source_permission_required/);
+ assert.equal(calls,0);
 });

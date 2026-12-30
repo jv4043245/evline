@@ -4,6 +4,8 @@ import { assessMarketCandidate, partTraits, compactPartNumber, canSearchMarketIt
 export async function fetchMarketPage(url, source, budget) {
   let current = safeProductUrl(url, source.home);
   if (!current) throw new Error('foreign_url');
+  // Keep the source slot and historic results but do not send automated requests.
+  if (/(^|\.)mahina\.in\.ua\.?$/i.test(new URL(current).hostname)) throw new Error('source_permission_required');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6500);
   try {

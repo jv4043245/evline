@@ -114,6 +114,9 @@ test('unqualified requests preserve their items but perform no competitor reques
     assert.equal(qualified.summary.work.total, 22);
     assert.equal(qualified.summary.manual_query, true);
     assert.ok(qualified.summary.items.every(row => row.car === 'BYD Yuan Plus'));
+    const held = await continueMarketResearch({ DB }, order, qualified.run.id);
+    assert.equal(calls, 0);
+    assert.equal(held.sources[0].error, 'source_permission_required');
     await continueMarketResearch({ DB }, order, qualified.run.id);
     assert.equal(calls, 1);
     assert.deepEqual(order, original);
@@ -137,7 +140,7 @@ test('incremental research persists one source per step, resumes, and does not c
     await assert.rejects(continueMarketResearch({ DB }, { ...order, id: 'unrelated' }, runId), { status: 404 });
     for (let i = 0; i < 22; i++) {
       result = await continueMarketResearch({ DB }, order, runId);
-      assert.equal(calls, i + 1);
+      assert.equal(calls, i - Math.floor(i / 11));
       assert.equal(result.summary.work.next, i + 1);
       assert.equal(result.sources.length, i + 1);
     }
@@ -145,7 +148,7 @@ test('incremental research persists one source per step, resumes, and does not c
     assert.equal(result.run.status, 'complete');
     assert.equal(result.should_refresh, false);
     await continueMarketResearch({ DB }, order, runId);
-    assert.equal(calls, 22, 'Completed retries must not fetch again');
+    assert.equal(calls, 20, 'Completed retries must not fetch again');
     assert.equal(DB.database.prepare('SELECT count(*) AS n FROM orders').get().n, 2);
   } finally { globalThis.fetch = originalFetch; DB.database.close(); }
 });
@@ -180,14 +183,15 @@ test('overlapping browser tabs cannot process the same market step twice', async
   globalThis.fetch = async () => { calls++; entered(); await waiting; return new Response('<p>Нічого не знайдено</p>'); };
   try {
     const initial = await runMarketLookup({ DB }, { car: 'BYD Yuan Plus', query: 'Крило', incremental: true });
+    await continueMarketLookup({ DB }, initial.run.id); // reserved MAHINA slot, no request
     const first = continueMarketLookup({ DB }, initial.run.id);
     await started;
     const overlapping = await continueMarketLookup({ DB }, initial.run.id);
-    assert.equal(overlapping.summary.work.next, 0);
+    assert.equal(overlapping.summary.work.next, 1);
     release();
     const result = await first;
     assert.equal(calls, 1);
-    assert.equal(result.summary.work.next, 1);
+    assert.equal(result.summary.work.next, 2);
   } finally { release(); globalThis.fetch = originalFetch; DB.database.close(); }
 });
 
@@ -307,7 +311,7 @@ test("standalone lookup can search by article without a part name", async () => 
     assert.equal(lookup.run.status, "complete");
     assert.equal(lookup.run.query, "");
     assert.equal(lookup.run.part_number, "13158405-00");
-    assert.equal(lookup.summary.exact_offer_count, 11);
+    assert.equal(lookup.summary.exact_offer_count, 10);
     assert.ok(requestedUrls.length > 0);
     assert.ok(requestedUrls.every((url) => url.includes("13158405-00")));
   } finally {
@@ -339,14 +343,14 @@ test("research persists source-backed offers in D1 and keeps VIN out of outbound
   try {
     const result = await runMarketResearch(env, order);
     assert.equal(result.run.status, "complete");
-    assert.equal(result.offers.length, 11);
-    assert.equal(result.summary.exact_offer_count, 11, JSON.stringify(result.offers));
+    assert.equal(result.offers.length, 10);
+    assert.equal(result.summary.exact_offer_count, 10, JSON.stringify(result.offers));
     assert.equal(result.summary.items[0].confidence, "high");
     assert.ok(requestedUrls.every((url) => !url.includes(order.vin)));
     const runCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM market_research_runs").first();
     const offerCount = await env.DB.prepare("SELECT COUNT(*) AS count FROM market_research_offers").first();
     assert.equal(runCount.count, 1);
-    assert.equal(offerCount.count, 11);
+    assert.equal(offerCount.count, 10);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -384,14 +388,14 @@ test("standalone lookup keeps separate history and can be attached to an order",
     await assert.rejects(attachMarketLookupToOrder(env, lookup.run.id, order), { status: 404 });
     for (let step = 0; step < 12; step++) lookup = await continueMarketLookup(env, lookup.run.id);
     assert.equal(lookup.run.status, "complete");
-    assert.equal(lookup.offers.length, 11);
+    assert.equal(lookup.offers.length, 10);
     assert.ok(requestedUrls.every((url) => !url.includes(order.vin)));
     const history = await listMarketLookups(env, 12);
     assert.equal(history.length, 1);
     assert.equal(history[0].query, "Передній бампер");
 
     const attached = await attachMarketLookupToOrder(env, lookup.run.id, order);
-    assert.equal(attached.offers.length, 11);
+    assert.equal(attached.offers.length, 10);
     assert.equal(attached.summary.exact_offer_count, lookup.summary.exact_offer_count);
     assert.equal(attached.offers[0].price_uah, 18000);
     const linked = await env.DB.prepare("SELECT linked_order_id FROM market_lookup_runs WHERE id = ?").bind(lookup.run.id).first();

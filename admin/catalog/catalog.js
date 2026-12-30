@@ -37,7 +37,7 @@ function marketBlock(x){
   if(m.url)html+='<div>'+link(m.url)+(m.photo&&!m.ignored?' · фото для звірки':'')+'</div>';
   html+='<small>'+esc(m.note)+'</small>';
   html+='<details><summary>Джерела та перевірка</summary>'+esc(m.vendorTitle||'')+'<div>'+m.links.map(u=>link(u)).join('')+'</div>';
-  if(m.automatic&&!m.ignored)html+='<p>Період перевірки · '+(m.weekly?'7':'30')+' днів</p>'+btn('refresh','Оновити ціну магазину')+btn('weekly',m.weekly?'Щомісяця':'Щотижня');
+  if(m.automatic&&!m.ignored)html+='<div data-market-controls '+(marketEnabled?'':'hidden')+'><p>Період перевірки · '+(m.weekly?'7':'30')+' днів</p>'+btn('refresh','Оновити ціну магазину')+btn('weekly',m.weekly?'Щомісяця':'Щотижня')+'</div>';
   if(m.url)html+=btn('ignore',m.ignored?'Повернути джерело':'Виключити джерело');
   if(m.conflict&&!m.error)html+=btn('verified','Збіг перевірено');
   if(m.previous)html+='<small>Попередній запис · '+esc(m.previous.changed?.slice(0,10))+' '+esc(m.previous.price||'')+' '+esc(m.previous.currency||'')+'</small>'+btn('rollback','Відновити запис');
@@ -51,7 +51,7 @@ async function marketApi(body){
  if(!response.ok)throw Error('Перевірте дані або оновіть сторінку');
  return response.json();
 }
-let checking=false;
+let checking=false,marketEnabled=false;
 async function syncMarket(retry=false){
  if(checking)return;
  checking=true;
@@ -62,6 +62,15 @@ async function syncMarket(retry=false){
   for(let i=0;i<40&&!done;i++){
    status.textContent='Перевіряємо джерела… '+count;
    const result=await marketApi({action:'tick',retry:retry===true&&i===0});
+   if(result.paused){
+    status.textContent='Автоперевірку MAHINA призупинено до письмового дозволу. Збережені дані доступні.';
+    button.hidden=true;
+    return;
+   }
+   if(!marketEnabled){
+    marketEnabled=true;
+    document.querySelectorAll('[data-market-controls]').forEach(el=>el.hidden=false);
+   }
    count+=result.count||0;errors+=Number(!!result.error);done=result.done;
    if(!done)await new Promise(r=>setTimeout(r,1200));
   }
