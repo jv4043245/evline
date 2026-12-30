@@ -1,4 +1,8 @@
 import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from '../cash.js?v=3';
+import {installReplies,replyButton,combinedReply} from '../client-reply.js?v=1';
+import {newRequest} from './new-request.js?v=1';
+installReplies(api);
+const newButton='<button type="button" class="pt-new" data-create-request>+ Новая заявка</button>';
 const main=document.querySelector('main'), logout=document.querySelector('#logout');
 const authKey='evline_admin_token', hub='/api/admin/supplier-hub', endpoint='/api/admin/partners';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -31,7 +35,7 @@ async function api(path,body,method='POST',key=loginKey()){
 }
 function home(d){
   const pending=d.suppliers.reduce((n,s)=>n+s.waiting,0);
-  return '<h1>Поставщики</h1><p class="muted">Ждём поставщика · '+pending+'</p>'+
+  return '<h1>Поставщики</h1>'+newButton+'<p class="muted">Ждём поставщика · '+pending+'</p>'+
     (d.suppliers.map(s=>`<a class="card" href="${esc(hash(s.id))}">
       <span class="avatar">${esc(s.display_name.slice(0,3).toUpperCase())}</span>
       <div class="grow"><strong>${esc(s.display_name)}</strong>${dot(s.unread+s.general)?'<div>'+dot(s.unread+s.general)+'</div>':''}
@@ -59,7 +63,7 @@ function directory(d){
   const tabs=[['open','В работе'],['done','Выполнено'],['all','Все']];
   if(d.items.some(r=>r.needs_reply&&r.bucket==='open')||f.tab==='reply') tabs.unshift(['reply','Ответить']);
   return back(paid?id:'',paid?d.name:'Поставщики')+'<h1>'+esc(paid?'Оплаты · '+d.name:d.name)+'</h1>'+
-    (paid?'':`<a class="card" href="${esc(hash(id,'general'))}"><span class="avatar">${chatIcon}</span>
+    (paid?'':`${newButton}<a class="card" href="${esc(hash(id,'general'))}"><span class="avatar">${chatIcon}</span>
     <div class="grow"><strong>Общий чат</strong><span class="snip">${esc(d.last?.ru|| (d.last?'Вложение':'Написать поставщику'))}</span></div>${dot(d.last?.unread)}</a>
     <div class="row"><b>Заявки</b><a href="${esc(hash(id,'payments'))}">История оплат ›</a></div>
     <nav class="tabs">${tabs.map(([key,label])=>{
@@ -137,7 +141,7 @@ function events(d){
     const info=[type,q.availability==='in_stock'?'В наличии':'Под заказ',q.part_number,q.purchase_days?q.purchase_days+' дн.':'',price].filter(Boolean).join(' · ');
     const comment=q.comment_ru||q.comment_translated;
     const duplicate=d.events.some(e=>e.status==='quoted'&&e.comment_cn===q.comment_cn&&Math.abs(Date.parse(e.created_at)-Date.parse(q.created_at))<5000);
-    items.push({at:q.created_at,info,ru:duplicate?'':comment,cn:duplicate?'':q.comment_cn,files:q.images});
+    items.push({at:q.created_at,info,code:q.part_number,quote:true,ru:duplicate?'':comment,cn:duplicate?'':q.comment_cn,files:q.images});
   }
   return items.sort((a,b)=>a.at.localeCompare(b.at));
 }
@@ -149,7 +153,8 @@ function log(d){
       <small>${m.mine?'EVLine':esc(d.name)} · ${stamp(m.at)}${m.mine&&seen>=m.at?' · Прочитано':''}</small>
       ${m.info?'<b>'+esc(m.info)+'</b>':''}${m.ru||m.cn?'<p>'+esc(chatPrices(m.ru||m.cn,m.cn))+'</p>':''}
       ${m.cn&&m.cn!==m.ru&&m.ru?'<details><summary>中文</summary>'+esc(m.cn)+'</details>':''}
-      ${(m.files||[]).map(attachment).join('')}</article>`).join('')||empty('Сообщений пока нет'));
+      ${(m.files||[]).map(attachment).join('')}
+      ${!m.mine&&(m.ru||m.cn||m.quote)?replyButton([m.quote?m.info:'',chatPrices(m.ru||m.cn,m.cn)].filter(Boolean).join('\n'),d.request,m.code):''}</article>`).join('')||empty('Сообщений пока нет'));
 }
 // Only keep a compressed draft in this tab, scoped to the supplier and thread.
 const photos=new Map();
@@ -184,6 +189,7 @@ async function preparePhoto(file){
 }
 function photoControls(){
   return `<div class="photo-tools">
+    ${route.thread==='general'?'<button type="button" class="pt-quick" data-create-request>+ Заявка</button>':''}
     <input type="file" id="gallery" accept="image/*" hidden>
     <input type="file" id="camera" accept="image/*" capture="environment" hidden>
     <button type="button" data-pick="gallery">${icon('M3 4h18v16H3z M3 16l5-5 5 5 3-3 5 5 M16 8a1 1 0 1 0 0 .1z')}Галерея</button>
@@ -238,7 +244,9 @@ function thread(d){
     <h2>${esc(r.item_name)} × ${Number(r.quantity)}</h2><small>${esc([r.car,r.car_year,r.vin].filter(Boolean).join(' · '))}</small>
     ${r.paid_amount>0?'<p>Оплачено '+amount(r.paid_amount,r.paid_currency)+'</p>':''}
     ${r.resolution?'<p>'+esc(r.resolution.replace(/^refund/,'Возврат').replace(/^replacement/,'Замена'))+'</p>':''}
+    ${combinedReply(d.quotes,r)}
     ${d.images.map(attachment).join('')}
+    <button type="button" class="client-link" data-create-request>+ Деталь к этому заказу</button>
     <small data-cash-note></small>${d.quotes?.length?`${d.quotes.filter(q=>q.status!=='rejected').map(q=>`<b>${amount(q.price_cny)}</b> ${conversion(q.price_cny)}`).join('')}`:''}</section>`:'<h1>Общий чат · '+esc(d.name)+'</h1><small data-cash-note></small>')+
     '<div id="log">'+log(d)+'</div>'+
     (r&&['quoted','needs_info','problem','no_stock'].includes(d.events[0]?.status)?'<button class="link" type="button" data-handled>Ответ не требуется</button>':'')+
@@ -330,6 +338,11 @@ main.addEventListener('input',e=>{
 main.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
+  if(b.hasAttribute('data-create-request')){
+    newRequest({api,suppliers:route.id?[{id:route.id,display_name:data.name}]:data.suppliers,order:data.request,
+      done:(id,tid)=>{history.pushState({},'',hash(id,tid));navigate()}});
+    return;
+  }
   if(b.hasAttribute('data-handled')){
     b.disabled=true;
     api(hub,{action:'handled',id:route.id,thread:route.thread,seen:data.events[0].created_at})
@@ -397,7 +410,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('hashchange',navigate);
 window.addEventListener('pageshow',e=>{if(e.persisted)navigate()});
 function poll(){
-  if(!document.hidden&&!pending&&loginKey()&&data&&!main.querySelector('details[open],input[type=search]:focus'))refresh(true);
+  if(!document.hidden&&!document.querySelector('.partner-tool[open]')&&!pending&&loginKey()&&data&&!main.querySelector('details[open],input[type=search]:focus'))refresh(true);
 }
 setInterval(poll,15000);
 document.addEventListener('visibilitychange',poll);

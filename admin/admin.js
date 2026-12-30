@@ -1,3 +1,5 @@
+import {installReplies,replyButton,combinedReply} from './client-reply.js?v=1';
+installReplies((path,body)=>api(path,{method:'POST',body:JSON.stringify(body)}));
 import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from './cash.js?v=3';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';
 import { filterMarketOffers, summarizeMarketItem, hasMarketIdentity, canSearchMarketItem } from "../assets/js/market-comparison.js?v=20260914-vin";
@@ -2061,7 +2063,7 @@ function chinaChatMessages(bundle = {}) {
       actor: "supplier",
       title: supplierChatTitle(request),
       meta: "Предложение",
-      text: textValue, original:quote.comment_cn,
+      text: textValue, original:quote.comment_cn,code:quote.part_number,
       created_at: quote.created_at,
       order: 2,
       status: "quoted",
@@ -2171,6 +2173,7 @@ function renderChinaThread(bundle = {}) {
               ${message.actor==="supplier"&&/[一-鿿]/.test(message.text)?"<small>⚠ Перевод недоступен</small>":""}
               ${(()=>{const m=bundle.tracking_events?.find(v=>v.created_at===message.created_at);return m?.comment_cn&&m.comment_cn!==message.text?`<details><summary>中文</summary>${escapeHtml(m.comment_cn)}</details>`:""})()}
               ${renderChinaChatAttachments(message.attachments || [])}
+              ${message.actor==='supplier'&&message.text?replyButton(chatPrices(message.text,message.original),request,message.code):''}
             </div>
           </article>
           `).join("")}
@@ -2227,6 +2230,7 @@ function renderChinaPreorderDetail(bundle = {}) {
       ${request.status==="no_stock"&&Number(payment?.paid_amount)>0?(request.resolution?`<p>${escapeHtml(request.resolution)} · ${escapeHtml(request.resolved_by)}</p>`:`
         <strong>Отказ после оплаты · ${supplierAmount(payment.paid_amount,payment.paid_currency)}</strong>
         <button class="admin-btn" data-hub-action="refund">Возврат получен</button><button class="admin-btn" data-hub-action="replacement">Замена получена</button>`):""}
+      ${combinedReply(bundle.quotes,request)}
       ${renderChinaThread(bundle)}
       <div class="china-preorder-card__payment">
         <strong>Оплата</strong>
@@ -6097,11 +6101,21 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
     if(!d.open)return;
     d.innerHTML=`<div class="china-hub-head"><h2>Спільні чати</h2><button class="admin-btn" data-close>Закрыть</button></div>
       <select aria-label="Поставщик">${suppliers.map(s=>`<option value="${safe(s.id)}">${safe(s.display_name)} · продаж ${counts[s.id]||0} ${s.unread?" · новых "+s.unread:""}</option>`).join("")}</select>
-      <div class="china-hub-head"><button class="admin-btn" data-sales-open>История продаж</button><button class="admin-btn" data-link>Ссылка на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
+      <div class="china-hub-head"><button type="button" class="pt-new" data-from-chat>+ Додати запит</button><button class="admin-btn" data-sales-open>История продаж</button><button class="admin-btn" data-link>Ссылка на кабинет</button><button class="admin-btn" data-rotate>Сменить ссылки</button></div>
       ${counts.unassigned?'<small>Без точной привязки · '+counts.unassigned+'. Не показаны партнёрам.</small>':""}
       <small data-cash-note></small><div data-log></div><form><textarea rows="2" placeholder="Сообщение на русском"></textarea>
       <div class="china-hub-head">${chinaReplyFileButton()}<button class="admin-btn admin-btn--primary" type="submit">Отправить</button></div></form>`;
     const select=d.querySelector("select"),log=d.querySelector("[data-log]"),form=d.querySelector("form");
+    d.querySelector("[data-from-chat]").onclick=()=>{
+      const supplier=suppliers.find(s=>s.id===select.value);
+      if(!supplier)return;
+      d.close();
+      openChinaRequestPanel();
+      const field=document.querySelector('[data-china-supplier]');
+      if(!Array.from(field.options).some(o=>o.value===supplier.display_name))field.add(new Option(supplier.display_name,supplier.display_name));
+      field.value=supplier.display_name;
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+    };
     d.querySelector("[data-sales-open]").onclick=()=>previewSales(select.value);
     let link="",last="",older=false,version=0,seen="";
     d.querySelector("[data-close]").onclick=()=>d.close();
@@ -6118,11 +6132,12 @@ document.querySelector("[data-hub-open]").onclick=async()=>{
       const markup=room.messages.map(m=>`<article class="${m.sender==="manager"?"out":""}"><small>${m.sender==="manager"?"EVLine":safe(select.selectedOptions[0].text.split(" · ")[0])} · ${safe(shortDateTime(m.created_at))} ${m.sender==="manager"&&m.created_at<=room.seen?" · Прочитано":""}</small>
       <p>${/[一-鿿]/.test(m.ru)?"⚠ Перевод недоступен · ":""}${safe(chatPrices(m.ru,m.cn))}</p>
       ${m.cn&&m.ru!==m.cn?`<details><summary>中文</summary>${safe(m.cn)}</details>`:""}
-      ${m.attachment?renderChinaChatAttachments([m.attachment]):""}</article>`).join("");
-      log.querySelector("button")?.remove();
+      ${m.attachment?renderChinaChatAttachments([m.attachment]):""}
+      ${m.sender==='supplier'?replyButton(chatPrices(m.ru||m.cn,m.cn)):''}</article>`).join("");
+      log.querySelector("[data-older]")?.remove();
       const oldHeight=log.scrollHeight;
-      log.innerHTML=(room.more?'<button class="admin-btn">Ранее</button>':"")+markup+(before?log.innerHTML:"");
-      if(room.more)log.querySelector("button").onclick=()=>{older=true;refresh(room.messages[0].id).catch(e=>alert(e.message))};
+      log.innerHTML=(room.more?'<button class="admin-btn" data-older>Ранее</button>':"")+markup+(before?log.innerHTML:"");
+      if(room.more)log.querySelector("[data-older]").onclick=()=>{older=true;refresh(room.messages[0].id).catch(e=>alert(e.message))};
       log.scrollTop=before?log.scrollHeight-oldHeight:log.scrollHeight;
       const stamp=room.messages.filter(m=>m.sender==="supplier").at(-1)?.created_at;
       if(!before&&stamp&&seen!==stamp){await hubPost({action:"read",id:select.value,seen:stamp});seen=stamp}
