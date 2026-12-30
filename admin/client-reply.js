@@ -6,7 +6,7 @@ export const escapeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 const esc=escapeText;
 export function replyButton(message,r={},partNumber='',caption='Ответ клиенту'){
   if(!message?.trim())return '';
-  const data={message,part:r.item_name_ru||r.item_name||'',car:[r.car,r.car_year].filter(Boolean).join(' '),code:partNumber};
+  const data={requestId:r.id,quoteId:r.quoteId,message,part:r.item_name_ru||r.item_name||'',car:[r.car,r.car_year].filter(Boolean).join(' '),code:partNumber};
   return `<button type="button" class="client-link" data-client-reply="${esc(JSON.stringify(data))}">${esc(caption)} ›</button>`;
 }
 export function combinedReply(quotes,r){
@@ -181,7 +181,14 @@ function openReply(context,post){
   copy.onclick=async()=>{
     sync();if(copy.disabled)return;
     const value=q('[data-text]').textContent;
-    try{await navigator.clipboard.writeText(value);q('[data-state]').textContent='Ответ скопирован'}
+    try{await navigator.clipboard.writeText(value);q('[data-state]').textContent='Ответ скопирован'
+      if(context.quoteId&&context.requestId&&rows().length===1){
+        const price=Number(rows()[0].querySelector('input').value.trim().replace(',','.'));
+        post('/api/admin/order-catalog',{reply:context.requestId,id:"q:"+context.quoteId,price,cc:unit.value})
+          .then(()=>{q('[data-state]').textContent='Ответ скопирован · цена в каталоге сохранена'})
+          .catch(()=>{q('[data-state]').textContent='Ответ скопирован · цену проверьте в каталоге'});
+      }
+    }
     catch{
       const range=document.createRange();range.selectNodeContents(q('[data-text]'));
       const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
