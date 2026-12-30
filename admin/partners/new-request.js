@@ -1,4 +1,4 @@
-import {panel,escapeText as esc} from '../client-reply.js?v=1';
+import {panel,escapeText as esc} from '../client-reply.js?v=2';
 
 export function newRequest({api,suppliers,order,done}){
   const d=panel(order?'Добавить деталь к заказу '+(order.order_number||order.public_number):'Новая заявка');

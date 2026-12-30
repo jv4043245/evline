@@ -40,3 +40,15 @@ test('Retail suggestions separate conditions, ignore rejected and unavailable of
   assert.equal(rows.at(-1).check,true);
   assert.equal(rows.at(-1).url,'');
 });
+
+test('Missing offer and defect trigger another AI pass and a review gate',async()=>{
+  let calls=0;
+  const request=()=>new Request('https://test.local/',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({message:'Есть оригинал 1700 юаней, б/у с трещиной, аналог за 900 юаней',part:'Правая фара'})});
+  const env={AI:{run:async()=>{calls++;return {response:{part:'Правая фара',variants:['Оригинал','Б/у']}}}}};
+  const incomplete=await (await onRequestPost({request:request(),env})).json();
+  assert.equal(calls,2);
+  assert.deepEqual(incomplete.review,['аналог','трещина']);
+  env.AI.run=async()=>({response:{part:'Правая фара',variants:['Оригинал','Б/у с трещиной','Аналог']}});
+  assert.equal((await (await onRequestPost({request:request(),env})).json()).review,undefined);
+});

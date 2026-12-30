@@ -219,7 +219,7 @@ try{
  assert((await imageResponse.arrayBuffer()).byteLength>1000);
  console.log("PASS: compressed mobile PNG, three attachments, response bytes",JSON.stringify(thread).length);
  // Synthetic chat prices. Check all three clients without altering the stored text.
- const ru='Цена 120 юаней, доставка 15 долларов',cn='单价120元，运费15美元';
+ const ru='Цена 120 юаней, доставка 15 долларов. Есть и аналог',cn='单价120元，运费15美元';
  db.prepare("UPDATE supplier_room SET cn=?,ru=? WHERE sender='supplier'").run(cn,ru);
  db.prepare("UPDATE supplier_tracking_events SET comment_cn=?,comment_translated=? WHERE status='sent'").run(cn,ru);
  db.prepare("INSERT INTO supplier_tracking_events(id,supplier_request_id,order_id,supplier_id,status,tracking_number,comment_cn,comment_translated,created_at) VALUES('chat-price',?,'test',?,'needs_info','',?,?,?)").run(last.request.id,s.id,cn,ru,new Date().toISOString());
@@ -319,6 +319,9 @@ try{
  await click('[data-use]');
  assert.equal(await pg.inputValue('[data-retail]'),'11000');
  await fill('[data-intro]','Можем предложить фары для BYD:');
+ assert(await pg.locator('[data-copy]').isDisabled());
+ assert((await pg.locator('[data-ai]').textContent()).includes('аналог'));
+ await pg.locator('[data-review-check] input').check();
  await click('[data-copy]');
  const copied=await pg.evaluate(()=>window.clip);
  assert(copied.includes('для BYD')&&copied.includes('трещина на креплении')&&copied.replace(/\s/g,'').includes('11000грн'));

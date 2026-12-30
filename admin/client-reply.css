@@ -39,3 +39,6 @@ body:has(.partner-tool[open]){overflow:hidden}
 
 .composer .photo-tools:has(.pt-quick){gap:4px;flex-wrap:wrap}
 .composer .photo-tools .pt-quick{background:#096344;color:white;border-radius:10px;padding-inline:9px}
+
+.partner-tool [data-review-check]{color:#823b10}
+.partner-tool [data-review-check] input{display:inline-block;width:20px;height:20px;min-height:0;vertical-align:middle}
