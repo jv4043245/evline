@@ -39,7 +39,7 @@
   <script defer src="/assets/photo-swipe.js"></script>
   <link rel="stylesheet" href="/assets/front.css">
   <link rel="stylesheet" href="/assets/css/compact-parts.css">
-  <link rel="stylesheet" href="/assets/parts-finder.css">
+  <link rel="stylesheet" href="/assets/parts-finder.css?v=3012c">
 </head>
   <body class="parts-page brand-seo-page brand-hub-page">
     <a class="skip-link" href="#main">К содержанию</a>
@@ -94,7 +94,7 @@
    <small id="part-rates"></small>
  </div>
  </section>
- <script defer src="/assets/js/parts-finder.js?v=3012b"></script>
+ <script defer src="/assets/js/parts-finder.js?v=3012c"></script>
  <section id="brands" class="brand-seo-section brand-seo-section--soft">
         <div class="container">
           <div class="parts-section-head">
@@ -200,7 +200,7 @@
             <div class="quick-request__row quick-request__row--parts">
               <input name="car" placeholder="Модель авто" autocomplete="off" required>
               <input name="vin" placeholder="VIN-код (по возможности)" autocomplete="off" autocapitalize="characters" spellcheck="false">
-              <input name="part" placeholder="Название запчасти" required>
+              <textarea name="part" rows="1" aria-label="Название запчасти" placeholder="Название запчасти" required></textarea>
               <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Телефон +380..." required>
             </div>
             <button class="quick-request__button" type="submit">Отправить запрос в Telegram</button>

@@ -76,3 +76,11 @@ body.brand-hub-page{background:#fff;color:#102c41}
 .brand-hub-page #parts-request input:focus{outline:2px solid #05755c}
 
 #part-brands button,.part-bottom button,#parts-query{scroll-margin-block:140px}
+
+#parts-request .quick-request__row{align-items:flex-start}
+#parts-request textarea[name=part]{
+  box-sizing:border-box;flex:1.4 1 300px;width:100%;min-width:0;min-height:52px;
+  font:inherit;font-size:16px;line-height:22px;padding:14px 12px;color:#111827;
+  border:1px solid #d6d6d6;border-radius:8px;background:white;resize:none;overflow:hidden
+}
+#parts-request textarea:focus{outline:2px solid #05755c}

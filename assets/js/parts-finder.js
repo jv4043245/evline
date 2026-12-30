@@ -3,6 +3,15 @@
  const ru=document.documentElement.lang.startsWith('ru'), t=(r,u)=>ru?r:u;
  const field=$('parts-query'),grid=$('part-results'),tabs=$('part-brands'),more=$('part-more'),category=$('part-category');
  const form=document.querySelector('#parts-request form');
+ const list=form.elements.part;
+ function resizeList(){
+   list.style.height='auto';
+   list.style.height=(list.scrollHeight+2)+'px';
+ }
+ list.addEventListener('input',resizeList);
+ window.addEventListener('resize',resizeList);
+ window.addEventListener('pageshow',resizeList);
+ form.addEventListener('reset',()=>requestAnimationFrame(resizeList));
  const normalized=s=>s.toLowerCase().normalize('NFKC').replace(/ё/g,'е').replace(/[\s&./-]+/g,'');
  const terms=s=>s.toLowerCase().replace(/з[иі]кр/g,'zeekr').replace(/сяом[иі]/g,'xiaomi').replace(/двер[ьиі]/g,'двер');
  const stock=[...document.querySelectorAll('[data-stock]')];
@@ -45,8 +54,8 @@
      if(old&&!extendingBrand||vin.value)vin.value=details.value='';
      car.value=model;
    }
-   if(part&&!(x?details.value.includes(' · '+x.sku):details.value.split('; ').includes(part))){
-     details.value=[details.value.trim(),part].filter(Boolean).join('; ');
+   if(part&&!(x?details.value.includes(' · '+x.sku):details.value.split('\n').includes(part))){
+     details.value=[details.value.trim(),part].filter(Boolean).join('\n');
    }
    for(const el of [form.elements.car,form.elements.part])el.dispatchEvent(new Event('input',{bubbles:true}));
    const focus=!form.elements.car.value?form.elements.car:!form.elements.part.value?form.elements.part:form.elements.phone;
