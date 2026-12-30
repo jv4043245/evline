@@ -1,0 +1,119 @@
+import {catalogRates} from './catalog-rate.js';
+const ddl=`CREATE TABLE IF NOT EXISTS catalog_edits (
+  source_id TEXT PRIMARY KEY, data TEXT NOT NULL, changed_at TEXT NOT NULL
+)`;
+export const ensureCatalog=db=>db.prepare(ddl).run();
+// Project existing rows on read. One row per source, no write to orders or lead statuses.
+export const sourceSQL=`WITH lines AS (
+ SELECT 'q:'||q.id AS id,q.order_id,q.supplier_request_id AS request_id,
+ q.created_at AS quoted,max(q.updated_at,r.updated_at) AS activity,
+ coalesce(nullif(r.car,''),o.car,'') AS car,coalesce(nullif(r.item_name_ru,''),r.item_name,'') AS title,
+ coalesce(q.part_number,'') AS sku,q.quote_type AS variant,a.unit_cny AS cost,'CNY' AS currency,q.quantity AS qty,
+ CASE WHEN r.status='quoted' AND q.status='new' AND q.availability IN ('in_stock','order_needed')
+ AND q.quantity>0 AND q.quantity=r.quantity AND a.unit_cny>0 AND a.freight_cny>=0
+ AND abs(a.unit_cny*q.quantity+a.freight_cny-q.price_cny)<0.005 THEN 1 ELSE 0 END AS eligible,
+ (length(coalesce(q.comment_cn,''))>0 OR length(coalesce(q.comment_ru,''))>0) AS notes
+ FROM supplier_quotes q JOIN supplier_requests r ON r.id=q.supplier_request_id AND r.order_id=q.order_id
+ JOIN orders o ON o.id=q.order_id LEFT JOIN supplier_quote_amounts a ON a.quote_id=q.id
+ WHERE r.public_number NOT LIKE 'SR-QA-%' AND r.status!='draft'
+ UNION ALL
+ SELECT 'i:'||i.id,i.order_id,NULL,i.created_at,i.updated_at,o.car,i.title,i.sku,'',i.unit_cost_uah,'UAH',i.quantity,0,0
+ FROM order_items i JOIN orders o ON o.id=i.order_id
+ WHERE NOT EXISTS (SELECT 1 FROM supplier_quotes q WHERE q.order_id=i.order_id AND q.part_number=i.sku AND i.sku!='')
+ UNION ALL
+ SELECT 'o:'||o.id,o.id,NULL,o.created_at,o.updated_at,o.car,substr(o.item_name,1,12000),'','',NULL,'CNY',1,0,0
+ FROM orders o WHERE (EXISTS(SELECT 1 FROM supplier_payments p WHERE p.order_id=o.id AND p.status='paid') OR (o.item_name LIKE '%¥%' AND o.item_name LIKE '%—%'))
+ AND NOT EXISTS(SELECT 1 FROM order_items i WHERE i.order_id=o.id)
+ AND NOT EXISTS(SELECT 1 FROM supplier_quotes q WHERE q.order_id=o.id)
+)
+SELECT l.*,o.order_number,o.status,
+ (lower(coalesce(o.loss_reason,'')) IN ('spam','duplicate','test','no_stock','invalid') OR coalesce(o.loss_reason,'') LIKE '%дубл%') AS invalid,
+ max(o.updated_at,l.activity,coalesce(o.next_action_at,''),
+ coalesce((SELECT max(created_at) FROM admin_audit_log WHERE order_id=o.id AND action LIKE 'order.%'),''),
+ coalesce((SELECT max(updated_at) FROM telegram_intake_chats WHERE order_id=o.id),''),
+ coalesce((SELECT max(updated_at) FROM supplier_telegram_messages WHERE order_id=o.id),''),
+ coalesce((SELECT max(created_at) FROM order_status_events WHERE order_id=o.id),''),
+ coalesce((SELECT max(updated_at) FROM supplier_requests WHERE order_id=o.id),''),
+ coalesce((SELECT max(updated_at) FROM supplier_quotes WHERE order_id=o.id),'')) AS touched,
+ (o.payment_status NOT IN ('unknown','unpaid') OR coalesce(o.paid_at,'')!='' OR coalesce(o.ordered_at,'')!='' OR coalesce(o.delivered_at,'')!='' OR coalesce(o.completed_at,'')!='' OR o.revenue_uah!=0 OR o.purchase_cost_uah!=0
+ OR coalesce(o.tracking_number,'')!='' OR coalesce(o.tracking_url,'')!=''
+ OR EXISTS(SELECT 1 FROM bank_incoming WHERE order_id=o.id)
+ OR EXISTS(SELECT 1 FROM accounting_entries WHERE order_id=o.id AND amount_minor>0)
+ OR EXISTS(SELECT 1 FROM supplier_payments WHERE order_id=o.id AND (status!='canceled' OR paid_amount>0))
+ OR EXISTS(SELECT 1 FROM supplier_tracking_events WHERE order_id=o.id AND tracking_number!='')
+ OR EXISTS(SELECT 1 FROM supplier_quotes WHERE order_id=o.id AND status IN ('accepted','selected'))
+ OR EXISTS(SELECT 1 FROM order_documents WHERE order_id=o.id AND status='ready')) AS blocked,
+ (SELECT max(unit_price_uah) FROM order_items WHERE order_id=o.id AND sku=l.sku AND l.sku!='' AND unit_price_uah>0
+ HAVING count(*)=1) AS itemPrice
+ FROM lines l JOIN orders o ON o.id=l.order_id WHERE o.type='parts' AND o.order_number NOT LIKE '%QA%'
+ ORDER BY l.quoted DESC,l.id`;
+const day=86400000;
+const safeCar=/^(BYD|Denza|Zeekr|Geely|Lynk & Co|Xiaomi|Xpeng|NIO|Jetour|Chery|Volkswagen|Toyota|Audi|BMW|Li Auto|Avatr|Tesla|Leapmotor|Hongqi|Voyah|Honda|Mazda|Ford|Smart|Kia|Hyundai)( (?:[a-z0-9.-]{1,10})){1,5}$/i;
+const safePart=/^(?=.{2,90}$)(?:(?:передн[а-яії]+|задн[а-яії]+|лев[а-я]+|лів[а-яі]+|прав[а-яії]+|нижн[а-яії]+|верхн[а-яії]+|в сборе|у зборі|стойка|стійка|дверь|двері|бампер|крыло|крило|фара|фонарь|ліхтар|поворотный|кулак|подвески|рычаг|важіль|диск|колеса|капот|стекло|скло|амортизатор|крышка|лючок|зарядки|пиропредохранитель|підкрилок|подкрылок|зеркало|дзеркало|молдинг|лобовое|лобового|накладка|датчик|панель|ручка|двери|дверей|радиатор|радіатор|решетка|бампера|ступица|подшипник|тормозной|колодки|насос|камер[аы]|крепление|компрессор|кронштейн|мотор|фильтр|масла|двигателя|клипса|пружина|стабилизатора|рулевая|тяга|проводов|коса|противотуманный|колпак|фаркоп|бачок|арки|деталь)(?: |$)){1,9}$/iu;
+const clean=v=>String(v||'').trim().replace(/\s+/g,' ');
+const validSku=s=>/^[a-z\d][a-z\d./-]{4,28}$/i.test(s)&&/\d/.test(s)&&!/^0+$|^0\d{9}$|^380\d{9}$|^[a-z\d]{17}$/i.test(s);
+const money=n=>Math.round(n*100)/100;
+export function prices(value,currency,fx){
+  if(!fx||!(value>0)||!['USD','UAH','CNY'].includes(currency))return null;
+  const uah=money(currency==='USD'?value*fx.usd:currency==='CNY'?value*fx.cny:value);
+  const usd=currency==='USD'?money(value):money(uah/fx.usd);
+  return uah>0&&usd>0&&isFinite(usd)&&isFinite(uah)?{uah,usd}:null;
+}
+// Only parse the explicit line formats produced by the supplier invoice workflow.
+// A legacy note is not by itself proof of a supplier quote. Require review.
+export function expand(rows){
+ return rows.flatMap(x=>{
+   if(!x.id.startsWith('o:'))return [x];
+   const found=new Map();
+   for(const part of String(x.title||'').split(/(?:\n| {2,})+/)){
+     const a=part.trim().match(/^([^—]{2,95}) — арт\. ([a-z0-9-]{5,28}) — ([\d ]+) ¥, оригинал$/i);
+     const b=part.trim().match(/^([a-z0-9-]{5,28}) — ([^—]{2,95}) — (\d+) шт\. × ([\d ]+) ¥ = ([\d ]+) ¥, оригинал$/i);
+     if(!a&&!b)continue;
+     const title=a?a[1]:b[2],sku=a?a[2]:b[1],qty=b?Number(b[3]):1,cost=Number((a?a[3]:b[4]).replaceAll(' ',''));
+     if(!validSku(sku)||!qty||!cost||(b&&qty*cost!==Number(b[5].replaceAll(' ',''))))continue;
+     const id=x.id+':'+sku;
+     if(found.has(id))return [{...x,title:'Перевірити повторні рядки рахунку'}];
+     found.set(id,{...x,id,sku,title,cost,qty,notes:1,eligible:1,variant:'original'});
+   }
+   return found.size?[...found.values()]:[{...x,title:clean(x.title).slice(0,160)}];
+ });
+}
+export function project(x,edit={},fx,now=Date.now()){
+  const car=clean(edit.car||x.car),title=clean(edit.title||x.title),sku=clean(edit.sku||x.sku).toUpperCase();
+  const last=Math.max(Date.parse(x.touched),Date.parse(x.quoted),Date.parse(edit.contact||'1970-01-01T00:00:00Z'));
+  const idle=Math.floor((now-last)/day);
+  const stale=!(now-Date.parse(edit.confirmed||x.quoted)<=30*day);
+  const open=['new','accepted','proposal_sent','awaiting_payment'].includes(x.status);
+  const lost=!x.invalid&&!x.blocked&&((open&&idle>=14)||(x.status==='canceled'&&!x.invalid));
+  const manual=edit.price>0, retail=manual?edit.price:x.itemPrice>0?x.itemPrice:money(2*x.cost);
+  const cc=manual?edit.cc:x.itemPrice>0?'UAH':x.currency;
+  const pair=prices(retail,cc,fx);
+  const needs=!safeCar.test(car)||/\d{6}/.test(car)||!validSku(sku)||(!safePart.test(title)&&!edit.checked)||!title||title.length>100||(!safePart.test(title)&&!edit.title)||(!edit.checked&&(x.notes||x.variant==='used'));
+  const state=edit.hide?'hidden':x.blocked||!x.eligible?'draft':needs?'review':!lost?'waiting':stale||!pair?'refresh':'visible';
+  return {id:x.id,number:x.order_number,status:x.status,car,title,sku,variant:x.variant,qty:x.qty,
+    cost:x.cost,currency:x.currency,quoted:x.quoted,idle,state,pair,edit,source:manual?'manager':x.itemPrice>0?'order':'double'};
+}
+export function storefront(rows){
+ const cards=new Map();
+ for(const x of rows){
+   if(!x.sku)continue;
+   const key=[x.car.toLowerCase(),x.sku.replace(/[- ]/g,''),x.variant].join('|');
+   if(cards.has(key))continue;
+   cards.set(key,x.state==='visible'?{car:x.car,title:x.title,sku:x.sku,variant:x.variant,...x.pair}:null);
+ }
+ return [...cards.values()].filter(Boolean);
+}
+export async function catalog(db,admin=false){
+ if(admin)await ensureCatalog(db);
+ const exists=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='catalog_edits'").first();
+ const [lines,changes,fx]=await Promise.all([db.prepare(sourceSQL).all(),exists?db.prepare("SELECT * FROM catalog_edits").all():{results:[]},catalogRates()]);
+ const map=new Map(changes.results.map(x=>[x.source_id,JSON.parse(x.data)]));
+ const rows=expand(lines.results).map(x=>project(x,map.get(x.id),fx));
+ const seen=new Set();
+ for(const row of rows){
+   const key=[row.car.toLowerCase(),row.sku.replace(/[- ]/g,''),row.variant].join('|');
+   if(row.state==='visible'&&seen.has(key))row.state='duplicate';
+   if(row.sku)seen.add(key);
+ }
+ return admin?{rows,fx}:{items:storefront(rows),date:fx?.date||'',rate:fx?.usd||null};
+}

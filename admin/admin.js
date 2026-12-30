@@ -1,4 +1,4 @@
-import {installReplies,replyButton,combinedReply} from './client-reply.js?v=2';
+import {installReplies,replyButton,combinedReply} from './client-reply.js?v=3';
 installReplies((path,body)=>api(path,{method:'POST',body:JSON.stringify(body)}));
 import {conversion,showCash,loadCash,pair,chatPrices,rateKey} from './cash.js?v=3';
 import { createShippingClassifier } from '../assets/js/shipping-classifier-client.js?v=20260930';
@@ -2063,7 +2063,7 @@ function chinaChatMessages(bundle = {}) {
       actor: "supplier",
       title: supplierChatTitle(request),
       meta: "Предложение",
-      text: textValue, original:quote.comment_cn,code:quote.part_number,
+      text: textValue, original:quote.comment_cn,code:quote.part_number,quoteId:quote.id,
       created_at: quote.created_at,
       order: 2,
       status: "quoted",
@@ -2173,7 +2173,7 @@ function renderChinaThread(bundle = {}) {
               ${message.actor==="supplier"&&/[一-鿿]/.test(message.text)?"<small>⚠ Перевод недоступен</small>":""}
               ${(()=>{const m=bundle.tracking_events?.find(v=>v.created_at===message.created_at);return m?.comment_cn&&m.comment_cn!==message.text?`<details><summary>中文</summary>${escapeHtml(m.comment_cn)}</details>`:""})()}
               ${renderChinaChatAttachments(message.attachments || [])}
-              ${message.actor==='supplier'&&message.text?replyButton(chatPrices(message.text,message.original),request,message.code):''}
+              ${message.actor==='supplier'&&message.text?replyButton(chatPrices(message.text,message.original),{...request,quoteId:message.quoteId},message.code):''}
             </div>
           </article>
           `).join("")}
