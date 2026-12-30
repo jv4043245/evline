@@ -54,7 +54,7 @@ const clean=v=>String(v||'').trim().replace(/\s+/g,' ');
 const validSku=s=>/^[a-z\d][a-z\d./-]{4,28}$/i.test(s)&&/\d/.test(s)&&!/^0+$|^0\d{9}$|^380\d{9}$|^[a-z\d]{17}$/i.test(s);
 const money=n=>Math.round(n*100)/100;
 export function prices(value,currency,fx){
-  if(!fx||!(value>0)||!['USD','UAH','CNY'].includes(currency))return null;
+  if(!fx||fx.unavailable||!(value>0)||!['USD','UAH','CNY'].includes(currency))return null;
   const uah=money(currency==='USD'?value*fx.usd:currency==='CNY'?value*fx.cny:value);
   const usd=currency==='USD'?money(value):money(uah/fx.usd);
   return uah>0&&usd>0&&isFinite(usd)&&isFinite(uah)?{uah,usd}:null;
@@ -115,5 +115,5 @@ export async function catalog(db,admin=false){
    if(row.state==='visible'&&seen.has(key))row.state='duplicate';
    if(row.sku)seen.add(key);
  }
- return admin?{rows,fx}:{items:storefront(rows),date:fx?.date||'',rate:fx?.usd||null};
+ return admin?{rows,fx:fx?.unavailable?null:fx}:{items:storefront(rows),reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};
 }
