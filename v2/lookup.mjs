@@ -206,7 +206,7 @@ function quotePieces(input,rows){
  for(const m of input.matchAll(/[^,;:\r\n+]+/g)){
    const segment=m[0];
    // Keep “left and right mirror” together, but separate two named parts.
-   const chunks=segment.split(/(?:\s+(?:и|і|та|and)\s+)/i);
+   const chunks=segment.split(/(?:\s+(?:и|і|та|and)\s+|\/(?!\s*\d)|\.\s+)/i);
    const piecesHere=chunks.every(s=>words(s).split(" ").some(w=>pair.test(w)||partWord.test(w)))?chunks:[segment];
    let offset=0;
    for(const raw of piecesHere){
@@ -245,7 +245,7 @@ function quotePieces(input,rows){
      }
      if(last?.modifier&&(named||code)){
        last.text=input.slice(last.start,start+text.length);
-       Object.assign(last,{modifier:false,car,ambiguous,code,bareCode,family});
+       Object.assign(last,{modifier:false,car,ambiguous,code,bareCode,family,named});
        continue;
      }
      // “Left control arm” and its number on the next line are one
@@ -256,11 +256,53 @@ function quotePieces(input,rows){
        last.code=true;last.bareCode=false;
        continue;
      }
-     last={text,start,car,ambiguous,code,bareCode,family,modifier};
+     last={text,start,car,ambiguous,code,bareCode,family,modifier,named};
      pieces.push(last);
    }
  }
  return pieces;
+}
+
+function requestsBothArms(tokens){
+ if(!tokens.some(w=>parts.arm.name.test(w)))return false;
+ if(tokens.some(w=>both.test(w))&&!tokens.some(w=>left.test(w)||right.test(w)))return true;
+ return tokens.some((word,i)=>{
+   if(!/^(и|і|та|and)$/.test(word))return false;
+   const before=tokens[i-1],after=tokens[i+1];
+   return left.test(before)&&right.test(after)||right.test(before)&&left.test(after);
+ });
+}
+
+function placementConflict(row,tokens){
+ const side=row.side||row.placement?.side||({"TA70-2904200BF":"right","6608238787":"center"})[row.sku];
+ const axle=row.axle||row.placement?.axle||({"UFEC-2905100":"front","TA70-2904200BF":"front"})[row.sku];
+ if(axle==="front"&&tokens.some(w=>rear.test(w)))return {conflict:"axle",side:"front"};
+ if(row.family==="arm"&&requestsBothArms(tokens))return;
+ if(["right","left","center"].includes(side)&&tokens.some(w=>left.test(w)&&side!=="left"||right.test(w)&&side!=="right")){
+   return {conflict:"side",side};
+ }
+}
+
+// A card supplies an implicit part number only for its own entry in a list.
+// An explicit number or vehicle conflict always takes precedence.
+export function cardConflict(input,item){
+ const pieces=quotePieces(input,[item]);
+ let conflict="";
+ let includesMatch=false;
+ for(const piece of pieces){
+   if(piece.ambiguous)return "car";
+   if(!piece.code&&piece.named&&piece.family!==item.family)continue;
+   if(piece.car&&![compact(item.car),compact(item.brand)].includes(compact(piece.car)))return "car";
+   const tokens=words(piece.text).split(" ");
+   const mismatch=placementConflict(item,tokens);
+   if(piece.code&&mismatch)return mismatch.conflict;
+   if(mismatch)conflict=mismatch.conflict;
+   if(!piece.code&&piece.family!==item.family)continue;
+   // When a pair is requested, the card can supply just the stocked side.
+   if(!mismatch)includesMatch=true;
+ }
+ if(!includesMatch)return conflict;
+ return "";
 }
 
 export function analyzeQuote(input,rows=[],examples=[]){
@@ -273,25 +315,18 @@ export function analyzeQuote(input,rows=[],examples=[]){
      const matched=rows.filter(row=>numbers(row).some(n=>withoutNumber(tokens,n)));
      if(car&&!matched.some(row=>[compact(row.car),compact(row.brand)].includes(compact(car))))conflict="car";
      else for(const row of matched){
-       const side=row.side||row.placement?.side||({"TA70-2904200BF":"right","6608238787":"center"})[row.sku];
-       const axle=row.axle||row.placement?.axle||({"UFEC-2905100":"front","TA70-2904200BF":"front"})[row.sku];
-       if(axle==="front"&&tokens.some(w=>rear.test(w))){
-         conflict="axle";
-         const span=codeSpan(text,row);
-         if(span)mismatch={sku:row.sku,side:"front",start:start+span.start,end:start+span.end};
-         break;
-       }
-       if(!["right","left","center"].includes(side))continue;
-       if(tokens.some(w=>left.test(w)&&side!=="left"||right.test(w)&&side!=="right")){
-         conflict="side";
-         const span=codeSpan(text,row);
-         if(span)mismatch={sku:row.sku,side,start:start+span.start,end:start+span.end};
-         break;
-       }
+       const problem=placementConflict(row,tokens);
+       if(!problem)continue;
+       conflict=problem.conflict;
+       const span=codeSpan(text,row);
+       if(span)mismatch={sku:row.sku,side:problem.side,start:start+span.start,end:start+span.end};
+       break;
      }
    }
-   const bothArms=tokens.some(w=>parts.arm.name.test(w))&&tokens.some(w=>both.test(w));
-   const candidate=bothArms?words(query).split(" ").filter(w=>!both.test(w)).join(" "):query;
+   const bothArms=requestsBothArms(tokens);
+   const candidate=bothArms?words(query).split(" ").filter(w=>
+     !both.test(w)&&!left.test(w)&&!right.test(w)&&!/^(и|і|та|and)$/.test(w)
+   ).join(" "):query;
    const stock=conflict?[]:lookup(candidate,rows).filter(({kind,item})=>
      kind==="sku"||kind==="cross"||(!car&&kind==="prefix")||
      (kind==="name"&&compact(car)===compact(item.car))

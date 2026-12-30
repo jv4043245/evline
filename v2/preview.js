@@ -1,5 +1,5 @@
 // Drafts live only in this document. No storage, submission or form values in URLs.
-const {words,models,parseNeed,estimateMatch,analyzeQuote,lookup}=await import("./lookup.mjs"+new URL(import.meta.url).search);
+const {words,models,parseNeed,estimateMatch,analyzeQuote,cardConflict,lookup}=await import("./lookup.mjs"+new URL(import.meta.url).search);
 const one=(s,root=document)=>root.querySelector(s);
 const all=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const lang=()=>document.documentElement.lang;
@@ -519,12 +519,11 @@ for(const form of all("form")){
    if(!text)return;
    const model=parseNeed(text).car,brand=makeIn(text);
    const foreign=foreignCode(text);
-   const conflicts=[...analyzeQuote(text,[item]),...text.split(/[,;\n]/).flatMap(line=>analyzeQuote(line+" "+item.sku,[item]))];
-   const mismatch=conflicts.find(row=>row.conflict);
+   const mismatch=cardConflict(text,item);
    if(foreign||mismatch||(brand&&brand!==item.brand)||(model&&model!==item.car)){
      concern=foreign?t("Вказано артикул іншого товару.","Указан артикул другого товара.","Part number belongs to another item."):
-       mismatch?.conflict==="side"?t("Сторона не збігається з артикулом.","Сторона не совпадает с артикулом.","The side does not match this part number."):
-       mismatch?.conflict==="axle"?t("Ця деталь для передньої осі.","Эта деталь для передней оси.","This is a front axle part."):
+       mismatch==="side"?t("Сторона не збігається з артикулом.","Сторона не совпадает с артикулом.","The side does not match this part number."):
+       mismatch==="axle"?t("Ця деталь для передньої осі.","Эта деталь для передней оси.","This is a front axle part."):
        t("Авто не збігається з карткою.","Автомобиль не совпадает с карточкой.","Vehicle differs from this listing.");
      const warn=node(match,"div","","line warning");
      node(warn,"strong",concern);
@@ -720,8 +719,8 @@ for(const form of all("form")){
   if(!validPhone(tel.value)){
     err.textContent=err.dataset.phone;tel.setAttribute("aria-invalid","true");tel.focus();return;
   }
-  const prices=product?[one("h2",detail).textContent]:all(".estimate-note, .product strong",match).map(n=>n.textContent.trim());
-  const lines=[fixed,area.value.trim(),...prices,tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
+  const prices=product?[]:all(".estimate-note, .product strong",match).map(n=>n.textContent.trim());
+  const lines=[fixed,product?one("h2",detail).textContent:"",area.value.trim(),...prices,tel.value,draft.files.length?t("Файли","Файлы","Files")+" · "+draft.files.length:""];
   if(one(".warning",match))lines.push(t("Потрібна перевірка за VIN","Нужна проверка по VIN","VIN check needed"));
   err.textContent="";finish(form,done,lines);
  };

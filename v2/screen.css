@@ -1076,10 +1076,10 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
 .catalog-quote .request textarea {padding-block:12px;resize:none;overflow-y:auto}
 .request form[data-mode=parts] textarea:placeholder-shown {overflow-y:hidden}
 @media(min-width:761px){
- .catalog-quote .parts-contact {grid-column:2/-1;grid-row:2;justify-content:flex-end;align-self:start}
+ .catalog-quote .parts-contact {grid-column:3;grid-row:2;justify-content:flex-end;align-self:start}
  .catalog-quote .tools {grid-column:1}
  .catalog-quote .request {padding:19px 22px 10px}
- .fast .parts-contact {grid-row:2;grid-column:2/-1;justify-content:flex-end}
+ .fast .parts-contact {grid-row:2;grid-column:3;justify-content:flex-end}
  .fast .tools {grid-column:1;grid-row:2}
 }
 @media(min-width:761px) and (max-width:1050px){
@@ -1189,4 +1189,24 @@ footer .direct a,.contacts .direct a,.parts-contact a,.parts-contact button { mi
 @media(max-width:365px){
  .techHub .where a {padding-inline:9px}
  .techHub .where {font-size:12px}
+}
+
+/* Parts enquiry and delivery evidence */
+.phone-note {display:block;color:#465c54;font-size:13px;line-height:1.35;margin:5px 0}
+.price-list .guarantee {margin:0}
+.price-list.arrived .guarantee {margin-top:10px}
+.delivery-photos {margin-top:26px}
+.delivery-photos h2 {font-size:clamp(18px,2vw,24px);margin-bottom:12px}
+@media(min-width:761px){
+ .fast .parts-contact,.catalog-quote .parts-contact {min-width:0;contain:inline-size}
+ .fast .phone-note,.catalog-quote .phone-note {grid-row:2;grid-column:2;font-size:12px;align-self:center}
+ .delivery-photos .proof {gap:12px}
+}
+@media(max-width:760px){
+ .delivery-photos .proof {grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .delivery-photos .proof button {border-radius:9px}
+ .delivery-photos .proof img {aspect-ratio:1.1}
+ .delivery-photos .proof span {right:4px;bottom:4px;padding:4px}
+ .delivery-photos .proof svg {width:13px;height:13px}
+ .phone-note {font-size:12px;margin:0 0 6px}
 }
