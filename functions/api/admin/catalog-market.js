@@ -33,18 +33,19 @@ function save(db,key,old,data,now){
  return db.prepare('INSERT INTO catalog_edits(source_id,data,changed_at) VALUES(?,?,?) ON CONFLICT(source_id) DO UPDATE SET data=excluded.data,changed_at=excluded.changed_at WHERE json_extract(catalog_edits.data,\'$.version\')=?')
    .bind(key,JSON.stringify(value),value.changed,old?.version||'');
 }
+const reason=e=>/^(http\d{3}|size|identity|unavailable|index)$/.test(e.message)?e.message:e.name==='TimeoutError'?'timeout':'network';
 async function refresh(m,now){
  try{
   const result=product(await readPage(m.url),m);
   return {...m,...result,at:new Date(now).toISOString(),attempt:now,error:''};
  }catch(e){
-  return {...m,attempt:now,error:e.message==='identity'||m.error==='identity'?'identity':'unavailable'};
+  return {...m,attempt:now,error:e.message==='identity'||m.error==='identity'?'identity':reason(e)};
  }
 }
 // One bounded request per step. Only fixed public index files and validated product paths are fetched.
 // Never send CRM text, order identifiers, auth headers or search terms to any third party.
-async function indexStep(db,rows,old,now){
- if(old?.next>now)return json({done:true});
+async function indexStep(db,rows,old,now,retry){
+ if(old?.next>now&&!(retry&&old.error&&(!old.failed||now-old.failed>=60000)))return json({done:true,error:old.error||false});
  const root='https://mahina.in.ua/sitemap';
  const pending=old?.pending||[];
  let next,writes=[],count=0;
@@ -52,12 +53,12 @@ async function indexStep(db,rows,old,now){
   if(!pending.length){
    const index=await readPage(root+'.xml',500000);
    const files=[...new Set([...index.matchAll(/<loc>https:\/\/mahina\.in\.ua\/sitemap-products-ru\.part(\d{1,3})\.xml<\/loc>/g)].map(x=>x[1]))].slice(0,32);
-   if(!files.length)throw Error();
+   if(!files.length)throw Error('index');
    next={pending:files,next:0};
   }else{
-   if(!/^\d{1,3}$/.test(pending[0]))throw Error();
+   if(!/^\d{1,3}$/.test(pending[0]))throw Error('index');
    const xml=await readPage(root+'-products-ru.part'+pending[0]+'.xml',12000000);
-   if(!xml.includes('</urlset>'))throw Error();
+   if(!xml.includes('</urlset>'))throw Error('index');
    const missing=rows.filter(r=>!r.market?.url);
    for(const [sku,url] of discover(xml,missing.map(r=>r.reviewed)).slice(0,40)){
     if(!shop(url))continue;
@@ -67,10 +68,10 @@ async function indexStep(db,rows,old,now){
    }
    next={pending:pending.slice(1),next:pending.length===1?now+30*day:0};
   }
- }catch{next={pending,next:now+day,error:true}}
+ }catch(e){next={pending,next:now+day,failed:now,error:reason(e)}}
  writes.push(save(db,'market-index',old,next,now));
  await db.batch(writes);
- return json({done:!!next.next&&!count,count,error:!!next.error});
+ return json({done:!!next.next&&!count,count,error:next.error||false});
 }
 export async function onRequestPost({request,env}){
  const db=env.DB,now=Date.now(),p=await request.json();
@@ -106,11 +107,11 @@ export async function onRequestPost({request,env}){
  if(p.action==='tick'){
   const due=list.find(({market:m})=>m&&!m.ignored&&shop(m.url)&&
     (!m.at||now-Date.parse(m.at)>=(m.weekly?7:30)*day)&&(!m.attempt||now-m.attempt>=day));
-  if(!due)return indexStep(db,list.filter(r=>!map.has('market:'+r.sku)||r.market),map.get('market-index'),now);
+  if(!due)return indexStep(db,list.filter(r=>!map.has('market:'+r.sku)||r.market),map.get('market-index'),now,p.retry===true);
   const m=due.market;
   const data=await refresh(m,now);
   await save(db,'market:'+m.sku,m,data,now).run();
-  return json({count:1,error:!!data.error,done:false});
+  return json({count:1,error:data.error||false,done:false});
  }
  const r=list.find(v=>v.sku===p.sku),m=r?.market;
  if(!m||m.version!==p.version)return invalid();
@@ -122,5 +123,5 @@ export async function onRequestPost({request,env}){
  else if(p.action==='refresh'&&shop(m.url)&&!m.ignored&&!(now-m.attempt<60000))data=await refresh(m,now);
  else return invalid();
  const result=await save(db,'market:'+r.sku,m,data,now).run();
- return result.meta.changes?json({ok:true,error:!!data.error}):invalid();
+ return result.meta.changes?json({ok:true,error:data.error||false}):invalid();
 }
