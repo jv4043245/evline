@@ -6,6 +6,17 @@
  const node=(tag,text,parent)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  function select(x){
    const need=[x.car,x.title,x.sku].join(' · ');
+   const local=document.querySelector('#parts-request form[data-telegram-parts-form]');
+   if(local){
+     if(local.elements.vin.value&&local.elements.car.value!==x.car){
+       if(!confirm(t('Змінити авто й очистити VIN?','Сменить автомобиль и очистить VIN?')))return;
+       local.elements.vin.value='';
+     }
+     local.elements.car.value=x.car;
+     local.elements.part.value=x.title+' · '+x.sku;
+     local.elements.phone.focus({preventScroll:true});
+     local.closest('section').scrollIntoView({block:'center'});return;
+   }
    const form=[...document.querySelectorAll('#hero-form,#hero-mobile-form')].find(f=>f.getClientRects().length);
    if(!form){location.href=(ru?'/ru/':'/')+'?part='+encodeURIComponent(need)+'#order-catalog';return}
    const field=form.elements.need,brand=form.elements.brand;
@@ -20,29 +31,33 @@
  const res=await fetch('/api/order-catalog');
  if(!res.ok)return;
  const {items,date,rate,source}=await res.json();
+ if(items&&!ru)for(const x of items)if(x.uk)x.title=x.uk;
  if(!items?.length)return;
  const style=document.createElement('link');style.rel='stylesheet';style.href='/assets/order-catalog.css';document.head.append(style);
  root.hidden=false;
  node('h2',t('Запчастини під замовлення','Запчасти под заказ'),root);
  const input=node('input','',root);input.type='search';input.placeholder=t('Модель, назва або артикул','Модель, название или артикул');
  const grid=node('div','',root),more=node('button',t('Показати ще','Показать ещё'),root);
- node('small',t('Орієнтовні ціни. Сумісність і вартість перевіримо за VIN.','Ориентировочные цены. Совместимость и стоимость проверим по VIN.')+' USD / UAH · '+rate+' · '+date+' · '+source,root);
- let limit=6;
+ if(items.some(item=>item.usd))node('small',t('Орієнтовні ціни. Сумісність і вартість перевіримо за VIN.','Ориентировочные цены. Совместимость и стоимость проверим по VIN.')+' USD / UAH · '+rate+' · '+date+' · '+source,root);
+ const full=node('a',t('Весь каталог →','Весь каталог →'),root);
+ full.hidden=!!document.querySelector('#parts-request form');
+ full.href=ru?'/ru/zapchasti-kitajskih-avto/':'/zapchastyny-kytajskyh-avto/';
+ let limit=full.hidden?9:3;
  function render(){
   grid.replaceChildren();
-  const filtered=items.filter(x=>norm(x.car+x.sku+x.title).includes(norm(input.value)));
+  const filtered=items.filter(x=>norm(x.car+x.sku+x.title+(x.uk||'')+(x.alias||'')).includes(norm(input.value)));
   for(const x of filtered.slice(0,limit)){
    const card=node('article','',grid);
-   node('small',x.car+' · '+(type[x.variant]||''),card);
+   node('small',x.car+' · '+(type[x.variant]||t('Під замовлення','Под заказ')),card);
    node('h3',x.title,card);node('span',x.sku,card);
-   node('strong','$'+x.usd.toLocaleString('uk-UA')+' / '+x.uah.toLocaleString('uk-UA')+' грн',card);
-   node('small','+ доставка',card);
-   node('button',t('Уточнити за VIN','Уточнить по VIN'),card).onclick=()=>select(x);
+   if(x.usd&&x.uah)node('strong','$'+x.usd.toLocaleString('uk-UA')+' / '+x.uah.toLocaleString('uk-UA')+' грн',card);
+   if(x.usd)node('small','+ доставка',card);
+   node('button',x.usd?t('Уточнити за VIN','Уточнить по VIN'):t('Дізнатися ціну й термін','Узнать цену и срок'),card).onclick=()=>select(x);
   }
   more.hidden=filtered.length<=limit;
   if(!filtered.length)node('p',t('Залиште запит на підбір у формі.','Оставьте запрос на подбор в форме.'),grid);
  }
- input.oninput=()=>{limit=6;render()};more.onclick=()=>{limit+=6;render()};render();
+ input.oninput=()=>{limit=full.hidden?9:3;render()};more.onclick=()=>{limit+=6;render()};render();
  const chosen=items.find(x=>[x.car,x.title,x.sku].join(' · ')===requested);
  if(chosen&&document.querySelector('#hero-form'))select(chosen);
 })().catch(()=>{});

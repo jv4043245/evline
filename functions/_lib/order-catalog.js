@@ -1,3 +1,4 @@
+import {enrich,historicalCard} from './reviewed-parts.js';
 import {catalogRates} from './catalog-rate.js';
 const ddl=`CREATE TABLE IF NOT EXISTS catalog_edits (
   source_id TEXT PRIMARY KEY, data TEXT NOT NULL, changed_at TEXT NOT NULL
@@ -27,6 +28,8 @@ export const sourceSQL=`WITH lines AS (
  AND NOT EXISTS(SELECT 1 FROM supplier_quotes q WHERE q.order_id=o.id)
 )
 SELECT l.*,o.order_number,o.status,
+ substr(o.manager_notes,1,1800) AS noteCodes,
+ EXISTS(SELECT 1 FROM supplier_payments WHERE order_id=o.id AND status='paid' AND paid_amount>0) AS bought,
  (lower(coalesce(o.loss_reason,'')) IN ('spam','duplicate','test','no_stock','invalid') OR coalesce(o.loss_reason,'') LIKE '%дубл%') AS invalid,
  max(o.updated_at,l.activity,coalesce(o.next_action_at,''),
  coalesce((SELECT max(created_at) FROM admin_audit_log WHERE order_id=o.id AND action LIKE 'order.%'),''),
@@ -61,11 +64,23 @@ export function prices(value,currency,fx){
 }
 // Only parse the explicit line formats produced by the supplier invoice workflow.
 // A legacy note is not by itself proof of a supplier quote. Require review.
-export function expand(rows){
+export function expand(rows,parts=[]){return enrich(splitLines(rows),parts)}
+function splitLines(rows){
  return rows.flatMap(x=>{
    if(!x.id.startsWith('o:'))return [x];
    const found=new Map();
    const parts=String(x.title||'').split(/\n| {2,}|(?<=¥|оригинал) (?=[A-Z0-9-]{5,28} — )/);
+   // The manager sometimes pastes the per-line CNY quote in notes.
+   if(!String(x.title).includes('¥')&&x.bought){
+     for(const line of String(x.noteCodes||'').split(/\r?\n/)){
+       const m=line.trim().match(/^(\d{8}-\d{2})(?: \/ [A-Z0-9-]+)? — ([^—]{2,95}) — (\d+) ¥, оригинал$/);
+       if(m&&Number(m[3])>0){
+         const id=x.id+':'+m[1];
+         if(found.has(id))return [x];
+         found.set(id,{...x,id,sku:m[1],title:m[2],cost:Number(m[3]),qty:1,notes:1,eligible:0,variant:'original'});
+       }
+     }
+   }
    for(const part of parts){
      const text=part.trim();
      const a=text.match(/^([^—]{2,95}) — (?:арт\. ([a-z0-9-]{5,28}) — )?([\d ]+) ¥(?:,| —) (оригинал|неоригинал(?: \(китайский бренд\))?)$/i);
@@ -81,7 +96,7 @@ export function expand(rows){
      const variant=c?'':a?.[4].startsWith('не')?'aftermarket':'original';
      found.set(id,{...x,id,sku,title,cost,qty,notes:1,eligible:1,variant});
    }
-   return found.size?[...found.values()]:[{...x,title:clean(x.title).slice(0,160)}];
+   return found.size?[...found.values()]:[{...x,title:clean(x.title).slice(0,12000)}];
  });
 }
 export function project(x,edit={},fx,now=Date.now()){
@@ -89,7 +104,7 @@ export function project(x,edit={},fx,now=Date.now()){
   // A BYD numeric OEM number followed by its factory reference and a Chinese caption.
   const paired=raw.match(/^(\d{8}-\d{2}) (?:[A-Z0-9]+-[A-Z0-9/]+)(?:_[\p{Script=Han}]+(?:_[A-Z0-9]+)?)?$/u);
   const car=clean(edit.car||x.car).replace(/, (20\d{2})$/,' $1');
-  const title=clean(edit.title||x.title)
+  const title=clean(edit.title||x.title).slice(0,180)
    .replace(/^Лючок зарядного порта в сборе \(крышка, основание и механизм открывания и закрывания\)$/i,'Лючок зарядного порта в сборе');
   const sku=clean(edit.sku||paired?.[1]||raw).toUpperCase();
   const last=Math.max(Date.parse(x.touched),Date.parse(x.quoted),Date.parse(edit.contact||'1970-01-01T00:00:00Z'));
@@ -101,8 +116,12 @@ export function project(x,edit={},fx,now=Date.now()){
   const cc=manual?edit.cc:x.itemPrice>0?'UAH':x.currency;
   const pair=prices(retail,cc,fx);
   const needs=!safeCar.test(car)||/\d{6}/.test(car)||!validSku(sku)||(!safePart.test(title)&&!edit.checked)||!title||title.length>100||(!safePart.test(title)&&!edit.title)||(!edit.checked&&(x.notes||x.variant==='used'));
-  const state=edit.hide?'hidden':x.blocked||!x.eligible?'draft':needs?'review':!lost?'waiting':stale||!pair?'refresh':'visible';
-  return {id:x.id,number:x.order_number,status:x.status,car,title,sku,variant:x.variant,qty:x.qty,
+  // Reviewed product identities are separate from a current offer. No price
+  // from an invoice, no order metadata and no stock claim on the public page.
+  const approved=x.reviewed&&!x.invalid&&x.status!=='canceled'&&
+    (x.bought||(!x.blocked&&open&&idle>=14))&&sku===x.reviewed.sku&&car===x.reviewed.car&&title===x.reviewed.uk;
+  const state=edit.hide?'hidden':approved?'listed':x.blocked||!x.eligible?'draft':needs?'review':!lost?'waiting':stale||!pair?'refresh':'visible';
+  return {reviewed:x.reviewed,priceChecked:!!edit.confirmed&&!stale&&manual,id:x.id,number:x.order_number,status:x.status,car,title,sku,variant:x.variant,qty:x.qty,
     cost:x.cost,currency:x.currency,quoted:x.quoted,idle,state,pair,edit,source:manual?'manager':x.itemPrice>0?'order':'double'};
 }
 export function storefront(rows){
@@ -111,20 +130,29 @@ export function storefront(rows){
    if(!x.sku)continue;
    const key=[x.car.toLowerCase(),x.sku.replace(/[- ]/g,''),x.variant].join('|');
    if(cards.has(key))continue;
-   cards.set(key,x.state==='visible'?{car:x.car,title:x.title,sku:x.sku,variant:x.variant,...x.pair}:null);
+   cards.set(key,x.state==='listed'?historicalCard(x):x.state==='visible'?{car:x.car,title:x.title,sku:x.sku,variant:x.variant,...x.pair}:null);
  }
- return [...cards.values()].filter(Boolean);
+ return [...cards.values()].filter(Boolean).sort((a,b)=>(a.rank??-1)-(b.rank??-1));
 }
 export async function catalog(db,admin=false){
  if(admin)await ensureCatalog(db);
  const exists=await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='catalog_edits'").first();
  const [lines,changes,fx]=await Promise.all([db.prepare(sourceSQL).all(),exists?db.prepare("SELECT * FROM catalog_edits").all():{results:[]},catalogRates()]);
  const map=new Map(changes.results.map(x=>[x.source_id,JSON.parse(x.data)]));
- const rows=expand(lines.results).map(x=>project(x,map.get(x.id),fx));
+ const rows=expand(lines.results,map.get('approved-parts')||[]).map(x=>project(x,map.get(x.id)||{hide:map.get('o:'+x.order_id)?.hide},fx));
+ if(admin){
+   // Match only literal references in supplier replies. Never send the conversation to the browser.
+   const replies=await db.prepare("SELECT coalesce(text_cn,'')||' '||coalesce(text_ru,'') AS body FROM supplier_telegram_messages WHERE direction='supplier_to_manager' UNION ALL SELECT coalesce(cn,'')||' '||coalesce(ru,'') FROM supplier_room WHERE sender='supplier'").all();
+   const mentions=new Set();
+   for(const m of replies.results){
+     for(const v of m.body.normalize('NFKC').toUpperCase().match(/[A-Z0-9-]{5,30}/g)||[])mentions.add(v.replaceAll('-',''));
+   }
+   for(const row of rows)row.mentioned=!!row.sku&&mentions.has(row.sku.replaceAll('-',''));
+ }
  const seen=new Set();
  for(const row of rows){
    const key=[row.car.toLowerCase(),row.sku.replace(/[- ]/g,''),row.variant].join('|');
-   if(row.state==='visible'&&seen.has(key))row.state='duplicate';
+   if(['listed','visible'].includes(row.state)&&seen.has(key))row.state='duplicate';
    if(row.sku)seen.add(key);
  }
  return admin?{rows,fx:fx?.unavailable?null:fx}:{items:storefront(rows),source:fx?.source,reason:fx?.reason,date:fx?.date||'',rate:fx?.usd||null};

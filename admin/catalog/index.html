@@ -5,4 +5,8 @@
 <p>Після 14 днів без руху розрахунок може потрапити на сайт. Статус замовлення зберігається. Кнопка «Клієнт на зв’язку» відкладе показ ще на 14 днів.</p>
 <div id="status" role="status">Завантаження…</div>
 <input id="search" type="search" placeholder="Замовлення, артикул, авто або деталь"><select id="filter" aria-label="Статус"></select>
-<section id="cards"></section><script type="module" src="/admin/catalog/catalog.js"></script></html>
+<details style="margin:0 0 1rem"><summary>Імпорт перевірених артикулів</summary>
+<p>Текстовий файл UTF-8. Кожен рядок містить авто | артикул | категорію | назву RU | назву UA | додатковий номер за наявності. Без контактів, цін і даних клієнтів. Публікуються лише збіги з історією. Старі ціни приховані.</p>
+<input type="file" id="vocabulary" accept=".txt,text/plain" aria-label="Файл артикулів">
+<div id="checks" role="status"></div><button disabled type="button" id="apply-products">Додати перевірені позиції на сайт</button></details>
+<section id="cards"></section><script type="module" src="/admin/catalog/catalog.js?v=history2"></script></html>
