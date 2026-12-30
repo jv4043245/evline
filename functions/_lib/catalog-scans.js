@@ -47,7 +47,7 @@ export function invoiceFacts(raw,parts){
  if(!Array.isArray(items)||items.length>120)fail();
  const amount=v=>/^\d{1,8}(\.\d{1,2})?$/.test(String(v))?Math.round(+v*100):NaN;
  const results=[];
- let sum=0,valid=raw.currency==='CNY'&&amount(raw.total)>0;
+ let sum=0,valid=['unverified','CNY'].includes(raw.currency)&&amount(raw.total)>0;
  for(const i of items){
   const qty=+i.quantity,unit=amount(i.unit),line=amount(i.subtotal);
   if(!Number.isSafeInteger(qty)||qty<=0||!(line>=0)||!(unit>0)||line!==qty*unit)valid=false;
@@ -62,7 +62,7 @@ export function invoiceFacts(raw,parts){
  const balanced=valid&&sum===amount(raw.total);
  const when=/^\d{4}-\d{2}-\d{2}$/.test(raw.date)?raw.date:null;
  return results.map(r=>balanced&&results.filter(x=>x.sku===r.sku).length===1?
-   {...r,balanced,date:when}:{sku:r.sku,...(r.unknown?{unknown:true}:{}),balanced:false,date:when});
+   {...r,balanced,unverified:raw.currency==='unverified',date:when}:{sku:r.sku,...(r.unknown?{unknown:true}:{}),balanced:false,date:when});
 }
 
 export async function saveScan(db,source,parts,data,retry=false){

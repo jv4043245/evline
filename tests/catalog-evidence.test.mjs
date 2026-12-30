@@ -102,3 +102,15 @@ test('local OCR keeps only part and money fields, checks total including freight
  assert.doesNotMatch(JSON.stringify(data),/private/i);
  assert.equal(invoiceFacts({...data,total:200},[part])[0].unit,undefined);
 });
+test('balanced table with no printed currency is a private suggestion only',()=>{
+ const data={currency:'unverified',total:220,lines:[
+  {sku,quantity:2,unit:99,subtotal:198,fee:false},
+  {sku:'YFSA5678123',quantity:1,unit:22,subtotal:22,fee:true}
+ ]};
+ const result=invoiceFacts(data,[part]);
+ assert.equal(result.length,1);
+ assert.equal(result[0].unverified,true);
+ assert.equal(result[0].unit,99);
+ data.lines[0].unit=89;
+ assert.equal(invoiceFacts(data,[part])[0].unit,undefined);
+});
