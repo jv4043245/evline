@@ -38,7 +38,8 @@
   <script defer src="/assets/photo-swipe.js"></script>
   <link rel="stylesheet" href="/assets/front.css">
   <link rel="stylesheet" href="/assets/css/compact-parts.css">
-  </head>
+  <link rel="stylesheet" href="/assets/parts-finder.css">
+</head>
   <body class="parts-page brand-seo-page brand-hub-page">
     <a class="skip-link" href="#main">До змісту</a>
     <div class="topbar">
@@ -74,25 +75,63 @@
     </header>
 
     <main id="main">
-      <section class="brand-seo-hero brand-seo-hero--hub">
-        <div class="container">
-          <p class="brand-seo-kicker">Каталог сучасних авто з Китаю</p>
-          <h1>Каталог запчастин для китайських авто за марками</h1>
-          <p class="brand-seo-lead">Оберіть марку або популярну модель сучасного автомобіля, виробленого в Китаї. Підбираємо оригінальні та перевірені OEM-деталі по VIN, оглядаємо їх у Китаї й доставляємо в Україну. Працюємо з BYD, ZEEKR, Xiaomi, Li Auto, AVATR, а також китайськими версіями Volkswagen ID, Smart, Volvo EX30, Audi Q5 e-tron та MG.</p>
-          <a class="origin-pill-button" href="../">Перейти до основної заявки</a>
-        </div>
-      </section>
-
-      <section id="order-catalog" hidden></section>
-<script defer src="/assets/js/order-catalog.js"></script>
-<section class="brand-seo-section">
+      <section class="parts-finder" id="order-catalog">
+  <div class="finder-top">
+    <div class="finder-copy">
+      <h1>Каталог запчастин для китайських авто за марками</h1>
+      <p>Перевіримо сумісність за VIN і розрахуємо доставку з Китаю.</p>
+      <label class="finder-input"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="parts-query" type="search" aria-label="Пошук деталей" placeholder="Деталь, модель або артикул" autocomplete="off"></label>
+      <div class="finder-links"><a href="#brands">Усі марки ↓</a><a href="#parts-request" data-pick>Підібрати за VIN ↗</a></div>
+    </div>
+    <aside class="stock-view"><a class="stock-link" href="/v-nayavnosti/">У наявності в Україні <span>→</span></a>
+    <div class="stock-items"><a data-stock="ufec-2905100" href="/v-nayavnosti/denza/n7/ufec-2905100/"><img width="110" height="84" alt="Амортизатор Denza N7" src="/assets/images/stock/ufec-2905100-thumb.png"><b>Амортизатор</b><span>Denza N7</span></a><a data-stock="ta70-2904200bf" href="/v-nayavnosti/denza/n7/ta70-2904200bf/"><img width="110" height="84" alt="Важіль Denza N7" src="/assets/images/stock/ta70-2904200bf-thumb.png"><b>Важіль</b><span>Denza N7</span></a><a data-stock="6608238787" href="/v-nayavnosti/zeekr/9x/6608238787/"><img width="110" height="84" alt="Ліхтар ZEEKR 9X" src="/assets/images/stock/zeekr-6608238787-display-thumb.webp"><b>Ліхтар</b><span>ZEEKR 9X</span></a></div></aside></div>
+ <div class="finder-body">
+   <div class="finder-head"><h2>Запчастини під замовлення</h2><select aria-label="Група деталей" id="part-category"><option value="">Усі категорії</option></select></div>
+   <div id="part-brands"></div><div class="finder-results" id="part-results" aria-live="polite"></div>
+   <button type="button" hidden id="part-more">Показати ще</button>
+   <small id="part-rates"></small>
+ </div>
+ </section>
+ <script defer src="/assets/js/parts-finder.js"></script>
+ <section id="brands" class="brand-seo-section brand-seo-section--soft">
         <div class="container">
           <div class="parts-section-head">
-            <span>Популярні моделі</span>
-            <h2>Запчастини на моделі, які замовляють найчастіше</h2>
-            <p>Сторінки моделей враховують відмінності оптики, кузова, підвіски та електронних вузлів. Для точного розрахунку все одно перевіряємо VIN.</p>
+            <span>Марки авто</span>
+            <h2>Оберіть бренд</h2><p>Підбираємо деталі й для авто інших марок, вироблених у Китаї.</p>
           </div>
           <div class="brand-hub-grid">
+            <a href="../zapchastyny-byd/"><strong>BYD</strong><span>Song Plus · Song L · Seal · Han</span></a>
+            <a href="../zapchastyny-zeekr/"><strong>ZEEKR</strong><span>001 · 007 · X · 009</span></a>
+            <a href="../zapchastyny-xiaomi/"><strong>Xiaomi</strong><span>SU7 · SU7 Pro · SU7 Max · YU7</span></a>
+            <a href="../zapchastyny-li-auto/"><strong>Li Auto</strong><span>L6 · L7 · L8 · L9</span></a>
+            <a href="../zapchastyny-nio/"><strong>NIO</strong><span>ES6 · ES8 · EC6 · ET5</span></a>
+            <a href="../zapchastyny-xpeng/"><strong>XPENG</strong><span>P7 · G6 · G9 · X9</span></a>
+            <a href="../zapchastyny-aito/"><strong>AITO</strong><span>M5 · M7 · M9</span></a>
+            <a href="../zapchastyny-avatr/"><strong>AVATR</strong><span>11 · 12 · 07</span></a>
+            <a href="../zapchastyny-lynk-co/"><strong>Lynk &amp; Co</strong><span>01 · 03 · 05 · 08</span></a>
+            <a href="../zapchastyny-denza/"><strong>Denza</strong><span>D9 · N7 · N9 · Z9 GT</span></a>
+            <a href="../zapchastyny-leapmotor/"><strong>Leapmotor</strong><span>C10 · C11 · C16 · T03</span></a>
+            <a href="../zapchastyny-deepal/"><strong>Deepal</strong><span>S05 · S07 · L07 · G318</span></a>
+            <a href="../zapchastyny-voyah/"><strong>Voyah</strong><span>Free · Dreamer · Passion</span></a>
+            <a href="../zapchastyny-geely/"><strong>Geely</strong><span>Monjaro · Galaxy E5 · Galaxy L7 · Geometry C</span></a>
+            <a href="../zapchastyny-changan/"><strong>Changan</strong><span>UNI-K · UNI-V · CS75 Plus · Deepal S07</span></a>
+            <a href="../zapchastyny-gac-aion/"><strong>GAC Aion</strong><span>Aion Y · Aion V · Aion S · Hyper HT</span></a>
+            <a href="../zapchastyny-hongqi/"><strong>Hongqi</strong><span>E-HS9 · H5 · H9 · HS5</span></a>
+            <a href="../zapchastyny-omoda-jaecoo-chery/"><strong>Omoda, Jaecoo, Chery</strong><span>Omoda 5 · Omoda C5 · Jaecoo J7 · Tiggo 7</span></a>
+            <a href="../zapchastyny-tank-wey-ora/"><strong>Tank, Wey, Ora</strong><span>Tank 300 · Tank 500 · Wey Coffee · Ora Good Cat</span></a>
+            <a href="../zapchastyny-volkswagen-id/"><strong>Volkswagen ID</strong><span>ID.3 · ID.4 X · ID.4 Crozz · ID.6 X</span></a>
+            <a href="../zapchastyny-polestar/"><strong>Polestar</strong><span>2 · 3 · 4</span></a>
+            <a href="../zapchastyny-smart/"><strong>Smart</strong><span>#1 · #3 · #5</span></a>
+            <a href="../zapchastyny-volvo-ex30/"><strong>Volvo EX30</strong><span>EX30 · EX30 Cross Country · EX30 Twin Motor</span></a>
+            <a href="../zapchastyny-audi-q5-etron/"><strong>Audi Q5 e-tron</strong><span>Q5 e-tron · Q4 e-tron China · Q6L e-tron</span></a>
+            <a href="../zapchastyny-mg/"><strong>MG</strong><span>MG4 EV · ZS EV · Marvel R · Cyberster</span></a>
+          </div>
+        </div>
+      </section><section class="brand-seo-section">
+        <div class="container">
+
+          <details class="models-more"><summary>Популярні моделі та розділи</summary><div class="brand-hub-grid">
             <a href="../zapchastyny-byd/song-plus/"><strong>BYD Song Plus</strong><span>бампери · фари · крила · датчики</span></a>
             <a href="../zapchastyny-byd/song-l/"><strong>BYD Song L</strong><span>бампери · оптика · кузов · підвіска</span></a>
             <a href="../zapchastyny-zeekr/001/"><strong>Zeekr 001</strong><span>матричні фари · пневмопідвіска · скло</span></a>
@@ -102,7 +141,7 @@
             <a href="../zapchastyny-xiaomi/yu7/"><strong>Xiaomi YU7</strong><span>бампери · оптика · скло · датчики</span></a>
             <a href="../zapchastyny-avatr/11/"><strong>Avatr 11</strong><span>бампери · лідари · Huawei ADS · підвіска</span></a>
             <a href="../zapchastyny-byd/kuzovni-detali/"><strong>Кузовні деталі BYD</strong><span>бампери · крила · двері · кріплення</span></a>
-          </div>
+          </div></details>
         </div>
       </section>
 
@@ -148,48 +187,13 @@
         </div>
       </section>
 
-      <section class="brand-seo-section brand-seo-section--soft">
-        <div class="container">
-          <div class="parts-section-head">
-            <span>Марки авто</span>
-            <h2>Оберіть бренд</h2>
-            <p>На сторінці бренду зібрані популярні моделі, особливості сумісності та форма запиту по VIN.</p>
-          </div>
-          <div class="brand-hub-grid">
-            <a href="../zapchastyny-byd/"><strong>BYD</strong><span>Song Plus · Song L · Seal · Han</span></a>
-            <a href="../zapchastyny-zeekr/"><strong>ZEEKR</strong><span>001 · 007 · X · 009</span></a>
-            <a href="../zapchastyny-xiaomi/"><strong>Xiaomi</strong><span>SU7 · SU7 Pro · SU7 Max · YU7</span></a>
-            <a href="../zapchastyny-li-auto/"><strong>Li Auto</strong><span>L6 · L7 · L8 · L9</span></a>
-            <a href="../zapchastyny-nio/"><strong>NIO</strong><span>ES6 · ES8 · EC6 · ET5</span></a>
-            <a href="../zapchastyny-xpeng/"><strong>XPENG</strong><span>P7 · G6 · G9 · X9</span></a>
-            <a href="../zapchastyny-aito/"><strong>AITO</strong><span>M5 · M7 · M9</span></a>
-            <a href="../zapchastyny-avatr/"><strong>AVATR</strong><span>11 · 12 · 07</span></a>
-            <a href="../zapchastyny-lynk-co/"><strong>Lynk &amp; Co</strong><span>01 · 03 · 05 · 08</span></a>
-            <a href="../zapchastyny-denza/"><strong>Denza</strong><span>D9 · N7 · N9 · Z9 GT</span></a>
-            <a href="../zapchastyny-leapmotor/"><strong>Leapmotor</strong><span>C10 · C11 · C16 · T03</span></a>
-            <a href="../zapchastyny-deepal/"><strong>Deepal</strong><span>S05 · S07 · L07 · G318</span></a>
-            <a href="../zapchastyny-voyah/"><strong>Voyah</strong><span>Free · Dreamer · Passion</span></a>
-            <a href="../zapchastyny-geely/"><strong>Geely</strong><span>Monjaro · Galaxy E5 · Galaxy L7 · Geometry C</span></a>
-            <a href="../zapchastyny-changan/"><strong>Changan</strong><span>UNI-K · UNI-V · CS75 Plus · Deepal S07</span></a>
-            <a href="../zapchastyny-gac-aion/"><strong>GAC Aion</strong><span>Aion Y · Aion V · Aion S · Hyper HT</span></a>
-            <a href="../zapchastyny-hongqi/"><strong>Hongqi</strong><span>E-HS9 · H5 · H9 · HS5</span></a>
-            <a href="../zapchastyny-omoda-jaecoo-chery/"><strong>Omoda, Jaecoo, Chery</strong><span>Omoda 5 · Omoda C5 · Jaecoo J7 · Tiggo 7</span></a>
-            <a href="../zapchastyny-tank-wey-ora/"><strong>Tank, Wey, Ora</strong><span>Tank 300 · Tank 500 · Wey Coffee · Ora Good Cat</span></a>
-            <a href="../zapchastyny-volkswagen-id/"><strong>Volkswagen ID</strong><span>ID.3 · ID.4 X · ID.4 Crozz · ID.6 X</span></a>
-            <a href="../zapchastyny-polestar/"><strong>Polestar</strong><span>2 · 3 · 4</span></a>
-            <a href="../zapchastyny-smart/"><strong>Smart</strong><span>#1 · #3 · #5</span></a>
-            <a href="../zapchastyny-volvo-ex30/"><strong>Volvo EX30</strong><span>EX30 · EX30 Cross Country · EX30 Twin Motor</span></a>
-            <a href="../zapchastyny-audi-q5-etron/"><strong>Audi Q5 e-tron</strong><span>Q5 e-tron · Q4 e-tron China · Q6L e-tron</span></a>
-            <a href="../zapchastyny-mg/"><strong>MG</strong><span>MG4 EV · ZS EV · Marvel R · Cyberster</span></a>
-          </div>
-        </div>
-      </section>
+
 
       <section class="quick-request" id="parts-request" aria-label="Швидкий запит у Telegram">
         <div class="container">
           <div class="parts-request-intro">
-            <strong>Не знайшли марку або модель?</strong>
-            <span>Надішліть модель авто, VIN за можливості і назву деталі — менеджер перевірить можливість поставки з Китаю.</span>
+            <strong>Дізнатися ціну та строк доставки</strong>
+            <span>VIN допоможе перевірити сумісність.</span>
           </div>
           <form class="quick-request__form" data-telegram-parts-form>
             <div class="quick-request__row quick-request__row--parts">
