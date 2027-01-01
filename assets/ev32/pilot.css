@@ -136,4 +136,4 @@ footer .seller{text-align:center;justify-content:center}
 @media(min-width:900px){.modelstrip img{display:block;width:70px;height:44px;object-fit:contain;mix-blend-mode:multiply}}
 .pick button[data-model]{min-width:48px;padding-inline:10px}
 .brand-popular .quote-evidence+h2{margin-top:16px}
-@media(min-width:900px){.modelstrip{flex-wrap:wrap}.cover img.vehicle{width:auto;max-width:100%;aspect-ratio:auto;margin:auto}}
+@media(min-width:900px){.modelstrip{flex-wrap:wrap}.cover img.vehicle{width:auto;max-width:100%;height:clamp(250px,25vw,330px);aspect-ratio:auto;margin:auto}}
