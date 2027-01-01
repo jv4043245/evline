@@ -1,0 +1,10 @@
+#proof{margin-block:32px;scroll-margin-top:82px}
+#proof .eyebrow{display:block;text-wrap:balance}
+#proof h2{text-wrap:balance}
+#proof .photos strong,#proof .photos small{overflow-wrap:anywhere}
+#gallery .rail button{min-width:44px;min-height:44px}
+@media(max-width:359px){
+ #proof .photos strong,#proof .photos small{margin-inline:7px}
+ #proof .photos strong{font-size:13px}
+ #proof .proof-links{justify-content:space-between;gap:0 6px}
+}
