@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 66">
+<defs>
+ <linearGradient id="fold"><stop stop-color="#891010" stop-opacity=".16"/><stop offset=".26" stop-color="#fff" stop-opacity=".09"/><stop offset=".67" stop-color="#6e0000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+ <path id="cloth" d="M0 7Q0 4 3 4C34 -5 56 13 87 3Q90 2 90 5V59Q90 62 87 63C56 72 34 54 3 64Q0 65 0 62Z"/>
+</defs>
+<clipPath id="edge"><use href="#cloth"/></clipPath>
+<use href="#cloth" fill="#ffdb27"/>
+<path clip-path="url(#edge)" d="M0 0H90V32C56 43 34 24 0 34Z" fill="#005bbb"/>
+<use href="#cloth" fill="url(#fold)"/></svg>
