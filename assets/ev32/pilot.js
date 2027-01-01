@@ -18,8 +18,21 @@ function size(){
 area.oninput=size;
 function trimBrand(x){return x.toLowerCase().startsWith(base.toLowerCase()+' ')?x.slice(base.length+1):x}
 const modelButtons=all('[data-model]');
+const cover=$('.cover img.vehicle');
+const fallback=document.createElement('div');fallback.className='optic';fallback.hidden=true;cover?.after(fallback);
+const normal=x=>trimBrand(x.trim()).toLowerCase().replace(/[, ]+((19|20)\d{2})$/,'');
 function sync(){
- for(const b of modelButtons)b.setAttribute('aria-pressed',String(trimBrand(model.value.trim()).toLowerCase()===trimBrand(b.dataset.model).toLowerCase()));
+ if(!modelButtons.length)return;
+ const value=normal(model.value);
+ const active=modelButtons.find(b=>normal(b.dataset.model)===value);
+ for(const b of modelButtons)b.setAttribute('aria-pressed',String(active===b));
+ if(!cover)return;
+ const pic=(value?active:modelButtons[0])?.querySelector('img');
+ cover.hidden=!pic;fallback.hidden=!!pic;
+ if(pic&&cover.src!==pic.src){
+  cover.src=pic.src;
+  cover.alt=pic.alt;
+ }
 }
 for(const b of modelButtons)b.onclick=()=>{
  const active=b.getAttribute('aria-pressed')==='true';
