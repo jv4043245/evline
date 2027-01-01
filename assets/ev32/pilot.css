@@ -137,3 +137,32 @@ footer .seller{text-align:center;justify-content:center}
 .pick button[data-model]{min-width:48px;padding-inline:10px}
 .brand-popular .quote-evidence+h2{margin-top:16px}
 @media(min-width:900px){.modelstrip{flex-wrap:wrap}.cover img.vehicle{width:auto;max-width:100%;height:clamp(250px,25vw,330px);aspect-ratio:auto;margin:auto}}
+.car-fields{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:6px}
+.car-fields input{min-width:0;width:100%}
+#year{padding:0 11px;border-radius:12px;border:1px solid #b9cbcb;min-height:44px}
+#year:focus{border-color:var(--accent);box-shadow:0 0 0 3px #008b6214}
+.modelpicker .modelstrip{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));overflow:visible;width:100%;gap:5px;padding:0}
+.modelpicker button[data-model]{padding:4px;min-width:0;line-height:1.2;font-size:13px}
+.modelpicker img{display:block;object-fit:contain;height:43px;width:100%;mix-blend-mode:multiply}
+#expandModels{display:none}
+.modelpicker span{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:899px){
+ .modelpicker .modelstrip{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .modelpicker.collapsed .modelstrip{display:flex;flex:1;min-width:0}
+ .modelpicker.collapsed button[data-model]{flex:1}
+ .modelpicker.collapsed img{display:none}
+ .modelpicker.expandable #expandModels{display:block;flex:none;width:25%;background:#e4f6ee;color:var(--accent);white-space:nowrap}
+ .modelpicker.expanded{display:grid;grid-template-columns:100%}
+ .modelpicker.expanded #expandModels{width:100%}
+ .modelpicker.expanded button[data-model]{font-size:12px}
+}
+@media(max-width:359px){.modelpicker button[data-model],.modelpicker #expandModels{font-size:12px}.car-fields{grid-template-columns:minmax(0,1fr) 68px}}
+#refused,#remind{border-radius:10px;background:#fff2df;padding:10px;color:#7a3611;overflow-wrap:anywhere;font-size:14px}
+#refused button,#remind button{border:1px solid currentColor;border-radius:9px;min-height:44px;color:#763415;font-weight:700;padding:5px 10px;margin-top:6px}
+.offers>div:has(>button:only-child){grid-template-columns:1fr}
+.offers>details>summary{min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:700}
+.offers>details[open]>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:10px}
+.offers button{overflow-wrap:anywhere}
+.box .pick:has([data-choice]){flex-wrap:wrap}
+.box .pick button[data-choice]{flex:1 1 auto;overflow-wrap:normal;min-width:min-content;padding-inline:5px}
+.modelpicker button{-webkit-tap-highlight-color:transparent}

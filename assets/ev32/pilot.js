@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
 const ru=document.documentElement.lang==='ru',t=(a,b,c)=>ru?a:document.documentElement.lang==='en'?c:b;
 const {pilot,car:base}=document.body.dataset,tech=pilot==='charge',song=pilot==='song';
 const form=$('#request'),area=$('#part'),model=$('#car'),phone=$('#phone'),vin=$('#vin'),files=$('#files'),error=$('#error'),result=$('#result');
-const missing=new Set(),selected=new Map(),key='seo32-'+location.pathname;
+const missing=[],selected=new Map(),key='seo32v2-'+new URL($('link[hreflang^=ru]')?.href||location.href).pathname;
 const menu=$('.hamb');
 function toggleMenu(open){$('#links').classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
 menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true');
@@ -21,30 +21,63 @@ const modelButtons=all('[data-model]');
 const cover=$('.cover img.vehicle');
 const fallback=document.createElement('div');fallback.className='optic';fallback.hidden=true;cover?.after(fallback);
 const normal=x=>trimBrand(x.trim()).toLowerCase().replace(/[, ]+((19|20)\d{2})$/,'');
+const year=$('#year'),expand=$('#expandModels'),picker=expand?.parentElement;
+let opened=false,committed='';
+function renderModels(){
+ if(!expand)return;
+ const active=modelButtons.find(b=>b.getAttribute('aria-pressed')==='true');
+ const small=matchMedia('(max-width:899px)').matches;
+ const longest=Math.max(...modelButtons.map(b=>b.textContent.trim().length));
+ const limit=picker.clientWidth<280||longest>11?2:3;
+ const compact=small&&(modelButtons.length>4||longest>9||picker.clientWidth<288&&modelButtons.length>3);
+ const visible=modelButtons.slice(0,compact?limit:modelButtons.length);
+ if(active&&!visible.includes(active))visible[visible.length-1]=active;
+ picker.classList.toggle('expandable',compact);
+ picker.classList.toggle('expanded',compact&&opened);
+ picker.classList.toggle('collapsed',small&&(!compact||!opened));
+ expand.textContent=opened?t('Свернуть','Згорнути','Collapse')+' ▴':t('Все ','Усі ','All ')+modelButtons.length+' ▾';
+ expand.setAttribute('aria-expanded',String(opened));
+ for(const b of modelButtons)b.hidden=compact&&!opened&&!visible.includes(b);
+}
+if(expand){
+ expand.onclick=()=>{opened=!opened;renderModels()};
+ window.addEventListener('resize',renderModels);
+}
+const modelKey=x=>{
+ const v=normal(x);
+ const found=modelButtons.find(b=>normal(b.dataset.model)===v||normal(b.textContent)===v);
+ return found?found.dataset.model.toLowerCase():v;
+};
 function sync(){
  if(!modelButtons.length)return;
- const value=normal(model.value);
- const active=modelButtons.find(b=>normal(b.dataset.model)===value);
+ const value=modelKey(model.value);
+ const active=modelButtons.find(b=>b.dataset.model.toLowerCase()===value);
  for(const b of modelButtons)b.setAttribute('aria-pressed',String(active===b));
+ renderModels();
  if(!cover)return;
  const pic=(value?active:modelButtons[0])?.querySelector('img');
  cover.hidden=!pic;fallback.hidden=!!pic;
- if(pic&&cover.src!==pic.src){
-  cover.src=pic.src;
-  cover.alt=pic.alt;
+ if(pic){if(cover.src!==pic.src)cover.src=pic.src;cover.alt=pic.alt}
+}
+function updateModel(next){
+ const match=next.trim().match(/^(.+?)[, ]+((?:19|20)\d{2})$/);
+ if(match&&year)next=match[1];
+ const changed=committed.trim()&&modelKey(committed)!==modelKey(next);
+ if(changed&&(area.value.trim()||vin.value||selected.size||missing.length||rejected.size)){
+  if(!confirm(t('Сменить автомобиль и очистить описание, VIN и файлы?','Змінити автомобіль і очистити опис, VIN та файли?','Change vehicle and clear the description, VIN and files?'))){
+   model.value=committed;sync();save();return false;
+  }
+  vin.value=area.value='';showVIN(false);selected.clear();missing.length=0;rejected.clear();renderRejected();list();reminder();size();
  }
+ if(changed&&year)year.value='';
+ if(year&&match)year.value=match[2];
+ $('#fitChoice')?.remove();committed=model.value=next.trim();
+ sync();save();error.textContent='';return true;
 }
 for(const b of modelButtons)b.onclick=()=>{
- const active=b.getAttribute('aria-pressed')==='true';
- if(active){area.focus();return}
- if(model.value.trim()&&(area.value.trim()||vin.value||selected.size||missing.size)){
-  if(!confirm(t('Сменить модель и очистить описание, VIN и файлы?','Змінити модель й очистити опис, VIN і файли?','Switch models and clear description, VIN and files?')))return;
-  vin.value=area.value='';showVIN(false);selected.clear();missing.clear();list();reminder();size();
- }
- model.value=b.dataset.model;
- sync();save();error.textContent='';
+ opened=false;updateModel(b.dataset.model);
 };
-model?.addEventListener('input',sync);
+model?.addEventListener('change',()=>updateModel(model.value));
 const current=attr=>$('['+attr+'][aria-pressed=true]');
 function choose(b,attr,force=false){
  const active=force||b.getAttribute('aria-pressed')!=='true';
@@ -65,12 +98,12 @@ $('#vinBtn').onclick=()=>{showVIN(vin.hidden);if(!vin.hidden)vin.focus()};
 $('#fileBtn').onclick=()=>files.click();
 function reminder(){
  const el=$('#remind');
- el.hidden=!missing.size;el.replaceChildren();
- if(!missing.size)return;
+ el.hidden=!missing.length;el.replaceChildren();
+ if(!missing.length)return;
  el.append(t('Прикрепите заново: ','Прикріпіть знову: ','Reattach: ')+[...missing].join(', '),document.createElement('br'));
  const omit=document.createElement('button');omit.type='button';
  omit.textContent=t('Продолжить без этих файлов','Продовжити без цих файлів','Continue without these files');
- omit.onclick=()=>{missing.clear();reminder();error.textContent='';save()};el.append(omit);
+ omit.onclick=()=>{missing.length=0;reminder();error.textContent='';save()};el.append(omit);
 }
 function list(){
  const ul=$('#uploads');ul.replaceChildren();ul.hidden=!selected.size;
@@ -80,47 +113,85 @@ function list(){
   b.onclick=()=>{selected.delete(k);list();save();error.textContent=''};ul.append(b);
  });
 }
+
+const rejected=new Map();
+function renderRejected(){
+ let el=$('#refused');
+ if(!rejected.size){el?.remove();return}
+ if(!el){el=document.createElement('div');el.id='refused';el.setAttribute('role','alert');$('#uploads').after(el)}
+ el.replaceChildren();
+ el.append(t('Не приняты:','Не прийнято:','Not accepted:'));
+ const ul=document.createElement('ul');
+ rejected.forEach((reason,name)=>{const li=document.createElement('li');li.textContent=name+' — '+reason;ul.append(li)});
+ el.append(ul);
+ const go=document.createElement('button');go.type='button';
+ go.textContent=t('Продолжить без этих файлов','Продовжити без цих файлів','Continue without these files');
+ go.onclick=()=>{rejected.clear();renderRejected();error.textContent='';save()};
+ el.append(go);
+}
 files.onchange=()=>{
  error.textContent='';
+ let total=0;for(const f of selected.values())total+=f.size;
  for(const f of files.files){
-  if(!f.size||f.size>10*1024*1024||!/[.](jpe?g|heic|heif|avif|webp|png|gif|pdf|xlsx?|docx?|csv|txt|rtf|ods)$/i.test(f.name)){
-   error.textContent=t('Проверьте формат и размер файла (до 10 МБ).','Перевірте формат і розмір файлу (до 10 МБ).','Check file type and size (up to 10 MB).');continue;
-  }
-  const id=[f.name,f.size,f.lastModified].join(':');
-  if(!selected.has(id)&&selected.size>=5){error.textContent=t('Можно добавить до 5 файлов.','Можна додати до 5 файлів.','Add up to 5 files.');break}
-  selected.set(id,f);missing.delete(f.name);
+  const ok=/[.](jpe?g|heic|heif|avif|webp|png|gif|pdf|xlsx?|docx?|csv|txt|rtf|ods)$/i.test(f.name);
+  const id=[f.name,f.size,f.lastModified].join(':'),dup=selected.has(id);
+  let reason='';
+  if(!ok)reason=t('формат не поддерживается','формат не підтримується','unsupported format');
+  else if(!f.size)reason=t('пустой файл','порожній файл','empty file');
+  else if(f.size>10*1024*1024)reason=t('больше 10 МБ','більше 10 МБ','over 10 MB');
+  else if(!dup&&selected.size>=5)reason=t('больше 5 файлов','більше 5 файлів','more than 5 files');
+  else if(!dup&&total+f.size>20*1024*1024)reason=t('общий размер больше 20 МБ','загальний розмір більше 20 МБ','total over 20 MB');
+  if(reason){rejected.set(f.name,reason);continue}
+  if(!dup){selected.set(id,f);total+=f.size}
+  if(!dup&&missing.includes(f.name))missing.splice(missing.indexOf(f.name),1);rejected.delete(f.name);
  }
- files.value='';list();reminder();save();
+ files.value='';list();reminder();renderRejected();save();
 };
 function edit(){form.hidden=false;result.hidden=true;size()}
 $('#edit').onclick=()=>{edit();area.focus()};
 $('.closing a').onclick=()=>{edit();form.querySelector('input:not([hidden]):not([type=file]),textarea').focus({preventScroll:true})};
 for(const b of all('[data-item]'))b.onclick=()=>{
- const car=trimBrand(b.dataset.car);
- const line=[b.dataset.car,b.dataset.item,b.dataset.sku].filter(Boolean).join(' · ');
- const old=trimBrand(model?.value.trim()||'')||'';
- const mismatch=model&&((old&&old.toLowerCase()!==car.toLowerCase())||(!old&&vin.value.trim()));
+ if(form.getAttribute('aria-busy')==='true')return;
+ $('#fitChoice')?.remove();
  const option=current('data-choice');
- if(mismatch){
-  if(!confirm(t('Перейти к ','Перейти до ','Switch to ')+b.dataset.car+t('? Модель, VIN, описание и вложения будут заменены.','? Модель, VIN, опис і вкладення буде замінено.','? Model, VIN, description and files will be replaced.')))return;
-  vin.value=area.value=model.value='';showVIN(false);selected.clear();missing.clear();list();reminder();
- }else if(option&&!confirm(t('Заменить быстрый выбор на «','Замінити швидкий вибір на «','Replace quick selection with «')+b.dataset.item+'»?'))return;
+ const fits=b.dataset.fits?.split('|');
+ const line=[b.dataset.car,b.dataset.item,b.dataset.sku].filter(Boolean).join(' · ');
+ if(option&&option.textContent.trim()===b.dataset.item&&!b.dataset.sku){
+  edit();$('#ask').scrollIntoView({block:'center'});phone.focus({preventScroll:true});return;
+ }
+ if(option&&!confirm(t('Заменить быстрый выбор на «','Замінити швидкий вибір на «','Replace quick selection with «')+b.dataset.item+'»?'))return;
+ if(model){
+  if(fits&&!fits.some(x=>modelKey(x)===modelKey(model.value))){
+   const panel=document.createElement('div');panel.className='pick';panel.id='fitChoice';
+   $('#fitChoice')?.remove();
+   for(const name of fits){
+    const btn=document.createElement('button');btn.type='button';btn.textContent=trimBrand(name);
+    btn.onclick=()=>{if(updateModel(name)){panel.remove();b.click()}};
+    panel.append(btn);
+   }
+   $('#error').after(panel);
+   edit();$('#ask').scrollIntoView({block:'center'});opened=false;renderModels();
+   error.textContent=t('Для какой модели добавить деталь?','Для якої моделі додати деталь?','Which model is this part for?');
+   return;
+  }
+  if(!fits&&modelKey(model.value)!==modelKey(b.dataset.car)&&!updateModel(modelButtons.length?b.dataset.car:trimBrand(b.dataset.car)))return;
+ }
  if(option)choose(option,'data-choice');
  if(!area.value.includes(line)){
   if(area.value.length+line.length+1>area.maxLength){error.textContent=t('Список слишком длинный. Прикрепите файл.','Список задовгий. Додайте файл.','List too long. Attach a file.');$('#ask').scrollIntoView();return}
   area.value=[area.value.trim(),line].filter(Boolean).join('\n');
  }
- if(model&&!model.value.trim())model.value=modelButtons.length?b.dataset.car:car;sync();
+ sync();
  edit();$('#ask').scrollIntoView({block:'center'});phone.focus({preventScroll:true});save();
 };
 function save(){
- try{sessionStorage.setItem(key,JSON.stringify({attachments:[...missing,...Array.from(selected.values(),f=>f.name)],model:model?.value,area:area.value,phone:phone.value,vin:vin.value,
+ try{sessionStorage.setItem(key,JSON.stringify({year:year?.value,attachments:[...missing,...rejected.keys(),...Array.from(selected.values(),f=>f.name)],model:committed,area:area.value,phone:phone.value,vin:vin.value,
   main:all('[data-choice]').indexOf(current('data-choice')),side:all('[data-side]').indexOf(current('data-side'))}))}catch{}
 }
 try{
  const d=JSON.parse(sessionStorage.getItem(key)||'{}');
- for(const file of d.attachments||[])missing.add(file);reminder();
- if(model)model.value=d.model||'';
+ for(const file of d.attachments||[])missing.push(file);reminder();
+ if(model)committed=model.value=d.model||'';if(year)year.value=d.year||'';
  area.value=d.area||'';phone.value=d.phone||'';vin.value=d.vin||'';
  if(vin.value)showVIN(true);
  if(d.main>=0)choose(all('[data-choice]')[d.main],'data-choice',true);
@@ -132,20 +203,24 @@ $('.language').addEventListener('click',e=>{if(selected.size&&!confirm(t('Пос
 function warn(msg,field){error.textContent=msg;field.focus()}
 form.onsubmit=async e=>{
  e.preventDefault();error.textContent='';
+ if(model&&model.value!==committed&&!updateModel(model.value))return;
+ if(year&&year.value&&!/^(19|20)\d{2}$/.test(year.value))return warn(t('Укажите год четырьмя цифрами или оставьте поле пустым.','Вкажіть рік чотирма цифрами або залиште поле порожнім.','Enter four digits or leave the year blank.'),year);
+ if(rejected.size)return warn(t('Замените файлы или продолжите без них.','Замініть файли або продовжте без них.','Replace the files or continue without them.'),$('#fileBtn'));
  const choice=current('data-choice')?.textContent,side=current('data-side')?.textContent;
  const info=area.value.trim();
- if(missing.size)return warn(t('Добавьте файлы или продолжите без них.','Додайте файли або продовжте без них.','Reattach files or continue without them.'),$('#fileBtn'));
+ if(missing.length)return warn(t('Добавьте файлы или продолжите без них.','Додайте файли або продовжте без них.','Reattach files or continue without them.'),$('#fileBtn'));
  if(!tech&&!choice&&!info&&!selected.size)return warn(t('Выберите деталь, напишите название или добавьте фото.','Виберіть деталь, вкажіть назву або додайте фото.','Choose a part, enter a name or add a photo.'),area);
  if(tech&&!choice&&!info&&!selected.size&&!model.value.trim())return warn(t('Выберите симптом или укажите модель BYD.','Виберіть симптом або вкажіть модель BYD.','Choose an option or enter your BYD model.'),$('[data-choice]'));
  const num=phone.value.replace(/[\s()\-]/g,'');
  if(!/^(?:\+?380\d{9}|0\d{9}|\+(?!380)[1-9]\d{8,14})$/.test(num))return warn(t('Проверьте номер телефона.','Перевірте номер телефону.','Check your phone number.'),phone);
  const id=vin.value.trim().toUpperCase();
  if(id&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(id)){showVIN(true);return warn(t('Проверьте VIN или оставьте поле пустым.','Перевірте VIN або залиште поле порожнім.','Check the VIN or leave it blank.'),vin)}
- const entered=model?.value.trim()||'';
+ const entered=current('data-model')?.dataset.model||model?.value.trim()||'';
  const make=base.split(' ')[0];
- const car=modelButtons.length&&entered
+ const carName=modelButtons.length&&entered
    ? (base.includes(',')||entered.toLowerCase().startsWith(make.toLowerCase())||modelButtons.some(x=>x.dataset.model===entered)?entered:[['Audi','Volkswagen','Volvo'].includes(make)?make:base,entered].join(' '))
    : [base,trimBrand(entered)].filter(Boolean).join(' ');
+ const car=[carName,year?.value].filter(Boolean).join(" ");
  const message=[document.querySelector('h1').textContent,car,[choice,side].filter(Boolean).join(' · '),info].filter(Boolean).join('\n');
  if(!await window.sendRequest(form,{kind:tech?'programming':'parts',car,vin:id,phone:num,files:[...selected.values()],message,draft:key}))return;
  result.querySelector('p').textContent=[message,...[...selected.values()].map(f=>f.name),id?'VIN …'+id.slice(-4):'',num].filter(Boolean).join('\n');

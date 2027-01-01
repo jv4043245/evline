@@ -1,4 +1,5 @@
-<!doctype html><html lang="uk"><head><meta content="noindex, nofollow, noarchive, nosnippet, noimageindex" name="robots"/><meta content="noindex, nofollow, noarchive, nosnippet, noimageindex" name="googlebot"/>
+<!DOCTYPE html>
+<html lang="uk"><head><meta content="noindex, nofollow, noarchive, nosnippet, noimageindex" name="robots"/><meta content="noindex, nofollow, noarchive, nosnippet, noimageindex" name="googlebot"/>
 <!-- Google tag (gtag.js) -->
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
@@ -10,8 +11,6 @@
 <link href="/ru/bms-byd-batareya/" hreflang="ru-UA" rel="alternate"/>
 <link href="/en/byd/battery-management/" hreflang="en" rel="alternate"/>
 <link href="/bms-byd-batareya/" hreflang="x-default" rel="alternate"/>
-
-
 <meta content="website" property="og:type"/>
 <meta content="/bms-byd-batareya/" property="og:url"/>
 <meta content="BMS BYD — батарея, запас ходу та зарядка | EVLine" property="og:title"/>
@@ -21,28 +20,22 @@
 <meta content="BMS BYD — батарея, запас ходу та зарядка | EVLine" name="twitter:title"/>
 <meta content="BMS BYD: діагностика батареї, запасу ходу, зарядки, рекуперації та оновлень блоків для електромобілів і DM-i." name="twitter:description"/>
 <meta content="/assets/images/digital-blocks.png" name="twitter:image"/>
-
-
-
-
-
-<link rel="icon" href="/assets/ev32/logos/A2-icon.svg"><link rel="stylesheet" href="/assets/ev32/style.css"><link rel="stylesheet" href="/assets/ev32/pilot.css"><script defer src="/assets/ev32/lead.js"></script><script defer src="/assets/ev32/request.js"></script><script defer src="/assets/ev32/pilot.js"></script></head><body data-pilot="charge" data-car="BYD"><header><div class="wrap head"><a class="logo" href="/"><img alt="EVLine" height="56" src="/assets/ev32/logos/A2.svg" width="157"/></a>
+<link href="/assets/ev32/logos/A2-icon.svg" rel="icon"/><link href="/assets/ev32/style.css" rel="stylesheet"/><link href="/assets/ev32/pilot.css" rel="stylesheet"/><script defer="" src="/assets/ev32/lead.js"></script><script defer="" src="/assets/ev32/request.js"></script><script defer="" src="/assets/ev32/pilot.js"></script></head><body data-car="BYD" data-pilot="charge"><header><div class="wrap head"><a class="logo" href="/"><img alt="EVLine" height="56" src="/assets/ev32/logos/A2.svg" width="157"/></a>
 <nav id="links"><a href="/">Запчастини</a><a href="/zapchastyny-kytajskyh-avto/">Каталог</a><a href="/programming/">Програмування</a><a href="/spivpratsya-sto/">Для СТО</a><a href="#faq">Запитання</a></nav>
 <div class="end"><a class="phone" href="tel:+380630630304">063 063 03 04</a><a aria-label="Telegram · Програмування" class="tg" href="https://t.me/evline_tech" rel="noopener noreferrer" target="_blank" title="Telegram · Програмування"><svg aria-hidden="true" height="26" viewbox="0 0 28 28" width="26"><circle cx="14" cy="14" fill="#1689be" r="14"></circle><path d="M5.6 13.5 21 7.4q1.2-.4 1 .9l-2.6 12.3q-.3 1.2-1.5.5l-5.5-4.2q-.6-.4.1-1.1l6.1-5.6q.4-.5-.2-.2l-8.1 5.1q-.5.4-1.2.2l-3.5-1q-.9-.3 0-.8" fill="white"></path></svg></a><a aria-label="Русский" class="language" href="/ru/bms-byd-batareya/" hreflang="ru" lang="ru">RU</a><button aria-controls="links" aria-expanded="false" aria-label="Меню" class="hamb"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button></div></div></header><main class="wrap"><nav aria-label="Breadcrumb" class="brand-seo-breadcrumb">
 <a href="../">EVLine</a><span>/</span><a href="/byd">Програмування BYD</a><span>/</span><strong>BMS BYD: батарея, запас ходу, зарядка</strong>
-</nav><section class="welcome"><div class="story"><div class="cover"><img src="/assets/responsive/byd-hero-vds-720.webp" alt="BYD VDS"></div><h1>BMS BYD: батарея, запас ходу, зарядка</h1><p>BMS BYD через VDS: батарея, запас ходу, зарядка й точний розрахунок залишку за VIN.</p><div class="terms"><b>Діагностика · $50</b><span>Київ · близько години</span></div></div><div class="box" id="ask"><form id="request" method="dialog" novalidate>
- <b>Що вас цікавить?</b><div class="pick"><button type="button" data-choice data-sideable="0" aria-pressed="false">Помилка BMS</button><button type="button" data-choice data-sideable="0" aria-pressed="false">Поганий заряд</button><button type="button" data-choice data-sideable="0" aria-pressed="false">Стрибки заряду</button></div>
- <div class="pick" id="sides" hidden><button type="button" data-side aria-pressed="false">Ліворуч</button><button type="button" data-side aria-pressed="false">Праворуч</button></div>
- <input id="car" aria-label="Модель і рік" placeholder="Модель і рік" maxlength="80"><div class="write"><textarea id="part" rows="1" aria-label="Коментар" placeholder="Коментар" maxlength="1800"></textarea>
- <div class="tools"><button type="button" id="fileBtn"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"></path></svg>Фото або файл</button><button type="button" id="vinBtn" aria-controls="vin" aria-expanded="false">+ VIN</button></div></div>
- <input id="files" type="file" hidden multiple accept="image/*,.pdf,.xlsx,.xls,.doc,.docx,.csv,.txt,.rtf,.ods,.heic,.heif"><div id="uploads" hidden></div>
- <div id="remind" hidden></div><input id="vin" hidden aria-label="VIN" placeholder="VIN" autocapitalize="characters" maxlength="17">
- <div class="number"><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ваш телефон" aria-label="Ваш телефон"></div>
- <p id="error" role="alert"></p><button type="submit" class="primary">Замовити діагностику <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button><small class="privacy-line">Надсилаючи заявку, ви приймаєте <a href="/privacy/" rel="noopener" target="_blank">умови обробки даних</a></small></form>
- <div id="result" hidden tabindex="-1"><h3>Попередній перегляд заявки</h3><p></p><small></small><button id="edit" class="primary">Змінити заявку</button></div></div></section><section class="brand-seo-proof">
+</nav><section class="welcome"><div class="story"><div class="cover"><img alt="BYD VDS" src="/assets/responsive/byd-hero-vds-720.webp"/></div><h1>BMS BYD: батарея, запас ходу, зарядка</h1><p>BMS BYD через VDS: батарея, запас ходу, зарядка й точний розрахунок залишку за VIN.</p><div class="terms"><b>Діагностика ≈ $50</b><span>Київ · близько години</span></div></div><div class="box" id="ask"><form id="request" method="dialog" novalidate="">
+<b>Що вас цікавить?</b><div class="pick"><button aria-pressed="false" data-choice="" data-sideable="0" type="button">Помилка BMS</button><button aria-pressed="false" data-choice="" data-sideable="0" type="button">Поганий заряд</button><button aria-pressed="false" data-choice="" data-sideable="0" type="button">Стрибки заряду</button></div>
+<div class="pick" hidden="" id="sides"><button aria-pressed="false" data-side="" type="button">Ліворуч</button><button aria-pressed="false" data-side="" type="button">Праворуч</button></div>
+<input aria-label="Модель і рік" id="car" maxlength="80" placeholder="Модель і рік"/><div class="write"><textarea aria-label="Коментар" id="part" maxlength="1800" placeholder="Коментар" rows="1"></textarea>
+<div class="tools"><button id="fileBtn" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"></path></svg>Фото або файл</button><button aria-controls="vin" aria-expanded="false" id="vinBtn" type="button">+ VIN</button></div></div>
+<input accept="image/*,.pdf,.xlsx,.xls,.doc,.docx,.csv,.txt,.rtf,.ods,.heic,.heif" hidden="" id="files" multiple="" type="file"/><div hidden="" id="uploads"></div>
+<div hidden="" id="remind"></div><input aria-label="VIN" autocapitalize="characters" hidden="" id="vin" maxlength="17" placeholder="VIN"/>
+<div class="number"><input aria-label="Ваш телефон" autocomplete="tel" id="phone" inputmode="tel" placeholder="Ваш телефон" type="tel"/></div>
+<p id="error" role="alert"></p><button class="primary" type="submit">Замовити діагностику <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20"><path d="M4 12h16m-6-6 6 6-6 6"></path></svg></button><small class="privacy-line">Надсилаючи заявку, ви приймаєте <a href="/privacy/" rel="noopener" target="_blank">умови обробки даних</a></small></form>
+<div hidden="" id="result" tabindex="-1"><h3>Попередній перегляд заявки</h3><p></p><small></small><button class="primary" id="edit">Змінити заявку</button></div></div></section><section class="brand-seo-proof">
 <div class="container brand-seo-proof__grid">
 <div class="brand-seo-proof__text">
-
 <h2>Що дивимось у батарейній системі</h2>
 <p>BMS — один із ключових блоків електромобіля. Ми перевіряємо не лише помилки, а й логіку роботи, версії ПЗ і суміжні системи.</p>
 <ul>
@@ -52,14 +45,10 @@
 <li>доступні оновлення для конкретного VIN</li>
 </ul>
 </div>
-
 </div>
 </section>
-
- <section class="guide" id="faq"><h2>Питання по темі</h2><details><summary>Коли варто дивитися BMS</summary><div class="container">
+<section class="guide" id="faq"><h2>Питання по темі</h2><details><summary>Коли варто дивитися BMS</summary><div class="container">
 <div class="parts-section-head">
-
-
 <p>Батарея може бути справною фізично, але керуватись старими або некоректними алгоритмами.</p>
 </div>
 <div class="brand-seo-cards">
@@ -70,8 +59,6 @@
 </div>
 </div></details><details><summary>Що може змінитися після робіт</summary><div class="container">
 <div class="parts-section-head">
-
-
 <p>У частини авто після оновлень батарейних блоків власники бачать стабільніший прогноз запасу ходу і коректнішу роботу зарядки.</p>
 </div>
 <div class="brand-seo-cards">
@@ -82,8 +69,6 @@
 </div>
 </div></details><details><summary>Без зайвого ризику і здогадок</summary><div class="container">
 <div class="parts-section-head">
-
-
 </div>
 <div class="brand-seo-process__grid">
 <article><strong>1</strong><h3>Надсилаєте VIN</h3><p>Додаєте модель, рік, симптом або фото помилки.</p></article>
@@ -100,10 +85,6 @@
 <a href="../onovlennya-byd/">Оновлення BYD по VIN</a>
 <a href="../diagnostyka-byd/">Діагностика всіх блоків BYD</a>
 <a href="../kalibruvannya-byd/">Калібрування та адаптація BYD</a>
-
-
-
-
 </div>
 <details><summary>Усі теми BYD</summary><div><a href="../pomylky-elektroniky-byd/">Помилки електроніки BYD</a><a href="../adas-byd-kamery-datchyky/">ADAS BYD: камери, датчики, асистенти</a><a href="../carplay-android-auto-byd/">CarPlay та Android Auto для BYD</a><a href="../multymedia-byd/">Мультимедіа BYD: мова, регіон, зв'язок</a></div></details></div>
 </div>
