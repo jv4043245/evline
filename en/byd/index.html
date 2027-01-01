@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <!-- Google tag (gtag.js) -->
+  
+  
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYD Programming in Kyiv | VDS Software Updates | EVLine</title>
+<meta name="description" content="Programming, updating and calibration of BYD units via VDS. Denza, Yangwang, Fang Cheng Bao. Checking for VIN updates.">
+<link rel="canonical" href="/en/byd/">
+
+
+
+
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<meta name="theme-color" content="#111513">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="EVLine Україна">
+<meta property="og:title" content="BYD Programming in Kyiv | VDS Software Updates | EVLine">
+<meta property="og:description" content="Programming, updating and calibration of BYD units via VDS. Denza, Yangwang, Fang Cheng Bao. Checking for VIN updates.">
+<meta property="og:url" content="/en/byd/">
+<meta property="og:image" content="/assets/digi-1.png">
+<meta name="twitter:card" content="summary_large_image">
+
+
+<!--
+  ПРОТОТИП EVLine — сторінка «Програмування BYD», версія 2.0
+  Форми: збирають дані → копіюють повідомлення в буфер → відкривають Telegram. Бекенд — у submitLead().
+-->
+<style>
+  :root{
+    --dark:#111513;
+    --dark2:#1a201d;
+    --green:#3fa66a;
+    --green-d:#2e7d52;
+    --green-l:#e8f5ee;
+    --red:#c0392b;
+    --red-l:#fdf0ee;
+    --text:#1c2421;
+    --muted:#5f6b66;
+    --bg:#ffffff;
+    --bg2:#f6f8f7;
+    --line:#e3e9e6;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{max-width:100%;overflow-x:clip}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.55}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  section{padding:54px 0}
+  h2{font-size:34px;line-height:1.2;margin-bottom:14px;letter-spacing:-.5px}
+  .lead{color:var(--muted);font-size:18px;max-width:760px}
+  .center{text-align:center}
+  .center .lead{margin:0 auto}
+  .tag{display:inline-block;background:var(--green-l);color:var(--green-d);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:7px 16px;border-radius:999px;margin-bottom:16px}
+  .tag.red{background:var(--red-l);color:var(--red)}
+  .btn{display:inline-block;background:var(--green);color:#fff;font-weight:700;font-size:17px;padding:16px 34px;border-radius:999px;border:none;cursor:pointer;text-decoration:none;transition:.2s;text-align:center}
+  .btn:hover{background:var(--green-d)}
+  .btn-note{font-size:13px;color:var(--muted);margin-top:8px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .card h3{font-size:19px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:15px}
+  /* ───────── header ───────── */
+  .topbar{background:var(--green);color:#fff;font-size:14px;text-align:center;padding:8px 12px}
+  .topbar a{color:#fff;font-weight:700;text-decoration:none}
+  header.site{background:var(--dark);position:sticky;top:0;z-index:50}
+  header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:14px;padding-bottom:14px;min-width:0}
+  .logo img{max-width:min(245px,38vw)}
+  nav.main{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-width:0}
+  nav.main a{color:#cfd8d3;text-decoration:none;font-weight:600;font-size:14px;margin:0 10px;text-transform:uppercase;letter-spacing:.035em}
+  nav.main a.active,nav.main a:hover{color:#fff}
+  nav.main .nav__pending{color:#8f9b96;font-weight:700;font-size:13px;margin:0 10px;text-transform:uppercase;letter-spacing:.035em;opacity:.72;white-space:nowrap;cursor:default}
+  .language-switch{position:relative;display:inline-flex;align-items:center;z-index:60;margin:0;border:0;border-radius:0;background:transparent;overflow:visible}.language-switch summary{list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:0;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#cfd8d3;background:rgba(255,255,255,.04);cursor:pointer;user-select:none;transition:border-color .18s ease,background-color .18s ease,color .18s ease,transform .18s ease;overflow:hidden}.language-switch summary::-webkit-details-marker{display:none}.language-switch summary::before,.language-switch summary::after{content:none!important;display:none!important;width:0!important;height:0!important;background:none!important;border:0!important;box-shadow:none!important}.language-switch__icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.language-switch[open] summary,.language-switch summary:hover{color:#fff;border-color:var(--green);background:rgba(63,166,106,.18);transform:translateY(-1px)}.language-switch__menu{position:absolute;right:0;top:calc(100% + 8px);min-width:162px;padding:8px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#151b18;box-shadow:0 18px 44px rgba(0,0,0,.28)}.language-switch__menu a{display:block;padding:9px 11px;border-radius:10px;color:#cfd8d3;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:0;text-transform:none}.language-switch__menu a:hover,.language-switch__menu a[aria-current="true"]{background:rgba(63,166,106,.18);color:#fff}
+  .hdr-cta{display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .hdr-cta .btn{font-size:12px;padding:10px 16px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .22s,transform .22s,visibility .22s}
+  body.sticky-cta-visible .hdr-cta .btn{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+  /* ───────── hero (темний — програмна частина) ───────── */
+  .hero{background:linear-gradient(160deg,var(--dark) 55%,#15241c);color:#fff;padding:44px 0 48px}
+  .hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+  .hero h1{font-size:38px;line-height:1.12;letter-spacing:-1px;margin-bottom:14px}
+  .hero h1 em{color:#7fd6a4;font-style:normal;border-bottom:4px solid var(--green)}
+  .hero .sub{font-size:17px;color:#b9c4be;margin-bottom:18px;max-width:560px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .hero-photo{margin:22px 0 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.35);aspect-ratio:1069/632;max-width:600px}
+  .hero-photo img{width:100%;height:100%;display:block;object-fit:cover}
+  .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 14px;font-size:13.5px;color:#dfe7e3}
+  .chip b{color:#7fd6a4}
+  .mini-steps{display:flex;gap:14px;margin-top:26px}
+  .mini-step{flex:1;background:var(--dark2);border:1px solid #2a322e;border-radius:12px;padding:14px 16px;font-size:13.5px;color:#9aa6a0}
+  .mini-step b{display:block;color:#fff;font-size:15px;margin-bottom:3px}
+  .mini-step .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:12px;align-items:center;justify-content:center;margin-bottom:8px}
+  /* форма */
+  .leadbox{background:#fff;border-radius:18px;padding:22px;color:var(--text);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  .leadbox h3{font-size:19px;margin-bottom:4px}
+  .leadbox .small{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+  .leadbox label{display:block;font-size:13px;font-weight:700;margin:9px 0 4px}
+  .leadbox input,.leadbox textarea,.leadbox select{width:100%;padding:10px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit}
+  .leadbox input:focus,.leadbox textarea:focus{outline:none;border-color:var(--green)}
+  .leadbox .btn{width:100%;margin-top:12px;padding:14px 30px}
+  .leadbox .privacy{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+  .free-badge{display:inline-block;background:var(--green-l);color:var(--green-d);font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:8px}
+  /* у hero форма — «скляна» темна, щоб не сперечалась із фоном */
+  .hero .leadbox{background:rgba(255,255,255,.055);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px rgba(0,0,0,.3);color:#fff}
+  .hero .leadbox h3{color:#fff}
+  .hero .leadbox .small{color:#9aa6a0}
+  .hero .leadbox label{color:#cfd8d3}
+  .hero .leadbox input,.hero .leadbox select{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#fff}
+  .hero .leadbox input::placeholder{color:rgba(255,255,255,.4)}
+  .hero .leadbox input:focus{border-color:var(--green)}
+  .hero .leadbox .privacy{color:#8b958f}
+  .hero .free-badge{background:rgba(127,214,164,.16);color:#7fd6a4}
+  /* ticker */
+  /* словесні логотипи в стрічці */
+  .ticker .wm{font-style:normal;text-transform:uppercase;color:#6b7a72;display:inline-block;padding:0 28px;font-size:21px;vertical-align:middle}
+  .wm-byd{font-weight:900;letter-spacing:.32em}
+  .wm-xiaomi{text-transform:lowercase;font-weight:700;letter-spacing:.02em}
+  .wm-lynk{font-weight:800;letter-spacing:.05em}
+  .wm-leopard{font-weight:600;letter-spacing:.18em}
+  .wm-zeekr{font-weight:900;letter-spacing:.12em}
+  .wm-nio{font-weight:300;letter-spacing:.45em}
+  .wm-xpeng{font-weight:800;letter-spacing:.14em}
+  .wm-li{font-weight:600;letter-spacing:.04em;text-transform:none}
+  .wm-aito{font-weight:800;letter-spacing:.3em}
+  .wm-avatr{font-weight:800;letter-spacing:.22em}
+  .wm-denza{font-weight:700;letter-spacing:.2em}
+  .wm-yang{font-weight:700;letter-spacing:.1em}
+  .wm-fcb{font-weight:600;letter-spacing:.08em}
+  .ticker{max-width:100vw;background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:16px 0;white-space:nowrap}
+  .ticker span{display:inline-block;font-size:24px;font-weight:600;color:var(--green-d);padding-right:60px;animation:tick 30s linear infinite}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  /* цифрове ТО: картки з круглими зображеннями */
+  .digi .card{text-align:center}
+  .digi .card{padding:22px 18px}
+  .digi .imgwrap{width:200px;height:200px;max-width:100%;border-radius:50%;overflow:hidden;margin:0 auto 16px;box-shadow:0 12px 32px rgba(20,60,40,.14)}
+  .digi .imgwrap img{width:100%;height:100%;object-fit:cover;transform:scale(1.24);display:block}
+  .digi .card h3{font-size:17.5px}
+  .digi .card p{font-size:14px}
+  /* результати по моделях: цифра — герой картки */
+  .res .grid3{gap:14px}
+  .ota-vds{border-top:1px solid var(--line)}
+  .ota-vds .card,.pre-check .card{padding:22px 20px}
+  .ota-vds .card h3,.pre-check .card h3{font-size:17.5px}
+  .res .card{padding:18px 20px;background:linear-gradient(165deg,#f6fbf8,#ecf5ef);border-color:#d6e6dc}
+  .res .model{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .res .stat{font-size:31px;font-weight:800;letter-spacing:-1px;color:var(--green-d);line-height:1}
+  .res .stat-l{font-size:14px;font-weight:700;color:var(--text);margin:3px 0 12px}
+  .res .stat-l span{color:var(--muted);font-weight:600}
+  .res .card ul{list-style:none;border-top:1px solid #d6e6dc;padding-top:10px;margin:0}
+  .res .card li{font-size:13px;color:var(--muted);padding-left:14px;position:relative;margin-bottom:2px}
+  .res .card li:before{content:"✓";position:absolute;left:0;color:var(--green);font-size:11px}
+  .src-note{font-size:13px;color:var(--muted);text-align:center;margin-top:16px}
+  /* лічильники довіри */
+  .stats{display:flex;justify-content:center;gap:64px;padding:30px 20px;background:linear-gradient(135deg,#2a7048,#3fa66a);flex-wrap:wrap;text-align:center}
+  .stats b{display:block;font-size:31px;color:#fff;font-weight:800;letter-spacing:-1px;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .stats span{font-size:13.5px;color:#d9f0e3}
+  /* скріншоти чатів (відгуки) */
+  .tg{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 8px 24px rgba(20,60,40,.08)}
+  .tg .status{display:flex;justify-content:space-between;align-items:center;padding:7px 14px 5px;font-size:11px;font-weight:700;color:#1c2421}
+  .tg .st-r{display:flex;align-items:center;gap:5px}
+  .batt{display:inline-block;width:21px;height:10px;border:1.4px solid #1c2421;border-radius:3px;position:relative}
+  .batt i{position:absolute;left:1.5px;top:1.5px;bottom:1.5px;background:#1c2421;border-radius:1px}
+  .batt.low i{background:#d23b2f}
+  .tg .hdr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #eef1ef}
+  .tg .ava{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+  .tg .nm{font-weight:700;font-size:13.5px;line-height:1.2;text-align:left}
+  .tg .on{font-size:11.5px;color:var(--green);text-align:left}
+  .tg .body{padding:10px 10px 14px;display:flex;flex-direction:column;gap:6px;min-height:190px;background:#e7ece3}
+  .tg .date{align-self:center;background:rgba(255,255,255,.8);color:#6b7a72;font-size:10.5px;font-weight:600;padding:3px 11px;border-radius:99px;margin-bottom:3px}
+  .tg .dots{margin-left:auto;color:#8d9b93;font-size:18px;font-weight:700;letter-spacing:1px}
+  .tg .msg{max-width:88%;background:#fff;border-radius:12px 12px 12px 4px;padding:8px 11px;font-size:13px;line-height:1.45;align-self:flex-start;box-shadow:0 1px 1.5px rgba(0,0,0,.1);color:#1c2421;text-align:left}
+  .tg .msg.out{align-self:flex-end;background:#d9fdd3;border-radius:12px 12px 4px 12px}
+  .tg .msg .t{display:block;font-size:10px;color:#8d9b93;text-align:right;margin-top:3px}
+  .tg .msg.out .t{color:#57a05c}
+  /* зелена CTA-смуга */
+  .cta-band{background:linear-gradient(135deg,#2a7048,#3fa66a);border-radius:var(--radius);padding:22px 26px;display:grid;grid-template-columns:minmax(500px,1fr) minmax(430px,.8fr);align-items:center;gap:22px;margin-top:30px}
+  .cta-band__text{min-width:0}
+  .cta-band h3{color:#fff;font-size:20px;line-height:1.2}
+  .cta-band p{color:#d9f0e3;font-size:13.5px;line-height:1.35;margin-top:4px}
+  .cta-band__form{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:center;min-width:0}
+  .cta-band__form input{min-width:0;height:42px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;padding:0 13px;font:inherit;font-size:13.5px;font-weight:600}
+  .cta-band__form input::placeholder{color:rgba(255,255,255,.72);font-weight:600}
+  .cta-band__form input:focus{outline:none;border-color:#fff;background:rgba(255,255,255,.22);box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+  .cta-band .btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 18px;background:#fff;color:var(--green-d);flex:none;font-size:14px;white-space:nowrap}
+  .cta-band .btn:hover{background:var(--green-l)}
+  /* мобільна sticky-панель */
+  .mbar{display:none}
+  @media(max-width:1060px){
+    .cta-band{grid-template-columns:1fr}
+    .cta-band__form{grid-template-columns:1fr 1fr}
+    .cta-band__form .btn{grid-column:1/-1}
+  }
+  @media(max-width:900px){
+    header.site{position:static}
+    header.site .wrap{flex-wrap:wrap;justify-content:center;gap:12px}
+    header.site .logo img{height:40px}
+    nav.main{order:3;width:100%;gap:6px}
+    nav.main a,nav.main .nav__pending{min-height:32px;margin:0 6px;font-size:12px;letter-spacing:.02em}
+    .hdr-cta{display:flex}
+    .hdr-cta .btn{display:none}
+    .mbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:10px;box-shadow:0 -6px 20px rgba(0,0,0,.1)}
+    .mbar a{flex:1;text-align:center;font-weight:700;font-size:14.5px;padding:12px;border-radius:999px;text-decoration:none}
+    .mbar .call{background:var(--green-l);color:var(--green-d)}
+    .mbar .tgb{background:var(--green);color:#fff}
+    body{padding-bottom:64px}
+    .cta-band{padding:24px 22px}
+  }
+  @media(max-width:560px){
+    .cta-band__form{grid-template-columns:1fr}
+  }
+  /* відгуки */
+  .rev{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .rev .stars{color:#f2a93b;font-size:16px;margin-bottom:8px;letter-spacing:2px}
+  .rev p{font-size:14.5px;color:var(--text)}
+  .rev .who{margin-top:12px;font-size:13px;color:var(--muted);font-weight:600}
+  .rev .who b{color:var(--green-d)}
+  /* ціни */
+  .price-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer}
+  .price-card:hover{transform:translateY(-5px);border-color:var(--green);box-shadow:0 18px 44px rgba(20,60,40,.16)}
+  .price-card.featured{border:2px solid var(--green);box-shadow:0 14px 40px rgba(20,60,40,.1)}
+  .price-card.featured:hover{transform:translateY(-5px);box-shadow:0 22px 50px rgba(20,60,40,.2)}
+  .pop{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:12px;font-weight:800;letter-spacing:.05em;border-radius:999px;padding:5px 14px;white-space:nowrap}
+  .price-card .ico{font-size:26px;margin-bottom:8px}
+  .price-card h3{font-size:18px;margin-bottom:4px}
+  .price-card .pr{color:var(--green-d);font-weight:800;font-size:22px;margin-bottom:10px}
+  .price-card p{color:var(--muted);font-size:14px;margin-bottom:8px}
+  .price-card ul{list-style:none;margin-top:auto}
+  .price-card li{font-size:13.5px;color:var(--muted);padding-left:18px;position:relative;margin-bottom:4px}
+  .price-card li:before{content:"✔";position:absolute;left:0;color:var(--green);font-size:12px}
+  /* стрічка кроків */
+  .tl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+  .tl-step{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;transition:transform .2s,box-shadow .2s,border-color .2s}
+  .tl-step:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 14px 32px rgba(20,60,40,.13)}
+  .tl-step .num{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:12px}
+  .tl-step .days{display:inline-block;background:var(--green-l);color:var(--green-d);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+  .tl-step h4{font-size:16px;margin-bottom:4px}
+  .tl-step p{color:var(--muted);font-size:13.5px}
+  /* смуга безпеки — світла, довірча */
+  .gbar{background:linear-gradient(145deg,#f5faf7,#e8f5ee);border:1px solid #cde7d8;border-radius:var(--radius);padding:32px;margin-top:48px;color:var(--text)}
+  .gbar h3{font-size:21px;margin-bottom:4px}
+  .gbar .sub{font-size:14.5px;color:var(--muted);margin-bottom:22px}
+  .gbar .cols{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:stretch}
+  .gbar .photo{min-height:220px;overflow:hidden;border:1px solid #cde7d8;border-radius:12px;background:#f7fbf8;box-shadow:0 14px 34px rgba(20,60,40,.1)}
+  .gbar .photo img{width:100%;height:100%;min-height:220px;display:block;object-fit:cover}
+  .gbar .photo img[src*="byd-blocks"]{object-fit:contain;padding:12px;background:#fff}
+  .gbar .items{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .gbar .ck{width:40px;height:40px;border-radius:12px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 6px 16px rgba(63,166,106,.3)}
+  .gbar b{display:block;font-size:15px;margin-bottom:4px}
+  .gbar p{font-size:13.5px;color:var(--muted)}
+  /* faq */
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  summary{cursor:pointer;font-weight:700;font-size:16px;padding:18px 48px 18px 22px;list-style:none;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:"+";position:absolute;right:20px;top:14px;font-size:22px;color:var(--green)}
+  details[open] summary:after{content:"–"}
+  details .a{padding:0 22px 18px;color:var(--muted);font-size:15px}
+  /* крос-селл запчастин (насичений зелений band) */
+  .parts-x{background:linear-gradient(135deg,#12301f,#1d4a31);padding:44px 0}
+  .parts-x h2{color:#fff}
+  .parts-x .lead{color:#bcd6c6}
+  .parts-x .tag{background:rgba(127,214,164,.16);color:#7fd6a4}
+  .parts-x .card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);padding:20px}
+  .parts-x .card h3{color:#fff;font-size:16.5px}
+  .parts-x .card p{color:#bcd6c6;font-size:13.5px}
+  .parts-x .grid3{gap:14px}
+  /* фінал */
+  .final{background:var(--bg2)}
+  .final .leadbox{box-shadow:none;border:1px solid var(--line)}
+  .final .grid2{align-items:center}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .contact-list{font-size:16px;line-height:2}
+  .contact-list a{color:var(--green-d);font-weight:700;text-decoration:none}
+  footer{background:var(--dark);color:#8b958f;padding:28px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:#cfd8d3;text-decoration:none}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:14px 26px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+  .toast.show{opacity:1}
+  /* інтерактивність плиток */
+  .card,.rev,.mini-step{transition:transform .2s,box-shadow .2s}
+  .card:hover,.rev:hover,.mini-step:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(20,60,40,.13)}
+  details{transition:border-color .2s}
+  details:hover{border-color:var(--green)}
+  @media(max-width:900px){
+    .hero .wrap{grid-template-columns:1fr}
+    .hero h1{font-size:32px}
+    .hero-photo{display:none}
+    .grid2,.grid3,.grid4{grid-template-columns:1fr}
+    .tl{grid-template-columns:1fr 1fr}
+    .gbar .cols{grid-template-columns:1fr}
+    .gbar .items{grid-template-columns:1fr 1fr}
+    .mini-steps{flex-direction:column}
+    .stats{gap:30px}
+    .stats b{font-size:25px}
+    h2{font-size:27px}
+    section{padding:52px 0}
+  }
+  @media(max-width:560px){
+    header.site .wrap{justify-content:space-between}
+    .logo img{height:44px!important;max-width:180px}
+    nav.main{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scrollbar-width:none}
+    nav.main::-webkit-scrollbar{display:none}
+    nav.main a,nav.main .nav__pending{flex:0 0 auto}
+    .hdr-cta{display:flex}
+    .hdr-cta .btn{display:none}
+    .tl,.gbar .items{grid-template-columns:1fr}
+  }
+  .footer-seo-links{max-width:1140px;margin:18px auto 0;padding:14px 20px 0;border-top:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.75;color:#6f7b75}
+  .footer-seo-links a{display:inline-block;margin-right:12px;color:#93a39b;text-decoration:none}
+  .footer-seo-links a:hover{color:#cfd8d3}
+  .footer-seo-links details{background:transparent;border:none;border-radius:0;margin:0;padding:0;overflow:visible;box-shadow:none}
+  .footer-seo-links summary{cursor:pointer;color:#7d8a84;font-weight:700;font-size:12px;list-style:none;display:inline-block;padding:2px 0;user-select:none;position:static}
+  .footer-seo-links summary::-webkit-details-marker{display:none}
+  .footer-seo-links summary::before{content:none}
+  .footer-seo-links summary::after{content:" ▸";position:static;color:#5d6a64;font-size:inherit;font-weight:400}
+  .footer-seo-links details[open] summary::after{content:" ▾"}
+  .footer-seo-links details>div{padding:2px 0 8px}
+</style>
+<link rel="stylesheet" href="/assets/css/footer-contacts.css?v=20260922-footer-contacts-2" data-footer-contacts-style>
+  <link rel="alternate" hreflang="uk-UA" href="/byd">
+  <link rel="alternate" hreflang="ru-UA" href="/ru/byd">
+  <link rel="alternate" hreflang="en" href="/en/byd/">
+  <link rel="alternate" hreflang="x-default" href="/byd">
+<script src="/preview.js" defer></script></head>
+<body>
+
+<!-- ═══════════ ШАПКА ═══════════ -->
+<div class="topbar">📞 <a href="tel:+380630630304">+38 (063) 063-03-04</a> · ✉️ <!--email_off--><a href="mailto:evlineukraine@gmail.com">evlineukraine@gmail.com</a><!--/email_off--></div>
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="/en/"><img src="/assets/logo.svg" alt="EVLine" style="height:52px;display:block"></a>
+    <nav class="main">
+      <a href="/en/">Parts from China</a>
+      <a href="/en/byd/" class="active">BYD programming</a>
+      <a href="/en/workshops/">For workshops</a>
+    </nav>
+    <div class="hdr-cta">
+      <details class="language-switch"><summary aria-label="Choose language"><svg class="language-switch__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.8 5 4.8 13 0 18-4.8-5-4.8-13 0-18z"/></svg></summary><div class="language-switch__menu"><a href="/byd" lang="uk" hreflang="uk">Українська</a><a href="/ru/byd" lang="ru" hreflang="ru">Русский</a><a href="/en/byd/" lang="en" hreflang="en" aria-current="page">English</a></div></details>
+      <a class="btn" href="#vin-form">Check by VIN</a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ 1. HERO (темний): оффер + безкоштовна перевірка ═══════════ -->
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>BYD software updates in Kyiv</h1>
+      <p class="sub">No updates coming through, or something not working right? We’ll check by VIN what’s available for your car.</p>
+      <div class="chips">
+        <span class="chip">VDS diagnostics</span>
+        <span class="chip">BYD · Denza · Yangwang · Fang Cheng Bao</span>
+      </div>
+      <figure class="hero-photo"><img src="/assets/responsive/byd-hero-vds-720.webp" srcset="/assets/responsive/byd-hero-vds-480.webp 480w, /assets/responsive/byd-hero-vds-720.webp 720w, /assets/responsive/byd-hero-vds-960.webp 960w" sizes="(max-width:900px) 0px, 600px" width="1069" height="632" alt="The craftsman connects the laptop to the electric car for BYD programming and diagnostics" decoding="async"></figure>
+    </div>
+    <form class="leadbox" id="hero-form" data-form-name="Головна форма BYD" onsubmit="return submitLead('hero-form')">
+      <span class="free-badge">Free</span>
+      <h3>What’s available for your BYD?</h3>
+      <p class="small">Enter the VIN, model and year. If something isn’t working as expected, tell us briefly what’s wrong.</p>
+      <label>VIN code</label>
+      <input name="vin" placeholder="LGXC74C44N0000000" maxlength="17">
+      <label>Model and year</label>
+      <input name="model" placeholder="Eg: Song Plus DM-i, 2023">
+      <label>Phone</label>
+      <input name="contact" placeholder="+380…" required>
+      <label for="hero-byd-need">What’s the issue? (optional)</label>
+      <input id="hero-byd-need" name="need" placeholder="e.g. no updates are showing up" maxlength="240">
+      <button class="btn" type="submit">Check by VIN</button>
+      <p class="privacy">An initial check, with no booking or obligation.</p>
+    </form>
+  </div>
+</section>
+
+
+<!-- лічильники довіри -->
+<div class="stats">
+  <div><b>1 400+</b><span>the car has been updated</span></div>
+  <div><b>45 000+</b><span>blocks are reflashed</span></div>
+  <div><b>since 2021</b><span>we work with Chinese cars</span></div>
+  <div><b>all of Ukraine</b><span>and near abroad</span></div>
+</div>
+
+<!-- ═══════════ 2. НАВІЩО: цифрове ТО ═══════════ -->
+<section>
+  <div class="wrap">
+    <div class="center"><span class="tag">Why is this?</span>
+      <h2>What software updates can change</h2>
+      <p class="lead">An update can affect the screen or individual control modules. It depends on the model, equipment and software version.</p>
+    </div>
+    <!-- Локальні зображення: завантажте їх через assets/download-images.html і покладіть у assets/ -->
+    <div class="grid4 digi" style="margin-top:34px">
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-1.png" alt="Vehicle control modules" loading="lazy"></div><h3>System controls</h3><p>Separate modules control charging, climate control and infotainment. The version on the screen does not tell you which software each module runs.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-2.png" alt="Software fixes" loading="lazy"></div><h3>Software fixes</h3><p>Some versions fix software faults. A faulty part or wiring needs a repair, not an update.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-3.png" alt="Vehicle software" loading="lazy"></div><h3>Version compatibility</h3><p>Even cars of the same model can have different equipment. We check whether the update is right for your car.</p></div>
+      <div class="card"><div class="imgwrap"><img src="/assets/digi-4.png" alt="Post-update checks" loading="lazy"></div><h3>Post-update checks</h3><p>We agree what to update before starting, then check the functions affected by the update.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════ 3. OTA ЧИ VDS ═══════════ -->
+<section class="ota-vds">
+  <div class="wrap">
+    <div class="center"><span class="tag">OTA or VDS</span>
+      <h2>Why your BYD may still be on old software</h2>
+      <p class="lead">Chinese carmakers keep refining their models after launch. In China, updates arrive automatically; in Ukraine, some of them never reach the car.</p>
+    </div>
+    <div class="grid4" style="margin-top:30px">
+      <div class="card"><h3>Missed updates</h3><p>A 2022–2023 car may have missed many factory updates. The manufacturer’s servers don’t always deliver them to cars outside China.</p></div>
+      <div class="card"><h3>ADAS after OTA</h3><p>The driver-assistance package can be several gigabytes. On an unstable connection, the module is sometimes skipped without warning. We install it separately with VDS.</p></div>
+      <div class="card"><h3>VDS sees more</h3><p>The dealer database is updated more often than OTA. Even after the latest OTA, VDS may find modules with newer versions.</p></div>
+      <div class="card"><h3>Step by step, for your VIN</h3><p>We bring old software up gradually, not straight to the latest version. We use software for your exact model, not a “one file for several models” download from a chat group.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 4. РЕЗУЛЬТАТИ ПО МОДЕЛЯХ ═══════════ -->
+<section class="res" style="background:var(--bg2);padding:54px 0">
+  <div class="wrap">
+    <div class="center">
+      <h2>What might change after an update</h2>
+      <p class="lead">Examples from a VDS2100 review. The same results are not guaranteed for every car.</p>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <article class="card"><p class="model">BYD Tang / Seal</p><h3>Charging and climate control</h3><p>The reviewer noted changes to charging and climate control on early Tang models, and faster charging on the Seal.</p></article>
+      <article class="card"><p class="model">Denza N9</p><h3>New uses for existing hardware</h3><p>On the Denza N9, the reviewer describes hands-free tailgate opening: the projector was already fitted, and an update added the feature.</p></article>
+      <article class="card"><p class="model">Fang Cheng Bao Leopard 8</p><h3>Suspension behaviour</h3><p>The reviewer reports that an early Leopard 8 felt more settled when changing lanes after an update. The effect varies with the car’s condition and software version.</p></article>
+    </div>
+    <p class="src-note">Source: <a href="https://youtu.be/p2c6RsAryH0?t=265" target="_blank" rel="noopener noreferrer">BYD update review using VDS2100</a></p>
+  </div>
+</section>
+
+<!-- ═══════════ 4а. ПЕРЕД ПРОШИВКОЮ ═══════════ -->
+<section class="pre-check">
+  <div class="wrap">
+    <div class="center"><span class="tag">Before the update</span>
+      <h2>What we check before updating</h2>
+      <p class="lead">BYD control modules depend on each other. So we start with diagnostics and a few questions, and only then update.</p>
+    </div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="card"><h3>🔍 Faults and module condition</h3><p>Only a healthy car should be updated. Active faults, disabled modules or broken parking sensors can make an update fail, so we start with diagnostics.</p></div>
+      <div class="card"><h3>🔌 Aftermarket equipment</h3><p>An alarm, GPS tracker, tow bar or extra lights wired into the car’s harness can lock a module during an update. Always tell us what has been fitted.</p></div>
+      <div class="card"><h3>🧩 Replaced modules</h3><p>A module bought separately may run different software and not work well with the rest of the car. We align the versions, and we can bring the module you need from China.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 5. ПОСЛУГИ ТА ЦІНИ ═══════════ -->
+<section style="background:var(--bg2)">
+  <div class="wrap">
+    <div class="center"><span class="tag">Services and prices</span>
+      <h2>Full access to all systems of your BYD</h2>
+      <p class="lead">Dealer level operation via VDS — access to all vehicle units</p>
+    </div>
+    <div class="grid4" style="margin-top:44px">
+      <div class="price-card" onclick="orderService('Діагностика всіх блоків (50$)')"><span class="ico">🔍</span><h3>Diagnostics of all blocks</h3><div class="pr">50$</div><p>Full analysis of all systems, including those inaccessible to conventional scanners</p><ul><li>control module checks</li><li>hidden errors</li><li>the real condition of the car</li></ul></div>
+      <div class="price-card featured" onclick="orderService('Оновлення всіх блоків (від 250$)')"><span class="pop">The most popular</span><span class="ico">⚡</span><h3>Update all blocks</h3><div class="pr">From $250</div><p>Full update of all systems to the latest versions of the manufacturer</p><ul><li>new algorithms</li><li>correction of factory errors</li><li>synchronization of systems</li></ul></div>
+      <div class="price-card" onclick="orderService('Програмування (від 150$)')"><span class="ico">⚙️</span><h3>Programming</h3><div class="pr">From $150</div><p>We adjust the car for you, not for the "average user"</p><ul><li>block configuration</li><li>activation of functions</li><li>optimization of systems</li></ul></div>
+      <div class="price-card" onclick="orderService('Калібрування та адаптація (від 100$)')"><span class="ico">🧠</span><h3>Calibration and adaptation</h3><div class="pr">From $100</div><p>Perfectly synchronized operation of all systems after interventions</p><ul><li>adaptation after update</li><li>elimination of block conflicts</li><li>stable operation without failures</li></ul></div>
+    </div>
+    <p class="btn-note" style="text-align:center;margin-top:14px">👆 Click on the service - Telegram will open with a ready request</p>
+    <div class="center" style="margin-top:20px">
+      <a class="btn" href="#vin-form">Sign up for updates</a>
+      <p class="btn-note">After diagnosis, we’ll agree on the work and price before starting.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 6. ПРОЦЕС + БЕЗПЕКА ═══════════ -->
+<section>
+  <div class="wrap">
+    <div class="center"><span class="tag">Process</span>
+      <h2>How does the update work?</h2>
+    </div>
+    <div class="tl">
+      <div class="tl-step"><div class="num">1</div><span class="days">free</span><h4>Sending VIN</h4><p>We make an initial check for updates available for your car</p></div>
+      <div class="tl-step"><div class="num">2</div><span class="days">~1 hour</span><h4>Recording and diagnosis</h4><p>We use VDS to check the installed software and module faults</p></div>
+      <div class="tl-step"><div class="num">3</div><span class="days">before the start of work</span><h4>We approve the works</h4><p>We fix the list and price. None were "discovered" after the fact</p></div>
+      <div class="tl-step"><div class="num">4</div><span class="days">2–4 hours</span><h4>Update and check</h4><p>Backup → update → calibration → test all systems</p></div>
+    </div>
+    <div class="gbar">
+      <h3>Why is it safe?</h3>
+      <p class="sub">The same tool and the same process as an authorized dealer - only with a human attitude</p>
+      <div class="cols">
+        <div class="photo"><img src="/assets/responsive/byd-blocks-600.webp" width="600" height="600" alt="Vehicle control modules" loading="lazy"></div>
+        <div class="items">
+          <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"></path><path d="M8.5 8.5 12 12l3.5-3.5"></path><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg></span><b>Backup before works</b><p>We save the configurations before the intervention</p></div>
+          <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.6"></rect><path d="M2 19.5h20"></path></svg></span><b>VDS dealer tool</b><p>The same access as in the official service</p></div>
+          <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h11M10 12h11M10 18h11"></path><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"></path></svg></span><b>Inspection after work</b><p>Test of all systems before issuing the car</p></div>
+          <div><span class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"></path><rect x="3" y="13" width="4" height="6" rx="2"></rect><rect x="17" y="13" width="4" height="6" rx="2"></rect></svg></span><b>Support after</b><p>Stay in touch after the update</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 6b. ВІДГУКИ ═══════════ -->
+
+<section style="padding:46px 0">
+  <div class="wrap">
+    <div class="center"><span class="tag">Reviews</span>
+      <h2>What owners say after the update</h2>
+    </div>
+    <div class="grid3" style="margin-top:22px">
+
+      <div class="tg">
+        <div class="status"><span>09:41</span><span class="st-r"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#1c2421"></rect><rect x="4.3" y="5" width="3" height="6" rx="1" fill="#1c2421"></rect><rect x="8.6" y="2.5" width="3" height="8.5" rx="1" fill="#1c2421"></rect><rect x="12.9" y="0" width="3" height="11" rx="1" fill="#1c2421"></rect></svg> 5G <span class="batt"><i style="width:14px"></i></span></span></div>
+        <div class="hdr"><span class="ava" style="background:linear-gradient(135deg,#ff9466,#e05a5a)">AT</span><div><div class="nm">Oleg · Song Plus DM-i</div><div class="on">in the network</div></div><span class="dots">⋮</span></div>
+        <div class="body"><div class="date">November 14</div>
+          <div class="msg">Congratulations! A week went by after the firmware. Consumption in winter is 18–19 instead of 21–22 😍<span class="t">09:38</span></div>
+          <div class="msg">And the power reserve is finally honest, there are no surprises in the cold<span class="t">09:39</span></div>
+          <div class="msg out">Super! Thank you for the feedback 🙏<span class="t">09:41 ✓✓</span></div>
+        </div>
+      </div>
+      <div class="tg">
+        <div class="status"><span>14:27</span><span class="st-r"><svg width="16" height="11" viewBox="0 0 16 11"><rect x="0" y="7" width="3" height="4" rx="1" fill="#1c2421"></rect><rect x="4.3" y="5" width="3" height="6" rx="1" fill="#1c2421"></rect><rect x="8.6" y="2.5" width="3" height="8.5" rx="1" fill="#1c2421"></rect><rect x="12.9" y="0" width="3" height="11" rx="1" fill="#c8cfca"></rect></svg> LTE <span class="batt"><i style="width:7px"></i></span></span></div>
+        <div class="hdr"><span class="ava" style="background:linear-gradient(135deg,#6fb1e8,#4a7bd0)">WITH</span><div><div class="nm">Serhii · Seal AWD</div><div class="on">was recently</div></div><span class="dots">⋮</span></div>
+        <div class="body"><div class="date">December 2</div>
+          <div class="msg">Today I traveled from Kyiv to Lviv. Lane keeping after the update works perfectly, the steering wheel does not jerk<span class="t">14:21</span></div>
+          <div class="msg">ADAS is a completely different matter 👍<span class="t">14:22</span></div>
+          <div class="msg out">Glad to hear! Have a nice trip 🚗<span class="t">14:27 ✓✓</span></div>
+        </div>
+      </div>
+      <div class="tg">
+        <div class="status"><span>21:05</span><span class="st-r"><svg width="14" height="11" viewBox="0 0 14 11"><path d="M7 10.2 L2.2 5.4 a7 7 0 0 1 9.6 0 Z" fill="#1c2421"></path><path d="M7 10.2 L4.4 7.6 a3.8 3.8 0 0 1 5.2 0 Z" fill="#fff" opacity=".5"></path></svg> Wi-Fi <span class="batt low"><i style="width:4px"></i></span></span></div>
+        <div class="hdr"><span class="ava" style="background:linear-gradient(135deg,#f48fb8,#d65b94)">M</span><div><div class="nm">Marina · Dolphin</div><div class="on">in the network</div></div><span class="dots">⋮</span></div>
+        <div class="body"><div class="date">January 21</div>
+          <div class="msg">Finally, fast charging does not reset the session 🎉 Everything is clear on the track today<span class="t">20:58</span></div>
+          <div class="msg">And the percentages go steadily, without jumps. Thank you!<span class="t">20:59</span></div>
+          <div class="msg out">Contact 🤝<span class="t">21:05 ✓✓</span></div>
+        </div>
+      </div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"The jerks when starting from a standstill have disappeared, the suspension has become softer to work out small bumps. Everything was done in half a day, all systems were tested before release."</p><div class="who">Dmitry <b>BYD Han EV, 2022</b> · Odesa</div></div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"Multimedia has finally stopped being dull: the screen does not hang, the 360 ​​camera turns on immediately, CarPlay no longer falls off on the move. A trifle, but you use it every day."</p><div class="who">Iryna · <b>BYD Atto 3, 2023</b> · Lviv</div></div>
+      <div class="rev"><div class="stars">★★★★★</div><p>"The car is four years old, I thought, that's how it should be: stiff suspension, climate lives its own life. After a complete update of the blocks, it's like a different car. The climate no longer blows ice."</p><div class="who">Andrew <b>BYD Tang EV, 2022</b> · Dnipro</div></div>
+    </div>
+    <div class="cta-band">
+      <div class="cta-band__text">
+        <h3>Your BYD can run better as early as this week</h3>
+        <p>The list of available VIN updates is free, without registration and without obligation</p>
+      </div>
+      <form class="cta-band__form" id="quick-check-form" data-form-name="Швидка перевірка BYD" onsubmit="return submitLead('quick-check-form')">
+        <input name="vin" placeholder="VIN code" maxlength="17" aria-label="VIN code">
+        <input name="model" placeholder="Model" aria-label="Model">
+        <input name="contact" placeholder="+380" aria-label="Phone" required>
+        <input type="hidden" name="need" value="швидка перевірка доступних оновлень">
+        <button class="btn" type="submit">Verify</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SEO-КЛАСТЕР BYD ═══════════ -->
+<section class="byd-topic-links" id="byd-topics">
+  <div class="wrap">
+    <div class="center"><span class="tag">Frequently asked questions</span>
+      <h2>What exactly is bothering you about your BYD?</h2>
+      <p class="lead">Separate pages for frequently asked questions by owners: updates, diagnostics, BMS, ADAS, multimedia and electronics errors.</p>
+    </div>
+    <div class="grid4" style="margin-top:28px">
+      <a class="card" href="/en/byd/ukrainian-language/" style="display:block;text-decoration:none">
+          <h3>🇺🇦 Ukrainianization of BYD</h3>
+          <p>Interface and panel language, navigation with maps of Ukraine, mobile Internet and online functions. VIN check.</p>
+        </a>
+      <a class="card" href="/en/byd/software-updates/" style="display:block;text-decoration:none">
+          <h3>⚡ Update BYD by VIN</h3>
+          <p>Update BYD units via VDS: VIN check, current software versions, battery, ADAS, multimedia and security systems.</p>
+        </a>
+        <a class="card" href="/en/byd/diagnostics/" style="display:block;text-decoration:none">
+          <h3>🔍 Diagnostics of all BYD blocks</h3>
+          <p>Diagnostics of all BYD units via VDS: hidden errors, electronics, battery, ADAS, multimedia and real state of the car.</p>
+        </a>
+        <a class="card" href="/en/byd/calibration/" style="display:block;text-decoration:none">
+          <h3>🧠 BYD calibration and adaptation</h3>
+          <p>BYD calibration and adaptation: ADAS, sensors, cameras, steering wheel, suspension and units after renewal, repair or road accident.</p>
+        </a>
+        <a class="card" href="/en/byd/electrical-faults/" style="display:block;text-decoration:none">
+          <h3>⚠️ BYD electronics errors</h3>
+          <p>BYD electronics errors: units not communicating, panel warnings, ADAS, battery, charging and multimedia failures.</p>
+        </a>
+        <a class="card" href="/en/byd/battery-management/" style="display:block;text-decoration:none">
+          <h3>🔋 BMS BYD: battery, power reserve, charging</h3>
+          <p>BMS BYD: battery diagnosis, range, charging, recovery and unit updates for electric vehicles and DM-i.</p>
+        </a>
+        <a class="card" href="/en/byd/adas-cameras-and-sensors/" style="display:block;text-decoration:none">
+          <h3>🛡️ ADAS BYD: cameras, sensors, assistants</h3>
+          <p>ADAS BYD: diagnostics, calibration and updating of cameras, sensors, driving assistants, lane keeping and safety systems.</p>
+        </a>
+        <a class="card" href="/en/byd/carplay-android-auto/" style="display:block;text-decoration:none">
+          <h3>📱 CarPlay and Android Auto for BYD</h3>
+          <p>CarPlay and Android Auto for BYD: support check, activation, multimedia, communication, language and region settings.</p>
+        </a>
+        <a class="card" href="/en/byd/infotainment/" style="display:block;text-decoration:none">
+          <h3>🖥️ BYD multimedia: language, region, communication</h3>
+          <p>BYD Multimedia: Screen Freeze, Language, Region, Bluetooth, Cameras, CarPlay, Android Auto and Update Multimedia Unit.</p>
+        </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 7. FAQ (заперечення) ═══════════ -->
+<section style="background:var(--bg2)">
+  <div class="wrap" style="max-width:860px">
+    <div class="center"><span class="tag">Frequently asked questions</span>
+      <h2>What is asked before recording</h2>
+    </div>
+    <div style="margin-top:30px">
+      <details><summary>Why am I not getting OTA updates even though my model has an update?</summary><div class="a">OTA is the manufacturer’s over-the-air update. Availability depends on the market, equipment and current software. No update on the screen does not necessarily mean every control module is up to date. We’ll make an initial check by VIN and confirm the installed versions with VDS during diagnostics.</div></details>
+      <details><summary>What can change or disappear after a software update?</summary><div class="a">An update can change the interface, modes or settings. A previously installed translation or a feature like split screen may no longer work. Tell the technician what you use every day. We’ll discuss any known changes beforehand and check the agreed features afterwards.</div></details>
+      <details><summary>Is it safe to upgrade from a non-official dealer?</summary><div class="a">We work through VDS, the same dealer tool and level of access as in an official service center. Only standard versions of the manufacturer's software are installed. Before work, we save the current configurations.</div></details>
+      <details><summary>What cars do you take to work?</summary><div class="a">All BYD models and all sub-brands: Denza, Yangwang, Fang Cheng Bao (Leopard). Cars from any market — China, Europe, official import.</div></details>
+      <details><summary>Do you work only in Kyiv?</summary><div class="a">We are based in Kyiv, but we work with clients all over Ukraine and from near abroad. Write where you are from - the manager will suggest a convenient format for your city.</div></details>
+      <details><summary>My car was brought from China - are there any specifics?</summary><div class="a">This is our main profile. For cars from the Chinese market, a full set of current updates is available - the same ones that are already working in China.</div></details>
+      <details><summary>Is it possible to change the language of the interface and customize the car for Ukraine?</summary><div class="a">Yes, within the scope of the programming service: language, regional settings, activation of the necessary functions. Ask your manager about the options for your model.</div></details>
+      <details><summary>How long will it run?</summary><div class="a">Diagnosis takes about an hour. Full update of all units - usually 2-4 hours depending on model and number of updates. Most often, everything is done in one visit.</div></details>
+      <details><summary>What does the final price depend on?</summary><div class="a">Depending on the model and scope of work: diagnostics $50, updating all units from $250, programming from $150, calibration from $100. We fix the exact price after diagnosis - before the start of work, and it does not change. Payment is official, according to the details of the FOP, with a complete package of documents.</div></details>
+      <details><summary>What if something goes wrong after the update?</summary><div class="a">After work, we test all systems. If the question arises already after the delivery of the car, you are in touch with the master directly, we diagnose and solve it.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 8. КРОС-СЕЛЛ: запчастини ═══════════ -->
+<div class="wrap center" style="padding:18px 0">
+  <a href="/en/lynk-co-09/" style="color:#245b42;text-decoration:underline;text-underline-offset:4px">Lynk &amp; Co 09 infotainment: language, apps and navigation →</a>
+</div>
+<section class="parts-x">
+  <div class="wrap">
+    <div class="center"><span class="tag">By the way</span>
+      <h2>While we have the car, we will bring everything we need from China</h2>
+      <p class="lead">The second direction of EVLine is original spare parts for Chinese cars directly from dealers</p>
+    </div>
+    <div class="grid3" style="margin-top:22px">
+      <div class="card"><h3>🔍 VIN matching</h3><p>Original and OEM - we check compatibility before ordering</p></div>
+      <div class="card"><h3>✈️ Air from 20 days</h3><p>Sea - 60 days. Turnkey price with customs clearance</p></div>
+      <div class="card"><h3>🔩 Even one bolt</h3><p>We will bring anything - from consumables to body parts</p></div>
+    </div>
+    <div class="center" style="margin-top:24px"><a class="btn" href="/en/">Spare parts from China →</a></div>
+  </div>
+</section>
+
+<!-- ═══════════ 9. ФІНАЛЬНА ФОРМА ═══════════ -->
+<section class="final" id="vin-form">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <span class="tag">The last step</span>
+        <h2>Are there updates for your BYD?</h2>
+        <p class="lead">Send your VIN for a free initial check. During diagnostics, we verify installed versions, fault codes and the condition of the modules.</p>
+        <div class="contact-list" style="margin-top:22px">
+          📞 <a href="tel:+380630630304">+38 (063) 063-03-04</a><br>
+          ✈️ <a href="https://t.me/evline_tech" target="_blank">Chat with an adviser on Telegram</a><br>
+          ✉️ <!--email_off--><a href="mailto:evlineukraine@gmail.com">evlineukraine@gmail.com</a><!--/email_off--><br>
+          📍 1 Obolonska Embankment, Kyiv<br>
+          🕒 Mon–Fri: 10:00–18:00
+        </div>
+      </div>
+      <form class="leadbox" id="final-form" data-form-name="Фінальна форма BYD" onsubmit="return submitLead('final-form')">
+        <span class="free-badge">Free inspection</span>
+        <h3>Find out what can be improved in your BYD</h3>
+        <div class="row2">
+          <div><label>VIN code</label><input name="vin" placeholder="17 characters" maxlength="17"></div>
+          <div><label>Model and year</label><input name="model" placeholder="Seal AWD, 2024"></div>
+        </div>
+        <div class="row2">
+          <div><label>Phone</label><input name="contact" placeholder="+380…" required></div>
+          <div><label>How should we reply?</label><select name="channel"><option>Telegram</option><option value="Дзвінок">Phone call</option><option>Email</option></select></div>
+        </div>
+        <button class="btn" type="submit">Check my car</button>
+        <p class="privacy">By submitting this form, you consent to the processing of your data</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+<section class="footer-contacts" data-footer-contacts aria-label="Parts adviser">
+  <div class="footer-contacts__heading"><strong>Parts adviser</strong><span>+38 (093) 525-10-24</span></div>
+  <div class="footer-contacts__links">
+    <a class="footer-contacts__link footer-contacts__link--telegram" href="https://t.me/evline_support" target="_blank" rel="noopener noreferrer" data-contact-intent="parts" data-contact-id="footer-parts-telegram" aria-label="Telegram: parts adviser"><img src="/assets/icons/telegram.svg" width="22" height="22" alt="" aria-hidden="true">Telegram</a>
+    <a class="footer-contacts__link footer-contacts__link--whatsapp" href="https://wa.me/380935251024" target="_blank" rel="noopener noreferrer" data-contact-intent="parts" data-contact-id="footer-parts-whatsapp" aria-label="WhatsApp: parts adviser"><img src="/assets/icons/whatsapp.svg" width="22" height="22" alt="" aria-hidden="true">WhatsApp</a>
+    <a class="footer-contacts__link footer-contacts__link--viber" href="viber://chat?number=%2B380935251024" data-contact-intent="parts" data-contact-id="footer-parts-viber" aria-label="Viber: parts adviser"><img src="/assets/icons/viber.svg" width="22" height="22" alt="" aria-hidden="true">Viber</a>
+  </div>
+</section>
+  <div class="wrap">
+    <div>©2021-2026 EVLine - All Rights Reserved.</div>
+    <div><a href="/en/">Parts from China</a> · <a href="/en/byd/">BYD programming</a> · <a href="/en/workshops/">For workshops</a></div>
+  </div>
+  <nav class="footer-seo-links" aria-label="Additional pages">
+    <details>
+      <summary>B2B for services</summary>
+      <div>
+        <a href="/en/workshops/">Technical back office for repair workshops</a>
+      </div>
+    </details>
+    <details>
+      <summary>Typical BYD issues are individual pages</summary>
+      <div>
+        <a href="/en/byd/charging-problems/">BYD does not charge</a>
+        <a href="/en/byd/climate-control/">The BYD climate does not work correctly</a>
+        <a href="/en/byd/range-loss/">BYD is losing power</a>
+        <a href="/en/byd/jerky-driving/">BYD drives in jerks</a>
+        <a href="/en/byd/12v-battery/">The 12V battery is discharging</a>
+        <a href="/en/byd/unresponsive-control-module/">The BYD unit does not respond</a>
+        <a href="/en/byd/song-plus/">Song Plus problems</a>
+        <a href="/en/byd/atto-3/">Atto 3 problems</a>
+        <a href="/en/byd/dolphin/">Dolphin problems</a>
+      </div>
+    </details>
+  </nav>
+<div data-seller-identity style="width:min(1140px,calc(100% - 40px));margin:18px auto 0;font-size:13px;line-height:1.6">EVLine is the trading name of Ukrainian sole proprietor Ванюшин Євген Анатолійович, the website operator and seller of auto parts. <a href="/en/privacy/#seller" style="color:inherit;text-decoration:underline">Seller details and contact</a></div>
+</footer>
+
+<!-- мобільна sticky-панель -->
+<div class="mbar">
+  <a class="call" href="tel:+380630630304">📞 Call</a>
+  <a class="tgb" href="https://t.me/evline_tech" target="_blank">✈️ Telegram</a>
+</div>
+
+<div class="toast" id="toast">The message is copied - paste it into the Telegram chat</div>
+
+
+
+
+</body>
+</html>

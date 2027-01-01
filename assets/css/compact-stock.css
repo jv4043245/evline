@@ -1,0 +1,29 @@
+.stock-main { padding-block: 18px 26px; }
+.stock-main .stock-hero { padding: 16px; }
+.stock-main h1 { font-size: clamp(24px,2.25vw,32px); line-height: 1.14; }
+.stock-main .stock-intro { margin-top: 7px; }
+.stock-main .stock-group { margin-top: 19px; }
+.stock-main .stock-list { margin-top: 8px; gap: 8px; }
+.stock-main .stock-perks { margin-top: 12px; }
+.stock-main .stock-row { padding-block: 10px; }
+.stock-main .stock-cta { margin-top: 20px; padding: 15px; gap: 10px 16px; }
+.stock-main .stock-crumb { margin-bottom: 9px; }
+.stock-main .stock-specs { gap: 12px; }
+.stock-main .stock-detail { margin-top: 12px; gap: 14px 20px; }
+.stock-main .stock-placement { padding: 10px 12px; }
+.stock-main .stock-policy { gap: 10px; margin-top: 14px; }
+.stock-main .stock-policy section { padding: 12px 15px; }
+.stock-main .stock-policy ul { gap: 5px; margin-top: 7px; }
+.stock-main .stock-more { margin-top: 15px; }
+.stock-footer .footer-contacts { margin-bottom: 14px; padding-bottom: 14px; }
+@media (max-width: 670px) {
+  .stock-main { padding-block: 14px 20px; }
+  .stock-main .stock-order { padding: 14px; }
+}
+.stock-main .stock-vehicle-list .is-main:only-child {
+  grid-template-columns: minmax(70px,105px) 1fr;
+  align-items: center; justify-items: start; padding: 6px 10px; gap: 2px 12px;
+}
+.stock-main .stock-vehicle-list .is-main:only-child img { grid-row: 1 / 3; }
+.stock-main .stock-vehicle-list .is-main:only-child strong { align-self: end; }
+.stock-main .stock-vehicle-list .is-main:only-child small { align-self: start; }

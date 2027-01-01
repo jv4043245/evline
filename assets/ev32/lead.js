@@ -1,0 +1,1 @@
+window.evSubmit=async()=>({preview:true,ok:true,lead_id:'PREVIEW'});

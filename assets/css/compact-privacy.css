@@ -1,0 +1,6 @@
+main.wrap { padding-block: 26px 36px; }
+main.wrap h1 { font-size: clamp(26px,4vw,38px); }
+main.wrap h2 { font-size: 21px; line-height: 1.25; margin: 24px 0 8px; }
+main.wrap p, main.wrap ul { margin-block: 10px; }
+main.wrap .updated { margin: 0 0 18px; }
+main.wrap .notice { padding: 14px; }

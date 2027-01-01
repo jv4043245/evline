@@ -1,0 +1,18 @@
+.glass-case{margin:28px auto 36px;padding:clamp(14px,2vw,26px);background:#eff6f1;color:#15251c;border-radius:20px;text-align:left;max-width:1140px}
+.glass-case h3{font-size:clamp(21px,2.2vw,29px);line-height:1.16;margin:0;letter-spacing:-.025em;color:inherit}
+.glass-case p{margin:10px 0 18px;max-width:76ch;color:#40564a;font-size:16px;line-height:1.5}
+.glass-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.glass-steps a{display:block;color:inherit;text-decoration:none;cursor:zoom-in;font-size:15px;line-height:1.35;font-weight:600}
+.glass-steps a:hover{color:#237147}
+.glass-steps img{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:9px}
+.glass-case dialog{padding:0;border:0;background:#111513;color:white;margin:auto;border-radius:14px;max-width:96vw;max-height:96dvh}
+.glass-case dialog::backdrop{background:#040906da}
+.glass-case dialog img{display:block;width:auto;max-width:96vw;max-height:calc(96dvh - 90px);object-fit:contain;margin:auto}
+.glass-case dialog div{display:flex;justify-content:space-between;align-items:center;padding:8px;gap:8px;font-size:15px;text-align:center}
+.glass-case dialog button{border:0;border-radius:50%;background:#26372feb;color:white;cursor:pointer;font:24px/44px Arial;width:44px;height:44px;padding:0;flex-shrink:0}
+.glass-case dialog>button{position:absolute;right:8px;top:8px}
+html:has(.glass-case dialog[open]){overflow:hidden}
+@media(max-width:760px){
+ .glass-steps{grid-template-columns:repeat(2,1fr);gap:16px 10px}
+ .glass-steps a{font-size:14px}
+}
