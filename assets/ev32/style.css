@@ -560,3 +560,66 @@ body:has(dialog[open]){overflow:hidden}
  #vin-form ~ .panel #request .contact{grid-template-columns:1fr}
  #vin-form ~ .panel #request .contact .primary svg{display:block}
 }
+
+/* Homepage below the quote form */
+.brand-title{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-inline:7px;font-size:14px}
+#otherMakes,#customMake{color:var(--accent);font-size:13px;font-weight:700;min-height:44px}
+#otherMakes:after{content:' ＋'}#otherMakes[aria-expanded=true]:after{content:' −'}
+#extraMakes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:5px;padding:6px 4px}
+#extraMakes button{font-size:13px;font-weight:650;min-height:44px;border-radius:10px;background:white;padding:4px}
+#extraMakes button[aria-pressed=true]{color:white;background:var(--accent)}
+#customMake{grid-column:1/-1}
+@media(min-width:850px){.brand-block{flex-wrap:wrap}.brand-title{display:grid;gap:0}.brand-title b{padding-top:6px}#otherMakes{text-align:left}#extraMakes{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:849px){.brand-block{padding-top:4px}.brand-block .brands{padding-top:0}}
+.shelf .switch button{min-height:44px}
+#import .offer .add-label{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding-top:7px;border-top:1px solid #d4e3e2;color:var(--accent);font-size:14px;font-weight:700}
+#stock strong:after{content:' ›'}
+#stock .offer{cursor:pointer}
+#stockView{max-width:440px}
+#stockView img{width:100%;height:min(34dvh,290px);object-fit:contain}
+#stockView p{color:var(--muted);font-size:14px;margin-block:6px}
+#stockView strong{color:var(--accent);font-size:20px}
+#stockView .primary,#gallery .primary,.review-price{width:100%;justify-content:center;margin-top:14px}
+#gallery:has(#orderPhoto:not([hidden])) img{max-height:calc(88dvh - 230px);min-height:120px}
+.film article{flex:0 0 calc(50% - 5px);scroll-snap-align:start;display:flex;flex-direction:column;min-width:0}
+.film article button{width:100%;flex:none;scroll-snap-align:none}
+.film article img{object-fit:contain;background:#f1f5f5;aspect-ratio:1;display:block}
+.film article p{font-size:13px;color:var(--muted);margin:4px 0;line-height:1.38}
+.film article .like-order{margin-top:auto;color:var(--accent);justify-content:center;font-size:14px;font-weight:700;min-height:44px}
+@media(min-width:610px){.film article{flex-basis:calc((100% - 36px)/4)}}
+@media(min-width:950px){.film article{flex-basis:calc((100% - 48px)/5)}}
+.review-price{border-radius:12px;background:#e6f5ef;min-height:48px}
+@media(min-width:850px){.review-price{width:fit-content;margin-inline:auto;padding-inline:24px}}
+#program .brief{display:none}
+.dash-preview{display:flex;gap:10px;border-radius:10px;align-items:center;background:#e2efeb;overflow:hidden;font-size:13px;margin:6px 0}
+.dash-preview img{width:48%;height:66px;object-fit:cover}
+.dash-preview span{padding-right:6px}
+@media(max-width:849px){
+ #program .services{gap:10px}
+ #program .service-head{height:52px}
+ #program .service-body{padding:9px 13px;gap:0}
+ #program .package-lines,#program .nav-pair,#program .dash-preview{display:none}
+ #program .brief{display:grid;gap:3px;font-size:14px;line-height:1.4;margin:1px 0 6px}
+ #program .video-link,#program .service-line{min-height:44px;padding-block:0}
+ #program .card-byd .service-body{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;padding-block:4px}
+ #program .card-byd .service-line{display:grid;justify-items:start;gap:1px;align-content:center;min-height:58px;font-size:13px}
+ #program .card-byd .service-line strong{margin:0;font-size:16px}
+ #program .byd-free{grid-column:1/-1;min-height:44px;padding:5px 0}
+ #program .card-lynk .service-photo{object-position:center 54%}
+}
+.closing p{margin-top:6px;font-size:14px;color:#35554f}
+body:has(#real-orders-gallery) footer.wrap{justify-content:center;gap:0 24px}
+body:has(#real-orders-gallery) footer .reply-links{width:auto;align-items:center}
+body:has(#real-orders-gallery) footer .reply-links a,body:has(#real-orders-gallery) footer .seller a{min-height:44px}
+@media(max-width:849px){body:has(#real-orders-gallery) footer .reply-links{width:100%}body:has(#real-orders-gallery) footer .seller{justify-content:center;text-align:center}}
+
+#program .brief .apps{display:block;margin-top:3px;white-space:nowrap}
+.film article .like-order{border-top:1px solid var(--line);margin-top:auto}
+.film article p{margin-bottom:10px}
+
+#stockView small{display:block;font-size:14px;line-height:1.5;margin:0 0 12px;color:var(--muted)}
+@media(max-width:849px){
+ #program .brief .apps{display:inline;white-space:nowrap}
+ #program .brief .apps:before{content:' · '}
+ #program .card-lynk .service-photo{content:url('/assets/images/lynk-09/instrument-map-v2.jpg')}
+}

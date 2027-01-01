@@ -131,7 +131,7 @@ function suggest(){
   automatic=false;return choose(0);
  }
  hours();
- $('#prompt').textContent=sto&&files.size?t('Комментарий, если нужен','Коментар за бажанням'):selected.size?t('Что ещё уточнить?','Що ще уточнити?'):modes[mode][0];
+ $('#prompt').textContent=[...selected.keys()].some(k=>k.startsWith('photo:'))?t('Для какого авто нужна деталь?','Для якого авто потрібна деталь?'):sto&&files.size?t('Комментарий, если нужен','Коментар за бажанням'):selected.size?t('Что ещё уточнить?','Що ще уточнити?'):modes[mode][0];
 }
 $('#keep').onclick=()=>{declined=true;error.textContent='';suggest()};
 function refresh(){
@@ -283,7 +283,7 @@ form.onsubmit=async e=>{
  $('#result h2').textContent=sto?t('Заявка для СТО','Заявка для СТО'):$('.modes [aria-pressed=true]').textContent;
  $('#result p').textContent=$('#estimate').textContent+($('#clarify').hidden?'':'. '+$('#clarify').textContent);
  $('#summary').textContent=[brand,area.value,...Array.from(selected.values(),x=>x.name+" × "+x.qty),...Array.from(files.values(),x=>x.name),mode===2&&help?toggle.lastChild.textContent:'',vin.value.trim()?'VIN …'+vin.value.trim().slice(-4):'',phone.value].filter(Boolean).join('\n');
- if(!await window.sendRequest(form,{kind:sto?'sto':'parts',phone:phone.value.trim(),car:brand,vin:vin.value.trim(),draft:DRAFT,files:[...files.values()],message:[$('#result h2').textContent,area.value.trim(),...Array.from(selected.values(),x=>x.name+' × '+x.qty),mode===2&&help?toggle.lastChild.textContent:''].filter(Boolean).join('\n')}))return;
+ if(!await window.sendRequest(form,{kind:sto?'sto':'parts',phone:phone.value.trim(),car:brand,vin:vin.value.trim(),draft:DRAFT,files:[...files.values()],message:[$('#result h2').textContent,area.value.trim(),...Array.from(selected.values(),x=>x.name+' × '+x.qty+(/^photo:\d+$/.test(x.key)?' · /assets/gallery-'+x.key.slice(6)+'.jpg':'')),mode===2&&help?toggle.lastChild.textContent:''].filter(Boolean).join('\n')}))return;
  form.hidden=true;result.hidden=false;result.focus({preventScroll:true});result.scrollIntoView({block:'center'});
 };
 $('#edit').onclick=focusForm;
@@ -316,8 +316,13 @@ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname))all('a[href^="t
 all('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}});
 const gallery=$('#gallery');let position,swipeStart,orders=false;
 function show(i){
+ const action=$('#orderPhoto');
+ action.hidden=false;
+ action.textContent=t('Подобрать такое стекло','Підібрати таке скло');
  if(orders){
  const thumbs=all('[data-order] img'),n=thumbs.length;position=(i+n)%n;
+ action.hidden=!thumbs[position].closest('article').querySelector('[data-like]');
+ action.textContent=t('Узнать цену','Дізнатися ціну');
  $('#headline').textContent=t('Фото заказов','Фото замовлень');
  const img=$('#gallery img');img.alt=thumbs[position].alt;img.src='/assets/gallery-'+thumbs[position].parentElement.dataset.image+'.jpg';
  $('#gallery span').textContent=(position+1)+' / '+n+' · '+img.alt+'. '+thumbs[position].parentElement.querySelector('span').textContent;
@@ -484,6 +489,51 @@ if(!sto){
  $('#open-stock').onclick=()=>all('.switch button')[1].click();
  if(location.hash==='#stock'){all('.switch button')[1].click();$('#prices').scrollIntoView()}
 }
+if(!sto){
+ const more=$('#otherMakes'),extra=$('#extraMakes');
+ more.onclick=()=>{
+   extra.hidden=!extra.hidden;
+   more.setAttribute('aria-expanded',String(!extra.hidden));
+ };
+ $('#customMake').onclick=()=>{
+   if(brand&&area.value.trim()&&!norm(area.value).startsWith(norm(brand)))area.value=brand+' '+area.value;
+   setBrand('');focusForm();
+   if(!area.value.trim())$('#prompt').textContent=t('Укажите марку, модель и деталь','Вкажіть марку, модель і деталь');
+ };
+ function requestItem(key,car,label,dialog){
+   const old=selected.get(key);
+   if(!old&&!allowModel(car))return;
+   if(dialog)dialog.close();
+   if(!old)selected.set(key,{key,car,name:label,qty:1});
+   picked();syncCatalogMode();edit();refresh();suggest();
+   focusField(car?phone:area);
+ }
+ function like(img,dialog){
+   const id=img.dataset.image;
+   const name=img.querySelector('img').alt;
+   requestItem('photo:'+id,'',name+t(' · по фото',' · за фото'),dialog);
+ }
+ all('[data-like]').forEach(b=>b.onclick=()=>like(b.closest('article').querySelector('[data-order]')));
+ $('#orderPhoto').onclick=()=>orders?like(all('[data-order]')[position],gallery):
+   requestItem('glass:lynk09','Lynk & Co 09',t('Лобовое стекло','Лобове скло')+' · Lynk & Co 09',gallery);
+ const stockView=$('#stockView');
+ all('[data-stock]').forEach(b=>b.onclick=()=>{
+   const sku=b.dataset.stock,car=b.querySelector('small').textContent,name=b.querySelector('b').textContent;
+   const photo=stockView.querySelector('img');
+   photo.src=b.querySelector('img').src.replace(/-thumb\.\w+$/,'-1080.webp');photo.alt=name;
+   stockView.querySelector('h2').textContent=name;
+   const details={
+     'UFEC-2905100':t('Газомасляный амортизатор · передняя ось','Газомасляний амортизатор · передня вісь')+' · 15064089-00',
+     'TA70-2904200BF':t('Передняя подвеска · правая сторона','Передня підвіска · правий бік')+' · 15503812-00',
+     '6608238787':t('Центральный фонарь крышки багажника','Центральний ліхтар кришки багажника')+' · 6608447650 / 6608447651'
+   };
+   stockView.querySelector('p').textContent=car+' · '+sku;
+   stockView.querySelector('small').textContent=details[sku]||'';
+   stockView.querySelector('strong').textContent=b.querySelector('strong').textContent;
+   $('#chooseStock').onclick=()=>requestItem('stock:'+sku,car,[car,name,sku,t('в наличии','у наявності')].join(' · '),stockView);
+   stockView.showModal();
+ });
+}
 $('#again').onclick=focusForm;
 if(!sto){
 $('.review-price').onclick=focusForm;
@@ -568,6 +618,15 @@ function restoreDraft(){
   declined=!!d.declined;automatic=!!d.automatic;
   if(Array.isArray(d.selected)){
    for(const [k,v] of d.selected){
+    if(!sto&&k.startsWith('photo:')){
+     const photo=all('[data-order]').find(b=>b.dataset.image===k.slice(6));
+     if(photo)v.name=photo.querySelector('img').alt+t(' · по фото',' · за фото');
+    }
+    if(!sto&&k.startsWith('stock:')){
+     const card=all('[data-stock]').find(b=>b.dataset.stock===k.slice(6));
+     if(card)v.name=[v.car,card.querySelector('b').textContent,card.dataset.stock,t('в наличии','у наявності')].join(' · ');
+    }
+    if(k==='glass:lynk09')v.name=t('Лобовое стекло','Лобове скло')+' · Lynk & Co 09';
     if(v.titles)v.name=[v.car,v.titles[ru?0:1],v.key].join(' · ');
     const example=all('[data-example]')[v.index];
     if(example)v.name=v.car+' · '+example.querySelector('b').textContent;
