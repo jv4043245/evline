@@ -49,7 +49,16 @@
    focus.focus({preventScroll:true});form.closest('section').scrollIntoView({block:'center'});
  }
  document.querySelector('[data-pick]').onclick=e=>{e.preventDefault();pick()};
+ const prod=window.evProducts;
+ let photoMode=false;
+ const togglePhotos=node('button',t('С фото','З фото'),heading.parentElement,'ev-filter');
+ togglePhotos.type='button';togglePhotos.hidden=true;
+ togglePhotos.onclick=()=>{photoMode=!photoMode;refresh()};
+ window.addEventListener('ev32album',()=>{if(!loading)refresh()});
  function render(){
+   const hasPhoto=x=>!!(x.photo||prod?.hasPhoto(x));
+   togglePhotos.hidden=!rows.some(hasPhoto);
+   togglePhotos.setAttribute('aria-pressed',String(photoMode));
    grid.replaceChildren();
    const query=terms(field.value.trim());
    const words=query.split(/\s+/).map(normalized).filter(Boolean);
@@ -58,7 +67,7 @@
      return words.every(w=>w.length===1&&/[a-z]/.test(w)
        ?raw.split(/[^a-z0-9]+/).includes(w):haystack.includes(w));
    };
-   const filtered=rows.filter(x=>(!brand||brandOf(x)===brand)&&(!category.value||category.value===x.group)&&matches([x.title,x.uk,x.car,x.alias,x.sku,labels[x.group]].join(' ')));
+   const filtered=rows.filter(x=>(!photoMode||hasPhoto(x))&&(!brand||brandOf(x)===brand)&&(!category.value||category.value===x.group)&&matches([x.title,x.uk,x.car,x.alias,x.sku,x.oe,x.cross,x.versions,labels[x.group]].join(' ')));
    const stocks=stock.filter(el=>(words.length||brand||category.value)
      &&(!category.value||category.value===el.dataset.group)
      &&(!brand||normalized(el.textContent).includes(normalized(brand)))
@@ -77,10 +86,17 @@
        const img=node('img','',top);img.alt=title(x);img.width=76;img.height=68;img.loading='lazy';img.style.objectFit='contain';
        img.onerror=()=>{img.remove();window.evlinePartSketch?.(top,x)};
        img.src='/api/catalog-photo?id='+encodeURIComponent(x.photo);
-     }else window.evlinePartSketch?.(top,x);
+     }else if(prod)prod.thumb(top,x);else window.evlinePartSketch?.(top,x);
      const caption=node('div','',top);node('b',x.car,caption);node('small',labels[x.group],caption);
      node('h3',title(x),a);
      const sku=node('span',x.sku,a,'part-code');if(x.alias)sku.append(' / '+x.alias);
+     if(prod){
+       const open=node('button',t('Подробнее','Докладніше')+' →',a,'ev-open');
+       open.type='button';open.setAttribute('aria-label',open.textContent+' '+title(x));
+       const view=()=>prod.open(x,()=>pick(x),t('Добавить к заявке','Додати до запиту'));
+       open.onclick=view;
+       a.onclick=e=>{if(!e.target.closest('button,a')&&!window.getSelection()?.toString())view()};
+     }
      const foot=node('div','',a,'part-bottom');
      if(x.usd&&x.uah){
        node('strong','$'+x.usd.toLocaleString('uk-UA')+' / '+x.uah.toLocaleString('uk-UA')+' грн',foot);
@@ -96,7 +112,7 @@
      node('b',loading?t('Загружаем детали…','Завантажуємо деталі…'):failed?t('Каталог временно недоступен','Каталог тимчасово недоступний'):t('Не нашли деталь в списке?','Не знайшли деталь у списку?'),empty);
      if(!loading){
        node('button',t('Запросить подбор','Замовити підбір'),empty).onclick=()=>pick();
-       if(!failed&&rows.length)node('button',t('Сбросить фильтры','Скинути фільтри'),empty).onclick=()=>{field.value='';category.value='';brand='';refresh()};
+       if(!failed&&rows.length)node('button',t('Сбросить фильтры','Скинути фільтри'),empty).onclick=()=>{field.value='';category.value='';brand='';photoMode=false;refresh()};
      }
    }
    for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.brand===brand));
@@ -106,13 +122,18 @@
  field.oninput=refresh;
  category.onchange=refresh;
  render();
- fetch('/api/order-catalog').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
-   rows=data.items.map(x=>({...x,group:x.group||'other'}));
+ fetch('/api/order-catalog').then(r=>{if(!r.ok)throw Error();return r.json()}).then(async data=>{
+   rows=(prod?await prod.enrich(data.items):data.items).map(x=>({...x,group:x.group||'other'}));
    for(const value of ['',...new Set([...rows.map(brandOf),...stock.map(el=>el.querySelector('span').textContent.split(' ')[0])])]){
      const b=node('button',value||t('Все марки','Усі марки'),tabs);
      b.dataset.brand=value;b.onclick=()=>{brand=value;refresh()};
    }
    for(const key of Object.keys(labels))if(rows.some(x=>x.group===key))category.add(new Option(labels[key],key));
    if(rows.some(x=>x.usd))$('part-rates').textContent='USD / UAH · '+data.rate+' · '+data.source+' · '+data.date;
- }).catch(()=>{failed=true}).finally(()=>{loading=false;render()});
+ }).catch(()=>{failed=true}).finally(()=>{
+   loading=false;render();
+   const id=new URLSearchParams(location.search).get('part');
+   const x=rows.find(x=>x.sku===id);
+   if(x&&prod)prod.open(x,()=>pick(x),t('Добавить к заявке','Додати до запиту'));
+ });
 })();

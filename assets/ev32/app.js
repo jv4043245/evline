@@ -49,8 +49,8 @@
  const cache=new WeakMap();
  function index(x){
   if(cache.has(x))return cache.get(x);
-  const words=tokens([x.car,x.title,x.uk].filter(Boolean).join(' '));
-  const ids=[x.sku,x.alias].filter(Boolean).map(flat);
+  const words=tokens([x.car,x.title,x.uk,x.versions].filter(Boolean).join(' '));
+  const ids=[x.sku,x.alias,x.oe,x.cross].filter(Boolean).map(flat);
   const row={words,ids,model:tokens(x.car).join('')};
   cache.set(x,row);return row;
  }
@@ -444,15 +444,26 @@ function catalogActions(){
  secondary.onclick=missing?returnSelection:addDescription;
 }
 const norm=s=>s.toLowerCase().replace(/з[иі]кр/g,'zeekr').replace(/л[иі]сян/g,'liauto').replace(/ё/g,'е').replace(/[\s&./-]/g,'');
+const prod=window.evProducts;
+let photoMode=false;
+const togglePhotos=button(t('С фото','З фото'),()=>{photoMode=!photoMode;limit=9;render();$('#results').scrollTop=0});
+togglePhotos.className='ev-filter';togglePhotos.hidden=true;
+catalog.querySelector('.close').before(togglePhotos);
+window.addEventListener('ev32album',()=>{if(items)render()});
 function render(){
- matches.replaceChildren();const found=(items||[]).filter(x=>window.evMatch(x,q.value));
+ togglePhotos.hidden=!(items||[]).some(x=>prod?.hasPhoto(x));
+ togglePhotos.setAttribute('aria-pressed',String(photoMode));
+ matches.replaceChildren();const found=(items||[]).filter(x=>(!photoMode||prod?.hasPhoto(x))&&window.evMatch(x,q.value));
  for(const x of found.slice(0,limit)){
   const row=document.createElement('div'),name=document.createElement('b'),sku=document.createElement('span');
   row.className='match';
   name.textContent=t(x.title,x.uk||x.title);sku.textContent=x.car+' · '+x.sku;
   if(x.usd>0&&x.uah>0)sku.textContent+=' · $'+x.usd+' / '+Number(x.uah).toLocaleString('uk-UA')+' ₴ '+t('+ доставка','+ доставка');
-  const info=button('',()=>step.lastElementChild.click());
-  info.append(name,sku);window.evlinePartSketch?.(info,x);
+  const info=button('',()=>{
+   const add=()=>{const before=choice.qty;step.lastElementChild.click();if(choice.qty>before)returnSelection()};
+   if(prod)prod.open(x,add,t('Добавить к заявке','Додати до запиту'));else step.lastElementChild.click();
+  });
+  info.append(name,sku);if(prod)prod.thumb(info,x);else window.evlinePartSketch?.(info,x);
   const choice=selected.get(x.sku)||{key:x.sku,titles:[x.title,x.uk||x.title],name:[x.car,name.textContent,x.sku].join(' · '),car:x.car,qty:0};
   const step=stepper(choice,()=>{if(sto)edit();picked();catalogActions()});
   row.append(info,step);matches.append(row);
@@ -464,12 +475,12 @@ function render(){
 $('#more').onclick=()=>{limit+=9;render()};
 q.oninput=()=>{limit=9;render();$('#results').scrollTop=0};
 async function openCatalog(){
- q.value='';limit=9;if(!sto)edit();catalog.showModal();$('#results').scrollTop=0;
+ q.value='';photoMode=false;limit=9;if(!sto)edit();catalog.showModal();$('#results').scrollTop=0;
  if(matchMedia('(min-width:760px)').matches)q.focus();
  render();
  if(!items){
   matches.textContent=t('Загружаем…','Завантажуємо…');
-  try{const data=await window.evReadCatalog();items=data.items;render()}
+  try{const data=await window.evReadCatalog();items=prod?await prod.enrich(data.items):data.items;render()}
   catch{matches.textContent=t('Каталог недоступен. Оставьте запрос.','Каталог недоступний. Залиште запит.')}
  }
 }
