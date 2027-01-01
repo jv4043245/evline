@@ -545,4 +545,18 @@ body:has(dialog[open]){overflow:hidden}
 
 .intro h1:has(.delivery-route){container-type:inline-size}
 .intro h1 .delivery-route{display:inline-block;white-space:nowrap;font-size:min(.92em,8.7cqi)}
-.intro .delivery-route img{display:inline-block;width:.95em;margin-left:.08em;height:auto;vertical-align:-.035em;filter:drop-shadow(0 1px 1px #560b0b20)}
+.intro .delivery-route img{display:inline-block;width:.855em;margin-inline:.16em 0;height:auto;vertical-align:-.035em;filter:drop-shadow(0 1px 1px #560b0b20)}
+
+.intro .delivery-route img:first-of-type{margin-right:.16em}
+@media(min-width:950px){
+ html[lang="uk"] #vin-form.intro{container-type:inline-size}
+ html[lang="uk"] #vin-form.intro h1:has(.delivery-route){font-size:min(3.9vw,9.8cqi,52px)}
+}
+@media(min-width:850px){
+ #vin-form ~ .panel #request .contact .primary{font-size:15px;padding-inline:6px}
+ #vin-form ~ .panel #request .contact .primary svg{display:none}
+}
+@media(min-width:950px) and (max-width:1140px){
+ #vin-form ~ .panel #request .contact{grid-template-columns:1fr}
+ #vin-form ~ .panel #request .contact .primary svg{display:block}
+}
