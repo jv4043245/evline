@@ -51,13 +51,24 @@
  document.querySelector('[data-pick]').onclick=e=>{e.preventDefault();pick()};
  const prod=window.evProducts;
  let photoMode=false;
+ let photoEntry=new URLSearchParams(location.search).get('photos')==='1';
+ const hasPhoto=x=>!!(x.photo||prod?.hasPhoto(x));
+ const notice=node('p',t('Фото закрыты. Откройте EVLine-32.html и нажмите «Посмотреть карточки с фото» в этом браузере.','Фото закриті. Відкрийте EVLine-32.html і натисніть «Посмотреть карточки с фото» у цьому браузері.'),heading.parentElement);
+ notice.hidden=true;
  const togglePhotos=node('button',t('С фото','З фото'),heading.parentElement,'ev-filter');
  togglePhotos.type='button';togglePhotos.hidden=true;
  togglePhotos.onclick=()=>{photoMode=!photoMode;refresh()};
  window.addEventListener('ev32album',()=>{if(!loading)refresh()});
  function render(){
-   const hasPhoto=x=>!!(x.photo||prod?.hasPhoto(x));
-   togglePhotos.hidden=!rows.some(hasPhoto);
+   const count=rows.filter(hasPhoto).length;
+   notice.hidden=loading||!photoEntry||count>0;
+   if(photoEntry&&count){
+     photoEntry=false;
+     photoMode=true;
+     requestAnimationFrame(()=>heading.parentElement.scrollIntoView({block:'center'}));
+   }
+   togglePhotos.textContent=photoMode?t('Все товары','Усі товари'):t('С фото','З фото')+' · '+count;
+   togglePhotos.hidden=!count;
    togglePhotos.setAttribute('aria-pressed',String(photoMode));
    grid.replaceChildren();
    const query=terms(field.value.trim());
@@ -68,11 +79,13 @@
        ?raw.split(/[^a-z0-9]+/).includes(w):haystack.includes(w));
    };
    const filtered=rows.filter(x=>(!photoMode||hasPhoto(x))&&(!brand||brandOf(x)===brand)&&(!category.value||category.value===x.group)&&matches([x.title,x.uk,x.car,x.alias,x.sku,x.oe,x.cross,x.versions,labels[x.group]].join(' ')));
+   filtered.sort((a,b)=>Number(hasPhoto(b))-Number(hasPhoto(a)));
+   const visible=Math.max(limit,filtered.filter(hasPhoto).length);
    const stocks=stock.filter(el=>(words.length||brand||category.value)
      &&(!category.value||category.value===el.dataset.group)
      &&(!brand||normalized(el.textContent).includes(normalized(brand)))
      &&matches([el.dataset.stock,el.dataset.terms,el.querySelector('span').textContent,labels[el.dataset.group]].join(' ')));
-   heading.textContent=words.length||brand||category.value?t('Результаты поиска','Результати пошуку'):originalHeading;
+   heading.textContent=photoMode?t("Товары с фото","Товари з фото"):words.length||brand||category.value?t('Результаты поиска','Результати пошуку'):originalHeading;
    const total=stocks.length+filtered.length;
    if(!loading&&!failed&&total)heading.textContent+=' · '+total;
    for(const el of stocks){
@@ -80,7 +93,7 @@
      a.append(el.querySelector('img').cloneNode());node('b',el.querySelector('b').textContent+' · '+el.querySelector('span').textContent,a);
      node('span',t('В наличии','У наявності')+' · '+el.dataset.stock.toUpperCase()+' →',a);
    }
-   for(const x of filtered.slice(0,limit)){
+   for(const x of filtered.slice(0,visible)){
      const a=node('article','',grid,'finder-card');
      const top=node('div','',a,'part-car');if(x.photo){
        const img=node('img','',top);img.alt=title(x);img.width=76;img.height=68;img.loading='lazy';img.style.objectFit='contain';
@@ -105,7 +118,7 @@
      const b=node('button',x.usd?t('Проверить по VIN','Перевірити за VIN'):t('Узнать цену и срок','Дізнатись ціну й термін'),foot);
      b.onclick=()=>pick(x);b.setAttribute('aria-label',b.textContent+' · '+title(x)+' '+x.car);
    }
-   more.hidden=filtered.length<=limit;
+   limit=visible;more.hidden=filtered.length<=limit;
    if(!more.hidden)more.textContent=t('Показать ещё','Показати ще')+' · '+Math.min(9,filtered.length-limit);
    if(!grid.childElementCount){
      const empty=node('div','',grid,'finder-empty');

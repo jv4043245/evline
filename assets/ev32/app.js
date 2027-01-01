@@ -454,6 +454,10 @@ function render(){
  togglePhotos.hidden=!(items||[]).some(x=>prod?.hasPhoto(x));
  togglePhotos.setAttribute('aria-pressed',String(photoMode));
  matches.replaceChildren();const found=(items||[]).filter(x=>(!photoMode||prod?.hasPhoto(x))&&window.evMatch(x,q.value));
+ if(prod){
+  found.sort((a,b)=>Number(prod.hasPhoto(b))-Number(prod.hasPhoto(a)));
+  limit=Math.max(limit,found.filter(prod.hasPhoto).length);
+ }
  for(const x of found.slice(0,limit)){
   const row=document.createElement('div'),name=document.createElement('b'),sku=document.createElement('span');
   row.className='match';
