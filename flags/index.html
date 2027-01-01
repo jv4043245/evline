@@ -6,12 +6,12 @@ header,nav,aside{display:flex;align-items:center;gap:4px}header{background:white
 @media(max-width:480px){nav{gap:1px;padding:2px}nav button{padding:0 3px;font-size:clamp(11px,3vw,13px)}}@media(max-width:360px){nav{gap:1px}button,a{padding:0 3px}}
 nav button{display:block}@media(max-width:1300px){nav .label{display:none}}@media(max-width:420px){nav button{padding:0 2px;font-size:11px;min-width:22px}}
 </style></head><body>
-<header><strong><span>EVLine</span> / 3.2</strong><nav aria-label="Расположение флага"><button value="0">Сейчас</button><button value="A">A<span class="label"> · Заголовок</span></button><button value="B">B<span class="label"> · Цифры</span></button><button value="AB" title="Оба флага. Нажмите ещё раз для перехода между ними">A+B</button><button value="C">C<span class="label"> · Детали</span></button><button value="D">в 🇺🇦</button><button value="E">В Украину</button><button value="F">🇨🇳 → 🇺🇦</button></nav>
+<header><strong><span>EVLine</span> / 3.2</strong><nav aria-label="Расположение флага"><button value="0">Без флагов</button><button value="A">A<span class="label"> · Заголовок</span></button><button value="B">B<span class="label"> · Цифры</span></button><button value="AB" title="Оба флага. Нажмите ещё раз для перехода между ними">A+B</button><button value="C">C<span class="label"> · Детали</span></button><button value="D">в 🇺🇦</button><button value="E">Сейчас</button><button value="F">🇨🇳 → 🇺🇦</button></nav>
 <aside><button value="phone">Телефон</button><button value="desktop">Компьютер</button><button id="language">UA</button></aside></header>
 <main><iframe title="Предпросмотр EVLine" allowfullscreen></iframe></main>
 <script>
 const q=s=>document.querySelector(s),frame=q('iframe'),stage=q('main'),lang=q('#language'),params=new URLSearchParams(location.search);
-let variant=['0','A','B','AB','C','D','E','F'].includes(params.get('v'))?params.get('v'):'A',mode=params.get('mode')==='phone'||(!params.has('mode')&&innerWidth<950)?'phone':'desktop',ua=params.get('lang')==='ua',bottom=variant==='B',ready=false;
+let variant=['0','A','B','AB','C','D','E','F'].includes(params.get('v'))?params.get('v'):'E',mode=params.get('mode')==='phone'||(!params.has('mode')&&innerWidth<950)?'phone':'desktop',ua=params.get('lang')==='ua',bottom=variant==='B',ready=false;
 function resize(){
  const w=stage.clientWidth,width=mode==='phone'?(w<600?w:390):Math.max(1280,w),scale=w<width?w/width:1;
  Object.assign(frame.style,{width:width+'px',height:Math.floor(stage.clientHeight/scale)+'px',transform:'scale('+scale+') translateX(-50%)'});
@@ -28,6 +28,7 @@ function update(){
  d.querySelectorAll('.cn-mark').forEach(el=>el.remove());
  h.style.removeProperty('font-size');
  const em=h.querySelector('em');
+ if(em.classList.contains('delivery-route')){em.textContent=em.firstChild.textContent.trim();em.classList.remove('delivery-route')}
  em.classList.remove('journey','full-route');em.style.removeProperty('font-size');
  const route=['D','E','F'].includes(variant);
  if(route){
