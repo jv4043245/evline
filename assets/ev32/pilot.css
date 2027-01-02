@@ -83,7 +83,7 @@ footer .seller{text-align:center;justify-content:center}
  .brand-seo-breadcrumb strong,.brand-seo-breadcrumb span:last-of-type{display:none}
  .brand-seo-breadcrumb{padding-block:8px}
 }
-@media(max-width:359px),(max-height:650px) and (max-width:480px){
+@media(max-width:359px){
  .story h1{font-size:22px;text-wrap:balance;margin-bottom:5px}
  .welcome{gap:7px;padding:9px}.terms{margin-top:5px}
  .story p{font-size:13px;line-height:1.35}

@@ -48,7 +48,7 @@ dialog.ev-full{background:#10242d;width:96vw;height:92dvh}
  .ev-product .ev-top{padding:6px 14px}
  .ev-product .ev-bottom{padding:10px 14px;gap:6px;display:grid;text-align:center;font-size:12px;grid-template-columns:1fr}
  .ev-product button.ev-cta{width:100%;padding:12px}
- .ev-stage{height:clamp(142px,26dvh,225px)}.ev-stage .part-sketch{width:125px!important}
+ .ev-stage{height:clamp(142px,48vw,225px)}.ev-stage .part-sketch{width:125px!important}
  .ev-caption{margin:4px 0 0;font-size:12px}.ev-reel:not([hidden]){margin-top:6px}
  .ev-reel button{height:44px;width:48px}.ev-reel img{height:40px}
  .ev-product h2{font-size:21px;margin:5px 0 12px}
