@@ -17,3 +17,31 @@
 .sheetZoom>div.big{width:max(1600px,175%);cursor:zoom-out}
 .sheetZoom img{width:100%;height:100%;position:absolute;inset:0;mix-blend-mode:multiply}
 @media(max-width:620px){#hub #connect{margin-left:0}#hub button,#sources button{font-size:13px;padding:9px 11px}#hub{margin-top:6px}}
+
+#status:empty{display:none}
+#basket .bag{padding:0 16px 12px;min-height:0;overscroll-behavior:contain;overflow-wrap:anywhere}
+#basket .chosen button{min-height:44px;min-width:44px;color:#476569}
+#basket .chosen{padding:8px 0}
+#basket .ev-bottom{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 14px}
+#basket .ev-bottom button{min-height:42px;font-size:14px}
+#basket .ev-bottom .ev-cta,#basket .ev-bottom button:only-child{grid-column:1/-1;font-size:16px}
+#basket .reply{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,40%);gap:6px}
+#quoteForm{padding-top:14px}
+#quoteForm input,#quoteForm select,#quoteForm textarea{font:inherit;font-size:16px;color:inherit;padding:8px;min-width:0;width:100%;min-height:46px;border:1px solid #b5cbc8;border-radius:11px;background:white}
+#quoteForm select{color:#006e52;background:#f4f8f7}
+#quoteForm summary{cursor:pointer;line-height:44px;color:#006e52;font-weight:650;font-size:14px}
+#quoteForm textarea{min-height:76px;resize:vertical;margin:8px 0}
+#quoteForm small{display:block;font-size:12px;color:#49676d}
+#quoteForm a{color:#006e52}
+#quoteAlert{color:#a52c1f;margin:6px 0 0}
+#quotePreview{white-space:pre-line;margin:10px 0;padding:12px;border-radius:10px;background:#eaf7f3;color:#006e52}
+@media(max-width:420px){
+ #basket .ev-top{gap:6px;flex-wrap:wrap;padding:8px 12px}
+ #basket .ev-top .langs{display:none}
+ #basket .ev-top>span{flex:1}
+ #basket .ev-bottom button:not(.ev-cta){font-size:13px}
+ #hub{gap:5px}
+ #hub button{padding:8px;font-size:13px;min-height:42px}
+}
+#order-catalog select{font-size:16px}
+@media(max-width:359px){#basket .reply{grid-template-columns:minmax(0,1fr) 117px}#quoteForm select{padding-inline:3px}#quoteForm input{padding-inline:6px}}

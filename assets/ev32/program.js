@@ -15,9 +15,53 @@ const car=el('car'),vin=el('byd-vin'),vinWrap=el('vin-fields');
 const action=form.querySelector('.primary'),standardAction=t('Оставить заявку','Залишити заявку');
 const vinValue=()=>vin?.value.trim().toUpperCase()||'';
 const validVin=v=>/^[A-HJ-NPR-Z0-9]{17}$/.test(v);
+const picker=el('model-picker'),choices=el('model-choices'),toggle=el('model-toggle');
+const cleanModel=value=>value.trim().replace(/^byd(?:[ -]+|$)/i,'').trim();
+function showModels(open,query=''){
+  if(!choices)return;
+  const key=value=>cleanModel(value).toLowerCase().replace(/[ -]/g,'');
+  const match=key(query);
+  for(const btn of choices.children){
+    btn.hidden=!key(btn.textContent).includes(match);
+    btn.setAttribute('aria-pressed',String(key(btn.textContent)===key(car.value)));
+  }
+  choices.hidden=!open||!choices.querySelector('button:not([hidden])');
+  toggle.setAttribute('aria-expanded',String(!choices.hidden));
+}
+if(picker){
+  toggle.onclick=()=>showModels(choices.hidden);
+  car.addEventListener('input',()=>{clearError();showModels(true,car.value)});
+  car.addEventListener('click',()=>showModels(true));
+  choices.onclick=e=>{
+    const btn=e.target.closest('button');
+    if(!btn)return;
+    car.value=btn.textContent;
+    car.dispatchEvent(new Event('input',{bubbles:true}));
+    showModels(false);
+    toggle.focus({preventScroll:true});
+  };
+  picker.onkeydown=e=>{
+    if(e.key==='Escape'){showModels(false);if(e.target!==car)toggle.focus()}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();
+      if(choices.hidden)showModels(true);
+      const options=[...choices.querySelectorAll('button:not([hidden])')];
+      const i=options.indexOf(e.target),step=e.key==='ArrowDown'?1:-1;
+      options[i<0?(step>0?0:options.length-1):(i+step+options.length)%options.length].focus();
+    }
+    if(e.key==='Enter'&&e.target===car){
+      e.preventDefault();
+      const hits=choices.querySelectorAll('button:not([hidden])');
+      if(!choices.hidden&&hits.length===1)hits[0].click();
+      phone.focus();
+    }
+  };
+  document.addEventListener('click',e=>{if(!picker.contains(e.target))showModels(false)});
+  document.addEventListener('keyup',e=>{if(e.key==='Tab'&&!picker.contains(e.target))showModels(false)});
+}
 function setVinMode(on){
  if(!vin)return;
- vinWrap.hidden=!on;car.hidden=on;
+ vinWrap.hidden=!on;picker.hidden=on;showModels(false);
  vin.disabled=!on;car.disabled=on;
  action.textContent=on?t('Запросить проверку','Запросити перевірку'):standardAction;
  clearError();
@@ -89,7 +133,7 @@ photo.addEventListener('change',async()=>{
 });
 
 function getModel(){
-  if(brand==='byd') return car?car.value.trim():'';
+  if(brand==='byd') return car?cleanModel(car.value):'';
   if(brand==='zeekr'){
     const c=form.querySelector('input[name="model"]:checked');
     return c?c.value:'';
@@ -102,12 +146,8 @@ form.addEventListener('submit',async e=>{
   clearError();
   if(photo.files[0]&&photo.files[0]!==currentFile)return showError(t('Фото ещё загружается','Фото ще завантажується'),el('attach'));
   if(vin&&!vin.disabled&&!validVin(vinValue()))return showError(/[^A-HJ-NPR-Z0-9]/.test(vinValue())?t('VIN содержит только цифры и латинские буквы, кроме I, O и Q','VIN містить лише цифри й латинські літери, крім I, O та Q'):t('Проверьте VIN — нужно 17 символов','Перевірте VIN — потрібно 17 символів'),vin);
-  if(!validPhone(phone.value)){
-    showError(t('Введите корректный номер','Введіть коректний номер'),phone);
-    return;
-  }
   if(brand==='byd'){
-    if(!car.disabled&&!car.value.trim()){
+    if(!car.disabled&&!getModel()){
       showError(t('Укажите модель','Вкажіть модель'),car);
       return;
     }
@@ -118,10 +158,14 @@ form.addEventListener('submit',async e=>{
       return;
     }
   }
+  if(!validPhone(phone.value)){
+    showError(t('Введите корректный номер','Введіть коректний номер'),phone);
+    return;
+  }
   const lines=[];
   lines.push(brandName);
   if(service&&service.value) lines.push(t('Услуга: ','Послуга: ')+service.value);
-  const m=getModel();
+  const m=car?.disabled?'':getModel();
   if(vin&&!vin.disabled)lines.push('VIN: '+vinValue());
   else if(m) lines.push(t('Модель: ','Модель: ')+m);
   lines.push(t('Телефон: ','Телефон: ')+phone.value.trim());

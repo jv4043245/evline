@@ -567,7 +567,7 @@ reviewLimits();
 const back=document.createElement('button');back.id='returnQuote';back.textContent=t('К заявке ↑','До заявки ↑');back.hidden=true;back.onclick=focusForm;
 document.body.append(back);
 const panel=$('.panel'),again=$('#again'),services=$('#program'),faq=$('.faq'),offers=all('.shelf .offer,.proof .photos button');
-const noCover=all('.work .rail,.film,.reviews,.shelf .switch,.shelf .rail,.proof-links,.check-photo,#reviews,.review-price,.review-note');
+const noCover=all('.work .rail,.film,.reviews,.shelf .switch,.shelf .rail,.shelf>a[href*="catalog32"],.proof-links,.check-photo,#reviews,.review-price,.review-note');
 function updateBack(){
  const blocksText=noCover.some(el=>{
   const r=el.getBoundingClientRect();
@@ -575,7 +575,7 @@ function updateBack(){
  });
  const obstructsPrice=offers.some(el=>{
   const rect=el.getBoundingClientRect();
-  return rect.right>innerWidth-140&&rect.bottom>innerHeight-76&&rect.bottom<innerHeight+(el.hasAttribute("data-photo")?75:48);
+  return rect.right>innerWidth-140&&rect.bottom>innerHeight-76&&rect.top<innerHeight-10;
  });
  const coversServicesOrFAQ=services.getBoundingClientRect().top<innerHeight-12&&faq.getBoundingClientRect().bottom>innerHeight-76;
  back.hidden=blocksText||coversServicesOrFAQ||panel.getBoundingClientRect().bottom>0||again.getBoundingClientRect().bottom<innerHeight||obstructsPrice;

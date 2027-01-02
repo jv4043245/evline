@@ -1,0 +1,43 @@
+@font-face{font-family:Manrope;src:url(/assets/ev32/latin.woff2);font-weight:200 800;font-display:swap}
+@font-face{font-family:Manrope;src:url(/assets/ev32/cyrillic.woff2);font-weight:200 800;font-display:swap;unicode-range:U+0400-052F}
+body:has(#ev3-header){font-family:Manrope,-apple-system,Arial,sans-serif;--green:#006f53;--mint:#e4f6ee}
+#ev3-header,#ev3-header *{box-sizing:border-box}
+#ev3-header{background:white;color:#112e35;position:relative;z-index:30;padding:0;margin:0;border:0;border-bottom:1px solid #dce6e5;box-shadow:none;text-align:left;font:700 14px/1.25 Manrope,-apple-system,Arial,sans-serif}
+#ev3-header .ev3-wrap{display:flex;align-items:center;position:relative;width:min(1140px,calc(100% - 32px));margin:auto;gap:12px;height:72px}
+#ev3-header a,#ev3-header summary{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:44px;letter-spacing:0;color:inherit;margin:0;padding:0;font:inherit;background:transparent;border:none;cursor:pointer}
+#ev3-header a:hover,#ev3-header summary:hover{color:#006f53}
+#ev3-header .ev3-logo{margin-right:auto}
+#ev3-header .ev3-logo img{display:block;width:116px;height:auto}
+#ev3-header .ev3-call{white-space:nowrap;font-weight:800}
+#ev3-header .ev3-main{display:flex;gap:22px;margin:0 auto;align-items:center;position:static;box-shadow:none;background:transparent;padding:0}
+#ev3-header details{display:block;position:static;padding:0;margin:0;border:0;background:none}
+#ev3-header summary{list-style:none;min-width:36px}
+#ev3-header summary:before,#ev3-header summary:after,#ev3-header summary::-webkit-details-marker{display:none;content:none}
+#ev3-header .ev3-lang{font-size:13px;color:#4b6166}
+#ev3-header details>div{position:absolute;top:100%;right:0;min-width:165px;max-width:100%;max-height:min(420px,75svh);overflow:auto;background:white;padding:7px;box-shadow:0 10px 24px #112e3521;border:1px solid #dce6e5;border-radius:14px}
+#ev3-header details a{justify-content:flex-start;padding:0 12px;border-radius:8px;font-size:14px}
+#ev3-header details a:hover,#ev3-header details a[aria-current=true]{background:#e4f6ee;color:#006f53}
+#ev3-header .ev3-menu[open] summary{color:#006f53}
+#ev3-header .ev3-tg{width:30px}
+#ev3-header svg{display:block}
+a.ev3-catalog{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px;padding:0 16px;background:#006f53;color:white!important;text-decoration:none;border-radius:12px;font-weight:750;font-size:15px}
+body:has(#ev3-header) .finder-copy h1{color:#112e35;line-height:1.17;letter-spacing:-.025em}
+body:has(#ev3-header) .finder-input input{font-size:16px}
+@media(max-width:959px){
+ #ev3-header .ev3-main{display:none}
+ #ev3-header .ev3-wrap{gap:4px;height:58px}
+ #ev3-header .ev3-logo img{width:100px}
+ #ev3-header .ev3-call{font-size:13px}
+}
+@media(max-width:359px){
+ #ev3-header .ev3-wrap{gap:2px;width:calc(100% - 20px);height:50px}
+ #ev3-header .ev3-logo img{width:80px}
+ #ev3-header summary{min-width:32px}
+ #ev3-header .ev3-call{font-size:12px}
+}
+a.ev3-catalog{margin-top:10px}
+@media(max-width:380px){
+ #ev3-header+main.wrap:has(.updated) h1{font-size:clamp(20px,6.5vw,24px);letter-spacing:-.025em}
+}
+#ev3-header .ev3-menu>div{width:min(260px,100%)}
+#ev3-header details a{overflow-wrap:anywhere;white-space:normal}

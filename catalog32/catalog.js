@@ -241,7 +241,7 @@ function show(){
  if(!rows.length)g.innerHTML='<div class="finder-empty"><strong>'+tr('Совпадений нет','Збігів немає','No matches')+'</strong><button id="newReq">'+tr('Добавить запрос в список','Додати запит до списку','Save request')+'</button><button id="clear">'+$('reset').textContent+'</button></div>'
  $('part-more').hidden=limit>=rows.length
 }
-function badge(){$('listBtn').textContent=tr('Мой список','Мій список','My list')+' · '+chosen.length}
+function badge(){saveList();$('listBtn').textContent=tr('Мой список','Мій список','My list')+' · '+chosen.length}
 function toggle(i,version){
  let r=items[i];if(inBag(r[0]))chosen=chosen.filter(v=>v.key!==r[0]);else chosen.push({key:r[0],version:version||models[focusModel(r)]})
  badge();show();if(active)product()
@@ -311,20 +311,104 @@ related.onclick=()=>{part.close();library(short[models.indexOf(a[0])].replace(/ 
 part.querySelector('.ev-info').append(related)
  if(!src&&!x.photos?.length)icon(part.querySelector('.ev-stage'),r)
  if($('version'))$('version').onchange=e=>{position=+e.target.value;product();url()}
- $('addItem').onclick=()=>{if(!inBag(x.id))toggle(ids.get(x.id),a[0]);part.close();basket()}
+ const exact={key:x.id,version:a[0],node:String(a[1]||''),pos:String(a[3]??''),names:v.slice(0,3).map(String)}
+ const existing=chosen.findIndex(z=>z.key===x.id)
+ if(existing>=0&&itemLine(chosen[existing])!==itemLine(exact))$('addItem').textContent=tr('Обновить в списке','Оновити в списку','Update in list')
+ $('addItem').onclick=()=>{
+  if(existing<0)chosen.push(exact);else chosen[existing]=exact
+  badge();show();part.close();basket()
+ }
  document.title=v[lang]+' · '+r[1]+' | EVLine'
 }
-function basket(){
- const content=chosen.map(({key,version,request})=>{
+const listKey='ev32:quote-items:v1'
+let draftPhone='',draftVIN='',draftNote='',channel=0,busy=false,storageError=false
+function itemLine({key,version,request,node,pos,names:labels}){
  if(request)return request
- let r=items[ids.get(key)];return pretty(version)+' — '+title(r,models.indexOf(version))+' · OE '+r[1]
- })
- const label=tr('Список для расчёта','Список для розрахунку','Quote list')
- bag.innerHTML='<div class="ev-top"><span>'+label+' · '+chosen.length+'</span><div class="langs">'+switcher()+'</div>'+closeX()+'</div><div class="bag">'+content.map((s,i)=>'<div class="chosen"><span>'+esc(s)+'</span><button data-remove="'+i+'" aria-label="'+tr('Удалить','Видалити','Remove')+'">×</button></div>').join('')+
- (content.length?'<p>'+tr('Скопируйте список для менеджера. Отправка отключена.','Скопіюйте список для менеджера. Надсилання вимкнено.','Copy the list for a quote. Sending is disabled.')+'</p><textarea readonly id="draft">'+esc(tr('Уточните, пожалуйста, совместимость, цену и сроки.','Уточніть, будь ласка, сумісність, ціну та строки.','Please check fitment, price and delivery time.')+'\n'+content.join('\n'))+'</textarea>':'<p>'+tr('Нажмите «+» у нужной детали.','Натисніть «+» біля потрібної деталі.','Select + next to a part.')+'</p>')+'</div><div class="ev-bottom"><button data-close>'+tr('В каталог','До каталогу','Back to catalogue')+'</button>'+(content.length?'<button class="ev-cta" id="copy">'+tr('Скопировать','Скопіювати','Copy')+'</button>':'')+'</div>'
- if(!bag.open)bag.showModal()
- if($('copy'))$('copy').onclick=async()=>{let ok=true;$('draft').select();try{await navigator.clipboard.writeText($('draft').value)}catch{ok=document.execCommand('copy')}$('copy').textContent=ok?tr('Скопировано','Скопійовано','Copied'):tr('Выделено','Виділено','Selected')}
+ const r=items[ids.get(key)]
+ return pretty(version)+' — '+(labels?.[lang]||title(r,models.indexOf(version)))+' · OE '+r[1]+(node?' · '+node:'')+(pos?' № '+pos:'')
 }
+function restoreList(){
+ try{
+  const old=JSON.parse(sessionStorage.getItem(listKey)||'[]')
+  if(!Array.isArray(old))return
+  const seen=new Set()
+  for(const row of old){
+   if(typeof row?.key!=='string'||seen.has(row.key))continue
+   const {key,version,request,last}=row
+   const r=items[ids.get(key)]
+   if(typeof request==='string'&&request.trim())chosen.push({key,request})
+   else if(r&&r[6].some(i=>models[i]===version))chosen.push({key,version,node:typeof row.node==='string'?row.node:'',pos:typeof row.pos==='string'?row.pos:'',names:Array.isArray(row.names)&&row.names.length===3&&row.names.every(n=>typeof n==='string')?row.names:undefined})
+   else if(typeof last==='string'&&last.trim())chosen.push({key:'review:'+key,request:last})
+   seen.add(key)
+  }
+ }catch{storageError=true}
+}
+function saveList(){
+ try{
+  if(chosen.length)sessionStorage.setItem(listKey,JSON.stringify(chosen.map(row=>({...row,last:itemLine(row)}))))
+  else sessionStorage.removeItem(listKey)
+  storageError=false
+ }catch{storageError=true}
+}
+$('connect').form.addEventListener('submit',()=>{try{sessionStorage.removeItem(listKey)}catch{}})
+restoreList()
+function basket(){
+ const content=chosen.map(itemLine)
+ const label=tr('Список для расчёта','Список для розрахунку','Quote list')
+ bag.setAttribute('aria-label',label)
+ const btn=tr('Получить расчёт','Отримати розрахунок','Get a quote')
+ const tel=tr('Ваш телефон','Ваш телефон','Phone number')
+ const note=tr('Комментарий','Коментар','Comments')
+ const contact=tr('Как связаться','Як зв’язатися','Contact method')
+ const controls='<div class="ev-top"><span>'+label+' · '+chosen.length+'</span><div class="langs">'+switcher()+'</div>'+closeX()+'</div>'
+ const lines=content.map((s,i)=>'<div class="chosen"><span>'+esc(s)+'</span><button data-remove="'+i+'" aria-label="'+tr('Удалить','Видалити','Remove')+' '+esc(s)+'">×</button></div>').join('')
+ const empty=tr('Нажмите «+» у нужной детали.','Натисніть «+» біля потрібної деталі.','Select + next to a part.')
+ const via=[tr('Звонок','Дзвінок','Call me'),'Telegram','Viber','WhatsApp']
+ const warning=storageError?'<p role="alert">'+tr('Список не сохранён. Не обновляйте страницу.','Список не збережено. Не оновлюйте сторінку.','List not saved. Keep this page open.')+'</p>':''
+ const fields='<div class="reply"><input id="quotePhone" type="tel" autocomplete="tel" maxlength="24" placeholder="'+tel+'" aria-label="'+tel+'" required><select id="quoteVia" aria-label="'+contact+'">'+via.map(x=>'<option>'+x+'</option>').join('')+'</select></div>'+
+ '<details id="quoteMore"><summary>VIN · '+note+'</summary><input id="quoteVin" aria-label="VIN" placeholder="VIN" maxlength="17" autocapitalize="characters"><textarea rows="2" id="quoteNote" maxlength="1500" aria-label="'+note+'" placeholder="'+note+'"></textarea></details>'+
+ '<small>'+tr('Отправляя заявку, вы принимаете ','Надсилаючи заявку, ви приймаєте ','By submitting you agree to our ')+'<a href="'+(lang===0?'/ru/privacy/':'/privacy/')+'" target="_blank" rel="noopener">'+tr('условия обработки данных','умови обробки даних','privacy policy (UA)')+'</a></small><p id="quoteAlert" role="alert"></p>'
+ bag.innerHTML=controls+'<div class="bag">'+warning+(content.length?lines+'<form id="quoteForm" novalidate>'+fields+'</form><div id="quotePreview" hidden tabindex="-1"></div>':'<p>'+empty+'</p>')+'</div><div class="ev-bottom">'+(content.length?'<button class="ev-cta" form="quoteForm" type="submit">'+btn+'</button><button id="copy">'+tr('Скопировать список','Скопіювати список','Copy list')+'</button>':'')+'<button data-close>'+tr('В каталог','До каталогу','Back to catalogue')+'</button></div>'
+ if(!bag.open)bag.showModal()
+ if(!content.length)return
+ const form=$('quoteForm'),phone=$('quotePhone'),vin=$('quoteVin'),comment=$('quoteNote'),reply=$('quoteVia'),err=$('quoteAlert'),preview=$('quotePreview')
+ phone.value=draftPhone;vin.value=draftVIN;comment.value=draftNote;reply.selectedIndex=channel
+ $('quoteMore').open=!!(draftVIN||draftNote)
+ form.oninput=()=>{draftPhone=phone.value;draftVIN=vin.value;draftNote=comment.value;channel=reply.selectedIndex;err.textContent=''}
+ const text=content.join('\n')
+ $('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(text);$('copy').textContent=tr('Скопировано','Скопійовано','Copied')}
+  catch{let box=$('draft');if(!box){box=document.createElement('textarea');box.id='draft';box.readOnly=true;box.value=text;form.before(box)}box.focus();box.select()}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy)return
+  const warn=(msg,input)=>{err.textContent=msg;input.focus();err.scrollIntoView({block:'nearest'})}
+  let number=phone.value.replace(/[\s()\-]/g,'')
+  if(/^[1-9]\d{8}$/.test(number))number='+380'+number
+  if(!/^(?:\+?380\d{9}|0\d{9}|\+(?!380)[1-9]\d{8,14})$/.test(number))return warn(tr('Проверьте номер телефона','Перевірте номер телефону','Check the phone number'),phone)
+  const id=vin.value.trim().toUpperCase()
+  if(id&&!/^[A-HJ-NPR-Z0-9]{17}$/.test(id)){$('quoteMore').open=true;return warn(tr('Проверьте VIN','Перевірте VIN','Check VIN'),vin)}
+  const message=[label,text,comment.value.trim(),contact+' · '+reply.value].filter(Boolean).join('\n')
+  busy=true;err.textContent=''
+  const controls=[...bag.querySelectorAll('button,input,textarea,select')]
+  controls.forEach(x=>x.disabled=true)
+  try{
+   const result=await window.evSubmit({kind:'parts',car:[...new Set(chosen.map(x=>x.version).filter(Boolean))].join(', '),vin:id,phone:number,message,files:[]})
+   if(!result?.ok||!result.lead_id)throw Error()
+   const demo=result.preview
+   preview.textContent=[demo?tr('Предпросмотр заявки · без отправки','Попередній перегляд · без надсилання','Preview · not sent'):tr('Заявку получили','Заявку отримали','Request received'),number+' · '+reply.value,id?'VIN …'+id.slice(-4):'',comment.value.trim()].filter(Boolean).join('\n')
+   form.hidden=true;preview.hidden=false
+   const submit=bag.querySelector('.ev-cta')
+   submit.type='button';submit.textContent=demo?tr('Изменить заявку','Змінити заявку','Edit request'):tr('Готово','Готово','Done')
+   submit.onclick=()=>{if(demo)basket();else bag.close()}
+   if(!demo){chosen=[];draftPhone=draftVIN=draftNote='';badge();show();bag.querySelectorAll('[data-remove]').forEach(x=>x.hidden=true)}
+   preview.focus();preview.scrollIntoView({block:'nearest'})
+  }catch{phone.disabled=false;warn(tr('Не получили подтверждение. Повторите попытку.','Немає підтвердження. Спробуйте ще раз.','No confirmation. Please try again.'),phone)}
+  finally{busy=false;controls.forEach(x=>x.disabled=false)}
+ }
+}
+bag.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
 document.onclick=e=>{
  let el=e.target.closest('button,a,article');if(!el)return
  let a=el.dataset
@@ -347,7 +431,7 @@ $('only').onclick=()=>{only=!only;limit=18;filter()}
 $('part-more').onclick=()=>{limit+=18;show()}
 $('listBtn').onclick=basket
 part.onclose=()=>{resizeStage?.disconnect();part.querySelector('.stampArea')?.remove();active=null;url();document.title=tr('Каталог запчастей','Каталог запчастин','Parts catalogue')+' | EVLine';if(!bag.open)document.querySelector('article[data-id="'+lastFocus+'"] .open')?.focus({preventScroll:true})}
-for(let d of [part,bag])d.onclick=e=>{if(e.target===d)d.close()}
+for(let d of [part,bag])d.onclick=e=>{if(!busy&&e.target===d)d.close()}
 layout()
 if(params.has('q')){query.value=params.get('q');filter()}
 if(params.has('library'))library(params.get('library'))
@@ -359,7 +443,7 @@ function hubLayout(){
  $('partsTab').textContent=tr('Запчасти','Запчастини','Parts')
  $('carsTab').textContent=tr('Справочник','Довідник','Reference')
  $('connect').textContent=tr('Выйти','Вийти','Sign out')
- $('status').textContent=tr('Каталог обновлён','Каталог оновлено','Catalogue updated')+' · '+archive.snapshot.slice(0,16).replace('T',' ')+' · '+tr('Киев','Київ','Kyiv')+' · '+fmt(items.length)
+ $('status').textContent=''; $('status').title=tr('Каталог обновлён','Каталог оновлено','Catalogue updated')+' · '+archive.snapshot.slice(0,16).replace('T',' ')+' · '+tr('Киев','Київ','Kyiv')+' · '+fmt(items.length)
  $('carsTab').onclick=()=>library('')
  $('partsTab').onclick=()=>partsView()
  $('libTitle').textContent=tr('Модели и комплектации','Моделі та комплектації','Models and trims')

@@ -623,3 +623,8 @@ body:has(#real-orders-gallery) footer .reply-links a,body:has(#real-orders-galle
  #program .brief .apps:before{content:' · '}
  #program .card-lynk .service-photo{content:url('/assets/images/lynk-09/instrument-map-v2.jpg')}
 }
+@media(max-width:419px){
+ .shelf .rail{flex-wrap:wrap;gap:0 8px}
+ .shelf .rail .text-link{white-space:nowrap;font-size:13px}
+ .shelf>a[href*="catalog32"]{width:100%;justify-content:center;text-align:center}
+}

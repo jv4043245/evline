@@ -5,6 +5,36 @@ const ru=document.documentElement.lang==='ru',t=(a,b,c)=>ru?a:document.documentE
 const {pilot,car:base}=document.body.dataset,tech=pilot==='charge',song=pilot==='song';
 const form=$('#request'),area=$('#part'),model=$('#car'),phone=$('#phone'),vin=$('#vin'),files=$('#files'),error=$('#error'),result=$('#result');
 const missing=[],selected=new Map(),key='seo32v2-'+new URL($('link[hreflang^=ru]')?.href||location.href).pathname;
+// Mirror app.js estimate(false) including the last half hour before closing.
+const quoteTime=$('[data-quote-time]');
+if(quoteTime){
+ const kyiv=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+ function quoteDeadline(now){
+  const p=Object.fromEntries(kyiv.formatToParts(now).map(x=>[x.type,x.value]));
+  const minutes=Number(p.hour)*60+Number(p.minute);
+  const date=new Date(Date.UTC(+p.year,+p.month-1,+p.day));
+  const closed=()=>[0,6].includes(date.getUTCDay())||(window.evClosedDays||[]).includes(date.toISOString().slice(0,10));
+  const dayOff=closed()||(p.month==='01'&&p.day==='01');
+  if(!dayOff&&minutes>=600&&minutes<=1050)
+   return t('Рассчитаем цену одной детали за 30 минут.','Розрахуємо ціну однієї деталі за 30 хвилин.','Get a quote for one part in 30 minutes.');
+  let day=t('сегодня','сьогодні','today');
+  if(dayOff||minutes>1050){
+   do{date.setUTCDate(date.getUTCDate()+1)}while(closed());
+   day=date.getUTCMonth()===0&&date.getUTCDate()===1
+    ? t('в ближайший рабочий день','у найближчий робочий день','on the next working day')
+    : t(['','в понедельник','во вторник','в среду','в четверг','в пятницу'],['','у понеділок','у вівторок','у середу','у четвер','у п’ятницю'],['','on Monday','on Tuesday','on Wednesday','on Thursday','on Friday'])[date.getUTCDay()];
+  }
+  const time='10:'+String(!dayOff&&minutes>1050&&minutes<1080?minutes-1050:30).padStart(2,'0');
+  return t('Цена одной детали '+day+' до '+time+'.','Ціна однієї деталі '+day+' до '+time+'.','Quote for one part by '+time+' '+day+' (Kyiv time).');
+ }
+ function refreshDeadline(){
+  const text=quoteDeadline(new Date());
+  if(quoteTime.textContent!==text)quoteTime.textContent=text;
+ }
+ refreshDeadline();
+ setInterval(refreshDeadline,60000);
+ document.addEventListener('visibilitychange',refreshDeadline);
+}
 const menu=$('.hamb');
 function toggleMenu(open){$('#links').classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
 menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true');

@@ -206,3 +206,10 @@ body[data-brand="zeekr"] .program-scene>img{object-position:center 54%}
 #vin-fields label{color:var(--accent)}
 #vin-fields small{display:block;margin-top:6px}
 #byd-vin{text-transform:uppercase}
+#model-picker{position:relative;min-width:0}
+#model-picker #car{padding-right:49px}
+#consult #model-toggle{position:absolute;right:0;top:0;width:44px;height:44px;min-height:44px;display:grid;place-items:center;color:var(--accent);border-radius:10px}
+#model-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#model-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:5px;margin-top:8px}
+#consult #model-choices button{font-size:13px;font-weight:700;min-height:44px;background:#eff5f4;border-radius:10px;padding:4px}
+#consult #model-choices button[aria-pressed=true]{background:#dbf5ea;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}

@@ -48,7 +48,11 @@
 <form method="dialog" id="consult" novalidate data-brand="byd" data-brand-name="BYD">
 <input type="hidden" id="service" value="Допоможіть вибрати">
 <div id="vin-fields" hidden><label for="byd-vin">Перевірка доступних оновлень за VIN · Безкоштовно<input id="byd-vin" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="VIN" required disabled></label><small>Перевіримо, які оновлення доступні. Діагностика блоків — окрема послуга.</small></div>
-<input id="car"  aria-label="Модель BYD" placeholder="Модель BYD" autocomplete="off" required>
+<div id="model-picker">
+<input id="car"  aria-label="Модель BYD" placeholder="Модель BYD" autocomplete="off" required aria-controls="model-choices" enterkeyhint="next">
+<button type="button" id="model-toggle" aria-label="Вибрати модель BYD" aria-expanded="false" aria-controls="model-choices"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+<div id="model-choices" role="group" aria-label="Вибрати модель BYD" hidden><button type="button">Song Plus</button><button type="button">Yuan Up</button><button type="button">Tang</button><button type="button">Song L</button><button type="button">Seal</button><button type="button">Han</button><button type="button">Dolphin</button><button type="button">Yuan Plus</button><button type="button">Qin Plus</button><button type="button">Sealion 06</button><button type="button">Seagull</button></div>
+</div>
 <input id="phone"  type="tel" inputmode="tel" required autocomplete="tel" aria-label="Телефон" placeholder="Ваш телефон">
 <div class="extras"><button type="button" id="comment" aria-expanded="false" aria-controls="task"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Коментар</button>
 <button type="button" id="attach"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M2 8h5l2-3h6l2 3h5v12H2z M16 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg>Фото</button></div>
