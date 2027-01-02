@@ -164,7 +164,7 @@ function layout(){
  $('only').textContent=tr('Только со схемой','Лише зі схемою','With diagrams')
  $('reset').textContent=tr('Сбросить','Скинути','Reset')
  $('part-more').textContent=tr('Показать ещё','Показати ще','Show more')
- $('note').textContent=tr('Локальный каталог EVLine 3.2. Названия переведены автоматически и требуют сверки. Цены и наличие уточняются. Заявки не отправляются.','Локальний каталог EVLine 3.2. Назви перекладено автоматично й потрібно звірити. Ціни й наявність уточнюються. Заявки не надсилаються.','EVLine 3.2 local catalogue. Automatically translated names need review. Confirm pricing and availability separately. Requests are not sent.')
+ $('note').textContent=tr('Тестовый каталог EVLine 3.2. Названия переведены автоматически и требуют сверки. Цены и наличие уточняются. Заявки не отправляются.','Тестовий каталог EVLine 3.2. Назви перекладено автоматично й потрібно звірити. Ціни й наявність уточнюються. Заявки не надсилаються.','EVLine 3.2 test catalogue. Automatically translated names need review. Confirm pricing and availability separately. Requests are not sent.')
  filters();badge();filter()
 }
 function filters(){
@@ -250,7 +250,7 @@ async function openItem(i,v){
  const r=items[i],ticket=++nonce
  if(!r)return
  lastFocus=i
- if(!store[r[4]])store[r[4]]=await archive.json(r[4])
+ try{if(!store[r[4]])store[r[4]]=await archive.json(r[4])}catch{$('status').textContent=tr('Не удалось открыть деталь. Повторите попытку.','Не вдалося відкрити деталь. Спробуйте знову.','Unable to load part. Please retry.');return}
  if(ticket!==nonce)return
  active=store[r[4]][r[5]]
  if(active.id!==r[0])throw Error('Index mismatch')
@@ -289,6 +289,17 @@ function product(){
  '<p class="ev-note">'+esc(detail)+' '+tr('Совместимость нужно проверить по VIN.','Сумісність потрібно перевірити за VIN.','Fitment must be checked against the VIN.')+'</p>'+
  (sourceNotice?'<p class="origin">'+sourceNotice+(a[6]||v[4]?' · '+esc(a[6]||v[4]):'')+'</p>':'')+'<details><summary>'+reference+'</summary><div class="ev-details">'+esc(pretty(a[0]))+'<br>'+esc(a[1])+' · '+esc(a[2])+'<br>'+esc(a[6]||'—')+(a[8]?'<br>'+esc(a[8]):'')+(x.names.length>1?'<br>'+x.names.filter(n=>n!==a[6]).map(esc).join('<br>'):'')+'</div></details></div>'
  part.innerHTML='<div class="ev-top"><span>'+cats[r[3]][lang]+'</span><div class="langs">'+switcher()+'</div>'+closeX()+'</div><div class="ev-content">'+media+info+'</div><div class="ev-bottom"><span>'+tr('Цена и наличие по запросу','Ціна й наявність за запитом','Price and availability on request')+'</span><button class="ev-cta" id="addItem">'+(inBag(x.id)?tr('Открыть список','Відкрити список','View list'):tr('Добавить в список','Додати до списку','Add to list'))+'</button></div>'
+ const infoMore=typeof PARTDETAIL==='undefined'?null:PARTDETAIL[x.id]
+ if(infoMore&&(infoMore[0]===a[1]||['photos','stock'].includes(r[4]))){
+  const [nodeRef,code,remark,options]=infoMore
+  const dl=document.createElement('details')
+  dl.innerHTML='<summary>'+tr('Справка PartsBond','Довідка PartsBond','PartsBond reference')+'</summary><div class="ev-details">'+[nodeRef,code,remark,...options].filter(Boolean).map(esc).join('<br>')+'<p>'+tr('Список справочный. Проверьте исполнение по VIN.','Список довідковий. Перевірте виконання за VIN.','Reference only. Check the variant by VIN.')+'</p></div>'
+  part.querySelector('.ev-info').append(dl)
+ }
+ if(x.flags?.includes('check_text')){
+  const note=document.createElement('p');note.className='warn';note.textContent=tr('Текст одного из узлов требует проверки.','Текст одного з вузлів потребує перевірки.','An assembly description requires review.')
+  part.querySelector('.ev-info').prepend(note)
+ }
  resizeStage?.disconnect()
  if(src){
  const stage=part.querySelector('.ev-stage')
@@ -347,10 +358,8 @@ function hubLayout(){
  $('home').href=['/ru/','/','/en/'][lang]
  $('partsTab').textContent=tr('Запчасти','Запчастини','Parts')
  $('carsTab').textContent=tr('Справочник','Довідник','Reference')
- $('connect').textContent=archive?tr('Заменить файл','Замінити файл','Replace file'):tr('Подключить базу','Підключити базу','Connect database')
- $('forget').hidden=!archive
- $('forget').title=tr('Отключить базу','Відключити базу','Disconnect database')
- $('status').textContent=archive?tr('Личная база подключена','Особисту базу підключено','Personal database connected')+' · '+fmt(items.length)+' · PartsBond + QXBSK':tr('Открыты 162 позиции EVLine. Для схем и полной базы выберите EVLine-32.evline. Файл останется на устройстве.','Відкрито 162 позиції EVLine. Для схем і повної бази виберіть EVLine-32.evline. Файл залишиться на пристрої.','162 EVLine items. Select EVLine-32.evline for diagrams and the full catalogue. The file stays on your device.')
+ $('connect').textContent=tr('Выйти','Вийти','Sign out')
+ $('status').textContent=tr('Каталог обновлён','Каталог оновлено','Catalogue updated')+' · '+archive.snapshot.slice(0,16).replace('T',' ')+' · '+tr('Киев','Київ','Kyiv')+' · '+fmt(items.length)
  $('carsTab').onclick=()=>library('')
  $('partsTab').onclick=()=>partsView()
  $('libTitle').textContent=tr('Модели и комплектации','Моделі та комплектації','Models and trims')

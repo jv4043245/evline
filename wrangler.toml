@@ -1,3 +1,7 @@
 name = "evline"
 compatibility_date = "2026-05-23"
 pages_build_output_dir = "."
+
+[[env.preview.r2_buckets]]
+binding = "CATALOG32"
+bucket_name = "evline32-private-catalog"
