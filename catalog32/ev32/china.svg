@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 66">
+<defs>
+ <path id="star" d="M0-9 2.02-2.78 8.56-2.78 3.27 1.06 5.29 7.28 0 3.44-5.29 7.28-3.27 1.06-8.56-2.78-2.02-2.78Z"/>
+ <linearGradient id="fold"><stop stop-color="#891010" stop-opacity=".16"/><stop offset=".26" stop-color="#fff" stop-opacity=".09"/><stop offset=".67" stop-color="#6e0000" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>
+ <path id="cloth" d="M0 7Q0 4 3 4C34 -5 56 13 87 3Q90 2 90 5V59Q90 62 87 63C56 72 34 54 3 64Q0 65 0 62Z"/>
+</defs>
+<use href="#cloth" fill="#e51c20"/>
+<g fill="#ffdf19"><use href="#star" transform="translate(15 17)"/><use href="#star" transform="translate(30 8) rotate(-121) scale(.333)"/><use href="#star" transform="translate(36 15) rotate(-98) scale(.333)"/><use href="#star" transform="translate(36 24) rotate(-74) scale(.333)"/><use href="#star" transform="translate(30 30) rotate(-51) scale(.333)"/></g>
+<use href="#cloth" fill="url(#fold)"/></svg>

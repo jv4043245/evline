@@ -1,0 +1,8 @@
+.callouts,.stampArea{position:absolute;pointer-events:none;z-index:3}
+.stampArea{top:50%;left:50%;transform:translate(-50%,-50%)}
+.callouts{inset:0}
+.spot{position:absolute;display:block;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;box-sizing:border-box;background:#ffe35487;border:2px solid #fcab00;box-shadow:0 0 0 1.2px #243839,0 0 0 3px #fff9}
+.sheet .spot{width:11px;height:11px}
+.spot .marker{position:absolute;top:50%;left:50%;background:#ffdf54;color:#102c31;font:800 12px/17px system-ui;border-radius:6px;box-shadow:0 0 0 1px #153737;padding:1px 4px;white-space:nowrap}
+.spot .marker.to-right{transform:translate(10px,-50%)}.spot .marker.to-left{transform:translate(calc(-100% - 10px),-50%)}
+.live .ev-zoom{z-index:4}

@@ -1,0 +1,16 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive,noimageindex"><title>EVLine · 3.2</title><link rel="icon" href="ev32/A2-icon.svg"><link rel="stylesheet" href="ev32/finder.css"><link rel="stylesheet" href="ev32/product.css"><link rel="stylesheet" href="ev32/site.css"><link rel="stylesheet" href="ev32/tiles.css"><link rel="stylesheet" href="ev32/marking.css"><link rel="stylesheet" href="connect.css"></head>
+<body><header><div class="bar"><a href="/ru/" id="home"><img src="ev32/A2.svg" alt="EVLine" width="122"></a><div id="route"></div><div class="langs"></div><button id="listBtn"></button></div></header>
+<main id="order-catalog">
+<div id="hub"><button id="partsTab" aria-pressed="true"></button><button id="carsTab"></button><button id="connect"></button><input type="file" id="file" accept=".evline" hidden><button hidden id="forget">×</button></div><div id="status" role="status"></div>
+<section id="library" hidden><h1 id="libTitle"></h1><label class="finder-input"><input type="search" id="lookup"></label><div id="sources"></div><p id="summary"></p><div id="matches"></div><button id="more"></button><p id="license"></p></section><section id="partsPane">
+<div class="finder-top">
+<div><h1 id="heading"></h1><p id="subtitle"></p><label class="finder-input"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="parts-query" type="search" autocomplete="off"></label>
+<div id="try"></div></div>
+<aside class="stock-view"><b class="stock-link" id="quick"></b><div class="stock-items"><a href="#models" data-car="BYD Song L"><img src="ev32/byd-song-l-model.png" alt=""><b>BYD Song L</b></a><a href="#models" data-car="Zeekr 9X"><img src="ev32/zeekr-9x-model.webp" alt=""><b>ZEEKR 9X</b></a><a href="#models" data-car="Denza N7"><img src="ev32/denza-n7-model.png" alt=""><b>Denza N7</b></a></div></aside></div>
+<div id="models" class="finder-head"><h2 id="title"></h2><div class="filters"><select id="model"></select><select id="cat"></select></div></div>
+<div id="part-brands"></div><div class="above"><span id="total" role="status"></span><button id="photos"></button><button id="only"></button><button id="reset"></button></div>
+<div class="finder-results" id="results"></div><button id="part-more" hidden></button>
+</section><footer id="note"></footer></main>
+<dialog class="ev-product" id="part" aria-labelledby="partName"></dialog>
+<dialog class="ev-product" id="basket"></dialog>
+<script src="ev32/sketch.js"></script><script src="catalog.js"></script><script src="connect.js"></script></body></html>
